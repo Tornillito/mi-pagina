@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>App Domiciliario | Ruta, Entregas y Recogidas en Celular</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #c2593f;
+      --brand-hover: #a94730;
+      --brand-soft: #fdf3f0;
+      --brand-border: #f5d0c6;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #e7e5e4;
+      color: #1c1917;
+      margin: 0;
+      overscroll-behavior-y: contain;
+    }
+    .code-font { font-family: 'DM Mono', monospace; }
+    .brand-bg { background-color: var(--brand); }
+    .brand-bg:active, .brand-bg:hover { background-color: var(--brand-hover); }
+    .brand-text { color: var(--brand); }
+    .brand-soft-bg { background-color: var(--brand-soft); }
+    .brand-border { border-color: var(--brand-border); }
+    .mobile-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background-color: #f5f5f4;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(28, 25, 23, 0.08);
+    }
+    .safe-bottom {
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe-pb {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .touch-btn {
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.97);
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATIONS (TOP CENTER FOR MOBILE VISIBILITY) -->
+  <div id="toastContainer" class="fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-[440px] space-y-2 pointer-events-none"></div>
+
+  <div class="mobile-shell">
+
+    <!-- ==================== SCREEN 1: MOBILE COURIER LOGIN ==================== -->
+    <div id="loginScreen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-white via-stone-50 to-orange-50/50">
+      <div class="pt-6 space-y-6">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl brand-bg text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+            <i class="fa-solid fa-motorcycle"></i>
+          </div>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold block">Modo Celular • Ruta & Calle</span>
+            <h1 id="loginStoreTitle" class="text-2xl font-extrabold text-stone-900 leading-tight">Casa Aura • Domicilios</h1>
+          </div>
+        </div>
+
+        <p class="text-sm text-stone-600 leading-relaxed">
+          App simplificada para recoger paquetes en tienda, abrir GPS, cobrar contra entrega, marcar entregas y gestionar recogidas de cambios.
+        </p>
+
+        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm space-y-4">
+          <div>
+            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Usuario Domiciliario</label>
+            <input id="loginUser" onkeydown="if(event.key==='Enter')loginCourier()" type="text" autocomplete="username" placeholder="Ej: domi1" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3.5 text-base font-semibold text-stone-900 focus:outline-none focus:border-stone-900 focus:bg-white" />
+          </div>
+          <div>
+            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">PIN Rápido</label>
+            <input id="loginPin" onkeydown="if(event.key==='Enter')loginCourier()" type="password" autocomplete="current-password" placeholder="••••••" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3.5 text-base font-semibold text-stone-900 focus:outline-none focus:border-stone-900 focus:bg-white" />
+          </div>
+          <button onclick="loginCourier()" class="touch-btn w-full py-4 rounded-2xl brand-bg text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular
+          </button>
+          <p id="loginError" class="text-xs text-rose-600 font-bold text-center hidden"></p>
+        </div>
+
+        <!-- 1-Tap Quick Demo Access -->
+        <div class="space-y-2.5">
+          <span class="text-xs text-stone-500 font-bold block">Ingreso rápido de prueba (1 toque):</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="quickCourierLogin('domi1','ruta1')" class="touch-btn p-3.5 rounded-2xl bg-white border border-stone-200 shadow-2xs text-left">
+              <div class="font-extrabold text-sm text-stone-900"><i class="fa-solid fa-helmet-safety brand-text mr-1"></i> Carlos Moto</div>
+              <div class="text-[11px] text-stone-500 code-font mt-0.5">domi1 / ruta1</div>
+            </button>
+            <button onclick="quickCourierLogin('domi2','ruta2')" class="touch-btn p-3.5 rounded-2xl bg-white border border-stone-200 shadow-2xs text-left">
+              <div class="font-extrabold text-sm text-stone-900"><i class="fa-solid fa-bicycle text-emerald-700 mr-1"></i> Andrés Express</div>
+              <div class="text-[11px] text-stone-500 code-font mt-0.5">domi2 / ruta2</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 text-center text-[11px] text-stone-400">
+        Sincronizado en tiempo real con Panel Staff y Vitrina Clientes
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: MOBILE COURIER WORKSPACE ==================== -->
+    <div id="appScreen" class="hidden flex-1 flex flex-col">
+
+      <!-- STICKY COMPACT MOBILE HEADER -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 py-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-2xl brand-bg text-white flex items-center justify-center text-base font-extrabold shrink-0 shadow-xs">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="hdrStoreName" class="font-extrabold text-sm text-stone-900 truncate">Casa Aura</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Vivo
+                </span>
+              </div>
+              <div id="hdrCourierName" class="text-xs text-stone-500 font-semibold truncate">Domiciliario</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnShiftStatus" onclick="toggleCourierShiftState()" class="touch-btn px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center gap-1.5">
+              <span>🟢</span><span id="lblShiftState">En Ruta</span>
+            </button>
+            <button onclick="logoutCourier()" title="Salir" class="touch-btn w-9 h-9 rounded-xl bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- TOP INTERACTIVE FIFO TASK PILLS (1-TAP SWITCH) -->
+        <div id="topTaskSummary" class="grid grid-cols-3 gap-2"></div>
+      </header>
+
+      <!-- MAIN SCROLLABLE CONTENT AREA -->
+      <main class="flex-1 p-3.5 space-y-4 safe-bottom">
+
+        <!-- QUICK SEARCH / SCANNER BAR (SHARED ACROSS TABS) -->
+        <div class="bg-white border border-stone-200 rounded-2xl p-2.5 shadow-2xs flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-stone-400 text-sm pl-1.5"></i>
+          <input id="mobileSearchInp" oninput="renderActiveTab()" type="text" placeholder="Buscar cliente, barrio, ORD o REF-PAY..." class="flex-1 bg-transparent text-sm text-stone-900 placeholder-stone-400 focus:outline-none" />
+          <button id="btnClearSearch" onclick="clearMobileSearch()" class="hidden w-7 h-7 rounded-full bg-stone-100 text-stone-600 items-center justify-center text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: RECOGER EN TIENDA (POR SALIR A RUTA) ==================== -->
+        <section id="tab-pickup_store" class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2 class="font-extrabold text-base text-stone-900">1. Paquetes por Recoger en Tienda</h2>
+              <p class="text-[11px] text-stone-500">Ordenados del más antiguo al más nuevo (FIFO)</p>
+            </div>
+          </div>
+
+          <!-- Scope Filter Chips -->
+          <div id="storePickupScopeBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+          <!-- Physical Store Address Reminder -->
+          <div id="storeBaseCard" class="p-3 rounded-2xl bg-white border border-stone-200 text-xs flex items-center justify-between gap-2 shadow-2xs"></div>
+
+          <div id="storePickupList" class="space-y-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 2: EN RUTA (ENTREGAS ACTIVAS EN CALLE) ==================== -->
+        <section id="tab-in_route" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2 class="font-extrabold text-base text-stone-900">2. Entregas Activas en Ruta</h2>
+              <p class="text-[11px] text-stone-500">Toca GPS para navegar o marca Entregado al llegar</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-900">
+              Antiguos → Nuevos
+            </span>
+          </div>
+
+          <div id="inRouteList" class="space-y-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: RECOGIDAS DE CAMBIOS / DEVOLUCIONES ==================== -->
+        <section id="tab-returns" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2 class="font-extrabold text-base text-stone-900">3. Recogidas a Clientes (Cambios)</h2>
+              <p class="text-[11px] text-stone-500">Recoge prendas por cambio/garantía y llévalas al local</p>
+            </div>
+            <button onclick="openNewReturnPickupSheet()" class="touch-btn px-3 py-2 rounded-xl brand-bg text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-plus"></i> Nueva
+            </button>
+          </div>
+
+          <div id="returnsList" class="space-y-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 4: MI CUADRE (EFECTIVO RECAUDADO & HISTORIAL) ==================== -->
+        <section id="tab-wallet" class="hidden space-y-4">
+          <div class="px-1">
+            <h2 class="font-extrabold text-base text-stone-900">4. Mi Cuadre de Efectivo y Turno</h2>
+            <p class="text-[11px] text-stone-500">Control de cobros Contra Entrega e historial completado</p>
+          </div>
+
+          <div id="walletSummaryBox" class="space-y-3"></div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-extrabold text-xs uppercase tracking-wider text-stone-500 px-1">Últimas Entregas y Recogidas Cerradas</h3>
+            <div id="completedHistoryList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Quick Portal Links for Testing -->
+          <div class="p-4 rounded-3xl bg-white border border-stone-200 space-y-2.5 text-xs">
+            <div class="font-extrabold text-stone-800">Accesos Rápidos del Ecosistema</div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="panel-staff-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between">
+                <span>🖥️ Panel Staff</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+              <a href="tienda-consumidor-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between">
+                <span>🛍️ Vitrina Cliente</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FIXED THUMB-FRIENDLY BOTTOM NAVIGATION BAR -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 pt-1.5 nav-safe-pb grid grid-cols-4 gap-1 shadow-[0_-6px_20px_rgba(0,0,0,0.05)]">
+        <button onclick="switchTab('pickup_store')" id="navBtn-pickup_store" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative">
+          <i class="fa-solid fa-store text-lg"></i>
+          <span class="text-[11px] font-extrabold">Recoger</span>
+          <span id="navBadge-pickup_store" class="hidden absolute top-1 right-3 px-1.5 min-w-[18px] h-[18px] rounded-full bg-amber-500 text-stone-950 font-extrabold text-[10px] items-center justify-center">0</span>
+        </button>
+
+        <button onclick="switchTab('in_route')" id="navBtn-in_route" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative">
+          <i class="fa-solid fa-motorcycle text-lg"></i>
+          <span class="text-[11px] font-extrabold">Entregar</span>
+          <span id="navBadge-in_route" class="hidden absolute top-1 right-3 px-1.5 min-w-[18px] h-[18px] rounded-full bg-indigo-600 text-white font-extrabold text-[10px] items-center justify-center">0</span>
+        </button>
+
+        <button onclick="switchTab('returns')" id="navBtn-returns" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative">
+          <i class="fa-solid fa-arrows-rotate text-lg"></i>
+          <span class="text-[11px] font-extrabold">Cambios</span>
+          <span id="navBadge-returns" class="hidden absolute top-1 right-3 px-1.5 min-w-[18px] h-[18px] rounded-full bg-orange-500 text-white font-extrabold text-[10px] items-center justify-center">0</span>
+        </button>
+
+        <button onclick="switchTab('wallet')" id="navBtn-wallet" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative">
+          <i class="fa-solid fa-wallet text-lg"></i>
+          <span class="text-[11px] font-extrabold">Mi Cuadre</span>
+          <span id="navBadge-wallet" class="hidden absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET 1: CONFIRM DELIVERY & COD COLLECTION ==================== -->
+  <div id="deliverSheetModal" onclick="if(event.target===this)closeDeliverSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 space-y-4 shadow-2xl border-t border-stone-200 max-h-[90dvh] overflow-y-auto">
+      <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-extrabold">Confirmar Entrega</span>
+          <h3 id="delSheetOrderTitle" class="text-lg font-extrabold text-stone-900">Entregar Paquete</h3>
+        </div>
+        <button onclick="closeDeliverSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- COD Collection Verification Box -->
+      <div id="delSheetCodBox" class="p-4 rounded-2xl border space-y-2.5"></div>
+
+      <!-- Who Received Selector -->
+      <div class="space-y-2">
+        <label class="text-xs font-extrabold text-stone-800 block">¿Quién recibió el paquete?</label>
+        <div id="recipientRolePills" class="grid grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-stone-600 block mb-1">Nombre / Observación rápida (opcional)</label>
+        <input id="delSheetNoteInp" type="text" placeholder="Ej: Recibió en portería Juan / Entregado en mano..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-3 text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-900" />
+      </div>
+
+      <button onclick="confirmOrderDelivered()" class="touch-btn w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2">
+        <i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET 2: REPORT ROUTE INCIDENT / RESCHEDULE ==================== -->
+  <div id="incidentSheetModal" onclick="if(event.target===this)closeIncidentSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 space-y-4 shadow-2xl border-t border-stone-200 max-h-[90dvh] overflow-y-auto">
+      <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-700 font-extrabold">Novedad en Calle</span>
+          <h3 id="incSheetTitle" class="text-lg font-extrabold text-stone-900">Reportar Novedad</h3>
+        </div>
+        <button onclick="closeIncidentSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-extrabold text-stone-800 block">Selecciona qué ocurrió (1 toque):</label>
+        <div id="incidentPresetsList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-stone-600 block mb-1">Detalle adicional para la tienda (opcional)</label>
+        <input id="incSheetCustomInp" type="text" placeholder="Ej: Timbré 3 veces y llamé al celular..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-3 text-sm text-stone-900 focus:outline-none focus:bg-white" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="saveOrderIncident(false)" class="touch-btn py-3.5 px-3 rounded-2xl bg-amber-500 text-stone-950 font-extrabold text-xs shadow-xs">
+          Guardar Novedad (Sigue en Ruta)
+        </button>
+        <button onclick="saveOrderIncident(true)" class="touch-btn py-3.5 px-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 font-extrabold text-xs">
+          ↩️ Devolver Paquete a Tienda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET 3: CREATE NEW CUSTOMER PICKUP (BY REF-PAY OR MANUAL) ==================== -->
+  <div id="newPickupSheetModal" onclick="if(event.target===this)closeNewReturnPickupSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 space-y-4 shadow-2xl border-t border-stone-200 max-h-[90dvh] overflow-y-auto">
+      <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold">Logística Inversa</span>
+          <h3 class="text-lg font-extrabold text-stone-900">Programar Recogida a Cliente</h3>
+        </div>
+        <button onclick="closeNewReturnPickupSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-extrabold text-stone-700 block mb-1">Código Único de Pago (Autocompleta dirección)</label>
+          <div class="flex gap-2">
+            <input id="newPickRefInp" type="text" placeholder="Ej: REF-PAY-330194" class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm code-font uppercase text-stone-900" />
+            <button type="button" onclick="autofillReturnFromRef()" class="touch-btn px-3.5 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold">
+              Buscar
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Cliente *</label>
+            <input id="newPickNameInp" type="text" placeholder="Nombre cliente" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Celular *</label>
+            <input id="newPickPhoneInp" type="text" placeholder="300..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Dirección de Recogida *</label>
+          <input id="newPickAddrInp" type="text" placeholder="Calle / Cra, #, Apto y Barrio" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" />
+        </div>
+
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Motivo / Prenda a Recoger *</label>
+          <input id="newPickReasonInp" type="text" placeholder="Ej: Recoger Tenis Talla 38 para cambio por Talla 39" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" />
+        </div>
+
+        <button onclick="saveNewReturnPickup()" class="touch-btn w-full py-4 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md">
+          Guardar Tarea de Recogida
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_KEY = 'tienda_fisica_shared_db_v3';
+      const STAFF_AUTH_KEY = 'tienda_fisica_staff_v3';
+      const TALENT_KEY = 'tienda_fisica_talent_v3';
+      const COURIER_SESSION_KEY = 'tienda_fisica_courier_sess_v3';
+      const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
+
+      const THEME_PALETTES = {
+        terracotta: { name: 'Terracota Artesanal', hex: '#c2593f', hover: '#a94730', soft: '#fdf3f0', border: '#f5d0c6' },
+        emerald: { name: 'Verde Botánico', hex: '#0f766e', hover: '#115e59', soft: '#f0fdfa', border: '#99f6e4' },
+        indigo: { name: 'Azul Editorial', hex: '#3730a3', hover: '#312e81', soft: '#eef2ff', border: '#c7d2fe' },
+        rose: { name: 'Rosa Boutique', hex: '#be185d', hover: '#9d174d', soft: '#fdf2f8', border: '#fbcfe8' },
+        amber: { name: 'Ocre & Miel', hex: '#b45309', hover: '#92400e', soft: '#fffbeb', border: '#fde68a' },
+        slate: { name: 'Minimal Carbón', hex: '#292524', hover: '#1c1917', soft: '#f5f5f4', border: '#d6d3d1' }
+      };
+
+      const ARCHETYPE_META = {
+        prenda_vestir: {
+          var1Label: 'Tallas de la Prenda (separadas por coma) *', var1Ph: 'Ej: XS, S, M, L, XL',
+          var2Label: 'Colores con Muestra (Nombre:#HEX) *', var2Ph: 'Ej: Marfil:#F5F2EB, Arena:#D6C3A5, Salvia:#8FA38B',
+          specsHeading: 'Ficha Textil, Horma y Cuidados',
+          s1: 'Tela y Composición', s1Ph: 'Ej: 55% Lino natural / 45% Algodón transpirable',
+          s2: 'Corte y Horma (Fit)', s2Ph: 'Ej: Silueta Relaxed Fit (talla normal colombiana)',
+          s3: 'Instrucciones de Lavado', s3Ph: 'Ej: Lavar en ciclo delicado con agua fría, secar a la sombra',
+          s4: 'Política de Cambio en Tienda', s4Ph: 'Ej: 15 días para cambio de talla en punto físico o por correo'
+        },
+        calzado_cuero: {
+          var1Label: 'Tallas / Formato (separados por coma) *', var1Ph: 'Ej: 36, 37, 38, 39, 40, 41, 42',
+          var2Label: 'Colores / Cuero (Nombre:#HEX) *', var2Ph: 'Ej: Blanco Arena:#EFECE6, Miel:#9A6338, Negro:#1F2937',
+          specsHeading: 'Ficha de Calzado / Marroquinería',
+          s1: 'Material Exterior y Forro', s1Ph: 'Ej: Cuero vacuno suave + apliques en gamuza natural',
+          s2: 'Suela / Estructura y Horma', s2Ph: 'Ej: Suela caucho cosida antideslizante (3 cm) • Horma exacta',
+          s3: 'Cuidado y Limpieza', s3Ph: 'Ej: Hidratar con crema neutra o cepillo suave en seco',
+          s4: 'Cambios de Talla y Garantía', s4Ph: 'Ej: Cambio de número en 15 días + 90 días de garantía en costuras/pegue'
+        },
+        hogar_deco: {
+          var1Label: 'Tamaño / Capacidad (separados por coma) *', var1Ph: 'Ej: Set Espresso (120 ml), Set Mug (340 ml)',
+          var2Label: 'Acabado / Tono (Nombre:#HEX) *', var2Ph: 'Ej: Avena:#E5DDD0, Azul Niebla:#9DB0BD, Terracota:#C86D51',
+          specsHeading: 'Ficha de Hogar, Mesa y Dimensiones',
+          s1: 'Materiales de Elaboración', s1Ph: 'Ej: Cerámica gres esmaltada a mano en horno de alta temperatura',
+          s2: 'Medidas Exactas (cm)', s2Ph: 'Ej: 9.5 cm alto × 8.5 cm diámetro por pieza',
+          s3: 'Uso Recomendado', s3Ph: 'Ej: Apto para microondas, lavavajillas y bebidas calientes',
+          s4: 'Empaque Protector', s4Ph: 'Ej: Empaque alveolar individual garantizado contra roturas en envío'
+        },
+        cuidado_aroma: {
+          var1Label: 'Contenido / Tipo de Piel (separados por coma) *', var1Ph: 'Ej: 220 g (45h), 380 g Doble Mecha (75h)',
+          var2Label: 'Aroma / Variedad (Nombre:#HEX) *', var2Ph: 'Ej: Higo & Sándalo:#D4B499, Lavanda:#A5B4A1, Vainilla:#E6C79C',
+          specsHeading: 'Ficha de Ingredientes, Notas y Uso',
+          s1: 'Ingredientes / Notas Principales', s1Ph: 'Ej: Cera 100% soya vegetal, aceites esenciales puros y mecha madera',
+          s2: 'Tipo de Piel / Ambiente Ideal', s2Ph: 'Ej: Ideal para sala, estudio o dormitorio (combustión limpia sin hollín)',
+          s3: 'Modo de Uso', s3Ph: 'Ej: Mantener encendida 2h en el primer uso para fundido uniforme',
+          s4: 'Registro y Seguridad', s4Ph: 'Ej: Libre de parafinas y ftalatos • Envase de vidrio reutilizable'
+        },
+        accesorio_regalo: {
+          var1Label: 'Medida / Presentación (separadas por coma) *', var1Ph: 'Ej: Estándar (52 mm), Amplio (55 mm)',
+          var2Label: 'Color / Acabado (Nombre:#HEX) *', var2Ph: 'Ej: Carey:#7C4A27, Negro:#18181B, Oliva:#5C6B53',
+          specsHeading: 'Ficha de Accesorio, Materiales y Estuche',
+          s1: 'Material y Protección', s1Ph: 'Ej: Acetato orgánico pulido + lentes polarizados con filtro UV400',
+          s2: 'Medidas y Comodidad', s2Ph: 'Ej: Bisagras metálicas reforzadas de 5 puntos, puente anatómico ligero',
+          s3: 'Qué Incluye el Estuche', s3Ph: 'Ej: Estuche rígido forrado, paño de microfibra y caja de regalo',
+          s4: 'Garantía de Tienda', s4Ph: 'Ej: 6 meses de garantía directa por bisagras o defectos de fabricación'
+        }
+      };
+
+      const DEFAULT_STORE_PROFILE = {
+        storeName: 'Casa Aura',
+        storeSuffix: '.CO',
+        tagline: 'Moda, Calzado, Hogar & Detalles con Alma',
+        cityBase: 'Pereira, Risaralda',
+        physicalAddress: 'Calle 19 # 8-34 Local 102, Circunvalar',
+        storeHours: 'Lun a Sáb: 9:30 a.m. – 7:30 p.m.',
+        themeColor: 'terracotta',
+        allowPickup: true,
+        allowCOD: true,
+        allowGiftWrap: true,
+        promoTopText: '🏬 Recoge gratis en nuestra tienda física en 2 horas o pide envío asegurado a toda Colombia'
+      };
+
+      const DEFAULT_PRODUCTS = [
+        {
+          id: 'camisa-lino-relaxed', sku: 'ROP-LIN-01',
+          name: 'Camisa Lino & Algodón Manga Larga Relaxed',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Taller Aura',
+          costCop: 62000, tier: 'estandar', promoPct: 0, stock: 16, shelf: 'Perchero A1', weightKg: 0.32,
+          icon: 'fa-solid fa-shirt', image: '', badge: 'Favorito en Tienda',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Blanco Marfil:#F5F2EB', 'Arena Tostada:#D6C3A5', 'Verde Salvia:#8FA38B'],
+          customSpecs: {
+            s1: '55% Lino natural europeo / 45% Algodón fresco transpirable',
+            s2: 'Silueta Relaxed Fit con caída ligera (elige tu talla habitual)',
+            s3: 'Lavar en agua fría ciclo suave, secar colgada a la sombra',
+            s4: '15 días para cambio de talla en nuestra tienda física o a domicilio'
+          },
+          specs: 'Camisa fresca de textura orgánica con botones en coco natural, ideal tanto para días cálidos como para usar abierta sobre camiseta básica.',
+          active: true
+        },
+        {
+          id: 'chaqueta-rompevientos-urbana', sku: 'ROP-CHA-04',
+          name: 'Chaqueta Impermeable Ligera Cortavientos con Capota',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Norte Textil',
+          costCop: 84000, tier: 'estandar', promoPct: 10, stock: 14, shelf: 'Perchero A3', weightKg: 0.48,
+          icon: 'fa-solid fa-vest', image: '', badge: '-10% Temporada',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Terracota:#C2593F', 'Oliva Oscuro:#4D5D4B', 'Negro Carbón:#27272A'],
+          customSpecs: {
+            s1: 'Tejido técnico repelente al agua con forro interior suave en malla',
+            s2: 'Corte Regular cómodo que permite llevar buzo ligero debajo',
+            s3: 'Limpiar con paño húmedo o lavado delicado sin suavizante',
+            s4: 'Cambio inmediato de talla por 15 días + 6 meses garantía en cierres'
+          },
+          specs: 'Diseñada para lluvias repentinas y tardes frescas: bolsillos laterales con cierre sellado, bolsillo interno y peso pluma fácil de doblar.',
+          active: true
+        },
+        {
+          id: 'camiseta-algodon-pima', sku: 'ROP-CAM-09',
+          name: 'Camiseta Básica Esencial Algodón Peruano 230g',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Taller Aura',
+          costCop: 36000, tier: 'destacado', promoPct: 0, stock: 28, shelf: 'Mesa Central 1', weightKg: 0.25,
+          icon: 'fa-solid fa-shirt', image: '', badge: 'Algodón Pima',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla XS', 'Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Crudo Natural:#FAF6EE', 'Negro Intenso:#18181B', 'Azul Piedra:#5B7083'],
+          customSpecs: {
+            s1: '100% Algodón Pima peinado de alto gramaje (230 g/m²) que no transparenta',
+            s2: 'Horma contemporánea con cuello acanalado que conserva su forma',
+            s3: 'Lavar al revés con agua fría, no usar secadora alta temperatura',
+            s4: '15 días para cambio de talla con etiquetas originales'
+          },
+          specs: 'Un básico imprescindible de suavidad superior y estructura firme que se mantiene impecable lavada tras lavada.',
+          active: true
+        },
+        {
+          id: 'tenis-cuero-gamuza', sku: 'CAL-TEN-12',
+          name: 'Tenis Casuales en Cuero Suave & Gamuza Artesanal',
+          category: 'calzado', archetype: 'calzado_cuero', brand: 'Paso Noble CO',
+          costCop: 112000, tier: 'estandar', promoPct: 0, stock: 11, shelf: 'Muro Calzado B1', weightKg: 0.78,
+          icon: 'fa-solid fa-shoe-prints', image: '', badge: 'Cuero Natural',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla 36', 'Talla 37', 'Talla 38', 'Talla 39', 'Talla 40', 'Talla 41', 'Talla 42'],
+          variantsSecondary: ['Blanco & Arena:#EFECE6', 'Café Miel:#9A6338', 'Negro Clásico:#1F2937'],
+          customSpecs: {
+            s1: '100% Cuero napa colombiano con puntera en gamuza y forro transpirable',
+            s2: 'Suela en caucho cosida de 3 cm + plantilla anatómica viscoelástica',
+            s3: 'Cepillar gamuza en seco y nutrir el cuero con crema incolora',
+            s4: '1er cambio de talla sin costo de gestión (15 días) + 90 días garantía'
+          },
+          specs: 'Hechos en Colombia por maestros zapateros: combinan elegancia casual para oficina o fin de semana con comodidad para caminar todo el día.',
+          active: true
+        },
+        {
+          id: 'bolso-tote-cuero-grabado', sku: 'CAL-BOL-05',
+          name: 'Bolso Tote en Cuero Vegetal con Cierre (Personalizable)',
+          category: 'calzado', archetype: 'calzado_cuero', brand: 'Marroquinería Sur',
+          costCop: 128000, tier: 'estandar', promoPct: 0, stock: 5, shelf: 'Vitrina Cuero B3', weightKg: 0.65,
+          icon: 'fa-solid fa-bag-shopping', image: '', badge: 'Grabado Gratis',
+          allowCustomText: true, customPrompt: 'Iniciales para grabar al calor en el cuero (máx. 4 letras, ej: M.R.)',
+          variantsPrimary: ['Tamaño Diario (34 × 28 cm)', 'Tamaño Trabajo Laptop 14" (40 × 31 cm)'],
+          variantsSecondary: ['Caramelo Tostado:#B46535', 'Negro Mate:#222222', 'Vino Burdeos:#6B2332'],
+          customSpecs: {
+            s1: 'Cuero flor entera de curtido vegetal que gana carácter con el uso',
+            s2: 'Cierre superior YKK completo, bolsillo interno con cremallera y portallaves',
+            s3: 'Incluye bolsa guardapolvo en tela de algodón',
+            s4: '6 meses de garantía directa en costuras, asas y herrajes bronce'
+          },
+          specs: 'Espacioso, liviano y estructurado. Podemos grabar tus iniciales sin costo adicional en nuestro taller antes de entregarlo.',
+          active: true
+        },
+        {
+          id: 'set-tazas-ceramica-gres', sku: 'HOG-TAZ-03',
+          name: 'Set x4 Tazas en Cerámica Gres Esmaltadas a Mano',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Barro Vivo',
+          costCop: 54000, tier: 'estandar', promoPct: 0, stock: 12, shelf: 'Mesa Hogar C1', weightKg: 1.35,
+          icon: 'fa-solid fa-mug-saucer', image: '', badge: 'Artesanal',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Set x4 Café / Té (320 ml)', 'Set x4 Cappuccino (240 ml)'],
+          variantsSecondary: ['Avena Moteado:#E5DDD0', 'Azul Niebla:#9DB0BD', 'Terracota Rústico:#C86D51'],
+          customSpecs: {
+            s1: 'Cerámica gres de alta temperatura libre de plomo, piezas únicas hechas en torno',
+            s2: '9.5 cm alto × 8.5 cm diámetro • Paredes gruesas que conservan el calor',
+            s3: 'Aptas para microondas, horno suave y lavavajillas',
+            s4: 'Empaque protector tipo panal garantizado contra impactos en transporte'
+          },
+          specs: 'Cada pieza presenta sutiles vetas irrepetibles del esmalte artesanal que elevan el ritual diario del café o la mesa.',
+          active: true
+        },
+        {
+          id: 'lampara-mesa-lino-roble', sku: 'HOG-LAM-08',
+          name: 'Lámpara Cálida de Mesa en Madera Roble & Pantalla Lino',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Lumbre Estudio',
+          costCop: 78000, tier: 'estandar', promoPct: 0, stock: 7, shelf: 'Repisa Luz C4', weightKg: 1.10,
+          icon: 'fa-solid fa-lightbulb', image: '', badge: 'Ambiente Cálido',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Velador Compacta (28 cm alto)', 'Sobremesa Sala (38 cm alto)'],
+          variantsSecondary: ['Roble Claro & Lino Crudo:#D7B889', 'Nogal & Lino Arena:#6E4B32'],
+          customSpecs: {
+            s1: 'Base torneada en madera maciza certificada + pantalla textil en lino natural',
+            s2: '28 o 38 cm de altura × 20 cm diámetro pantalla • Cable textil 1.6 m con interruptor',
+            s3: 'Incluye bombillo LED luz cálida 2700K (enchufe estándar colombiano)',
+            s4: '12 meses de garantía eléctrica y empaque rígido acolchado'
+          },
+          specs: 'Transforma cualquier rincón de lectura, mesa de noche o recibidor con una luz suave y envolvente sin deslumbrar.',
+          active: true
+        },
+        {
+          id: 'prensa-francesa-cobre', sku: 'HOG-PRE-11',
+          name: 'Prensa Francesa Doble Filtro en Acero & Vidrio Borosilicato',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Origen Café',
+          costCop: 49000, tier: 'competitivo', promoPct: 0, stock: 18, shelf: 'Estante Café C2', weightKg: 0.65,
+          icon: 'fa-solid fa-Jar', image: '', badge: 'Especial Café',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['600 ml (3 a 4 Tazas)', '1000 ml (6 a 8 Tazas)'],
+          variantsSecondary: ['Cobre Cepillado:#B87351', 'Negro Mate:#27272A', 'Acero Clásico:#CBD5E1'],
+          customSpecs: {
+            s1: 'Jarra en vidrio borosilicato resistente a choque térmico + estructura inox 304',
+            s2: 'Doble malla microperforada que extrae los aceites del café sin dejar residuos',
+            s3: 'También sirve para espumar leche caliente o infusionar té en hojas',
+            s4: 'Incluye cuchara medidora y malla de repuesto'
+          },
+          specs: 'Prepara café de especialidad con cuerpo intenso y aroma limpio en solo 4 minutos, sin filtros de papel.',
+          active: true
+        },
+        {
+          id: 'vela-soya-mecha-madera', sku: 'BEL-VEL-02',
+          name: 'Vela Botánica Cera de Soya Mecha de Madera (Personalizable)',
+          category: 'belleza', archetype: 'cuidado_aroma', brand: 'Botánica Pura',
+          costCop: 32000, tier: 'destacado', promoPct: 0, stock: 24, shelf: 'Isla Aromas D1', weightKg: 0.45,
+          icon: 'fa-solid fa-fire-flame-simple', image: '', badge: 'Etiqueta con Nombre',
+          allowCustomText: true, customPrompt: 'Nombre o frase corta para imprimir en la etiqueta de la vela (ej: Feliz Cumpleaños Ana)',
+          variantsPrimary: ['Frasco Ámbar 220 g (45h)', 'Vaso Cerámica 380 g Doble Mecha (75h)'],
+          variantsSecondary: ['Higo & Sándalo:#D4B499', 'Lavanda & Eucalipto:#A5B4A1', 'Vainilla & Ámbar:#E6C79C'],
+          customSpecs: {
+            s1: 'Cera 100% vegetal de soya, aceites aromáticos puros y mecha crepitante de madera',
+            s2: 'Aromatiza espacios de hasta 35 m² incluso apagada',
+            s3: 'Recortar la mecha 3 mm antes de encender; incluye tapa de madera',
+            s4: 'Caja kraft con cinta textil lista para obsequiar'
+          },
+          specs: 'Su mecha de madera emite un relajante sonido de chimenea mientras perfuma tu hogar de manera limpia y duradera.',
+          active: true
+        },
+        {
+          id: 'kit-facial-botanico', sku: 'BEL-KIT-07',
+          name: 'Kit Rutina Facial Hidratación Luminosa (Sérum + Tónico + Crema)',
+          category: 'belleza', archetype: 'cuidado_aroma', brand: 'Botánica Pura',
+          costCop: 68000, tier: 'estandar', promoPct: 15, stock: 10, shelf: 'Vitrina Skincare D3', weightKg: 0.42,
+          icon: 'fa-solid fa-pump-soap', image: '', badge: '-15% Kit Completo',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Piel Mixta a Grasa', 'Piel Normal a Seca', 'Piel Sensible'],
+          variantsSecondary: ['Kit Completo 3 Pasos:#E2E8F0', 'Edición Regalo + Cosmetiquera Lino:#F3E8E2'],
+          customSpecs: {
+            s1: 'Ácido Hialurónico vegetal, Niacinamida 5%, Agua de Rosas y Centella Asiática',
+            s2: 'Texturas ligeras de rápida absorción sin sensación grasosa',
+            s3: 'Tónico 120 ml + Sérum 30 ml + Gel-Crema Hidratante 50 g',
+            s4: 'Registro INVIMA vigente • Cruelty-Free y libre de parabenos'
+          },
+          specs: 'Tres esenciales diarios formulados para calmar, equilibrar e iluminar la piel desde la primera semana de uso.',
+          active: true
+        },
+        {
+          id: 'gafas-sol-acetato-uv400', sku: 'ACC-GAF-14',
+          name: 'Gafas de Sol Polarizadas UV400 en Acetato Pulido',
+          category: 'accesorios', archetype: 'accesorio_regalo', brand: 'Solis Estudio',
+          costCop: 52000, tier: 'estandar', promoPct: 0, stock: 9, shelf: 'Exhibidor Gafas E1', weightKg: 0.22,
+          icon: 'fa-solid fa-glasses', image: '', badge: 'Filtro Polarizado',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Ajuste Estándar (52 mm)', 'Ajuste Amplio (55 mm)'],
+          variantsSecondary: ['Carey Ámbar:#7C4A27', 'Negro Clásico:#18181B', 'Oliva Traslúcido:#5C6B53'],
+          customSpecs: {
+            s1: 'Marco en acetato hipoalergénico + lentes TAC polarizados UV400 real',
+            s2: 'Bisagras metálicas de 5 eslabones que no se aflojan con el uso',
+            s3: 'Incluye estuche rígido plegable en cuero vegano y paño limpiador',
+            s4: '6 meses de garantía directa en tienda'
+          },
+          specs: 'Silueta atemporal que favorece todo tipo de rostro y elimina el deslumbramiento al conducir o disfrutar al aire libre.',
+          active: true
+        },
+        {
+          id: 'termo-acero-grabado', sku: 'ACC-TER-19',
+          name: 'Botella Térmica Acero Inox 24h Frío / 12h Calor (Grabado Opcional)',
+          category: 'accesorios', archetype: 'accesorio_regalo', brand: 'Nómada',
+          costCop: 41000, tier: 'estandar', promoPct: 0, stock: 3, shelf: 'Estante Regalos E4', weightKg: 0.46,
+          icon: 'fa-solid fa-bottle-water', image: '', badge: '¡Últimas 3 uds!',
+          allowCustomText: true, customPrompt: 'Nombre para grabado láser vertical en el termo (opcional, máx. 14 letras)',
+          variantsPrimary: ['600 ml Tapa Rosca Hermética', '900 ml Tapa Pitillo + Asa'],
+          variantsSecondary: ['Verde Eucalipto:#7A9A8B', 'Rosa Cuarzo:#E2B2B6', 'Azul Noche:#263850'],
+          customSpecs: {
+            s1: 'Acero inoxidable 304 doble pared al vacío, libre de BPA y sin condensación',
+            s2: 'Acabado mate antideslizante resistente a rayones + base protectora',
+            s3: 'Cabe en portavasos estándar y bolsillo lateral de bolso o morral',
+            s4: '6 meses de garantía en sellado térmico y empaques antiderrame'
+          },
+          specs: 'Mantiene tu agua helada todo el día o tu café caliente toda la mañana, con opción de grabado láser personalizado.',
+          active: true
+        }
+      ];
+
+      // Fix minor icon typo in prensa francesa
+      DEFAULT_PRODUCTS[7].icon = 'fa-solid fa-mug-hot';
+
+      const DEFAULT_ORDERS = [
+        {
+          orderId: 'ORD-20261221-240', paymentRef: 'REF-PAY-192837', createdAt: '2026-12-21 16:40', createdTs: 1797889200000,
+          customerName: 'Camila Restrepo Mejía', customerContact: '3128841920',
+          deliveryType: 'pickup', shippingCity: 'Recoge en Tienda Física (Pereira)', shippingAddress: 'Entregado en local principal',
+          paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Entrega en Mostrador', trackingGuide: '',
+          userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+          status: 'Entregado', stockDeducted: true,
+          items: [{ productId: 'vela-soya-mecha-madera', sku: 'BEL-VEL-02', shelf: 'Isla Aromas D1', name: 'Vela Botánica Cera de Soya Mecha de Madera (Personalizable)', variant: 'Frasco Ámbar 220 g (45h) • Higo & Sándalo', customText: 'Feliz Navidad', picked: true, qty: 1, weightKg: 0.45, unitPrice: 58500, unitCost: 36900 }],
+          subtotal: 58500, discountCop: 0, shippingCop: 0, codFeeCop: 0, giftFeeCop: 0, totalCop: 58500, totalCostCop: 36900, netProfitCop: 21600,
+          rewardGranted: false, handledBy: 'Asesora Laura (Mostrador & Vitrina)', notes: 'Entregado a satisfacción.'
+        },
+        {
+          orderId: 'ORD-20261222-289', paymentRef: 'REF-PAY-330194', createdAt: '2026-12-22 15:50', createdTs: 1797972600000,
+          customerName: 'Juliana Toro Echeverri', customerContact: '3005129940',
+          deliveryType: 'national', shippingCity: 'Bogotá D.C.', shippingAddress: 'Cra 11 # 93-46 Of. 302, Chicó',
+          paymentMethod: 'Anticipado (Bancolombia)', carrier: 'Servientrega', trackingGuide: 'GUIA-882019445',
+          userEmail: 'juliana.toro@icloud.com', isGuest: false, isGift: false, giftMessage: '',
+          status: 'Listo / Despachado', stockDeducted: true,
+          items: [{ productId: 'tenis-cuero-gamuza', sku: 'CAL-TEN-12', shelf: 'Muro Calzado B1', name: 'Tenis Casuales en Cuero Suave & Gamuza Artesanal', variant: 'Talla 38 • Blanco & Arena', customText: '', picked: true, qty: 1, weightKg: 0.78, unitPrice: 170500, unitCost: 120000 }],
+          subtotal: 170500, discountCop: 17050, shippingCop: 0, codFeeCop: 0, giftFeeCop: 0, totalCop: 153450, totalCostCop: 120000, netProfitCop: 33450,
+          rewardGranted: false, handledBy: 'Gerencia Tienda', notes: 'Despachado en caja reforzada.'
+        },
+        {
+          orderId: 'ORD-20261223-295', paymentRef: 'REF-PAY-784512', createdAt: '2026-12-23 08:20', createdTs: 1798032000000,
+          customerName: 'Felipe Arango Villegas', customerContact: '3156204418',
+          deliveryType: 'local', shippingCity: 'Pereira, Risaralda', shippingAddress: 'Av. Pinares # 12-65 Apto 803',
+          paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Domiciliario Propio Tienda', trackingGuide: '',
+          userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+          status: 'Pendiente', stockDeducted: true,
+          items: [{ productId: 'set-tazas-ceramica-gres', sku: 'HOG-TAZ-03', shelf: 'Mesa Hogar C1', name: 'Set x4 Tazas en Cerámica Gres Esmaltadas a Mano', variant: 'Set x4 Café / Té (320 ml) • Avena Moteado', customText: '', picked: false, qty: 1, weightKg: 1.35, unitPrice: 83500, unitCost: 60550 }],
+          subtotal: 83500, discountCop: 0, shippingCop: 7000, codFeeCop: 0, giftFeeCop: 0, totalCop: 90500, totalCostCop: 60550, netProfitCop: 22950,
+          rewardGranted: false, handledBy: 'Cola Web', notes: 'Empacar con protección alveolar. Entregar en portería.'
+        },
+        {
+          orderId: 'ORD-20261223-301', paymentRef: 'REF-PAY-948215', createdAt: '2026-12-23 09:35', createdTs: 1798036500000,
+          customerName: 'Santiago Londoño', customerContact: '3147892210',
+          deliveryType: 'national', shippingCity: 'Medellín, Antioquia', shippingAddress: 'Circular 74 # 39-22 Apto 401, Laureles',
+          paymentMethod: 'Contra Entrega (Efectivo)', carrier: 'Coordinadora', trackingGuide: '',
+          userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+          status: 'Pendiente', stockDeducted: true,
+          items: [
+            { productId: 'camisa-lino-relaxed', sku: 'ROP-LIN-01', shelf: 'Perchero A1', name: 'Camisa Lino & Algodón Manga Larga Relaxed', variant: 'Talla M • Verde Salvia', customText: '', picked: false, qty: 1, weightKg: 0.32, unitPrice: 95200, unitCost: 67050 },
+            { productId: 'gafas-sol-acetato-uv400', sku: 'ACC-GAF-14', shelf: 'Exhibidor Gafas E1', name: 'Gafas de Sol Polarizadas UV400 en Acetato Pulido', variant: 'Ajuste Estándar (52 mm) • Carey Ámbar', customText: '', picked: false, qty: 1, weightKg: 0.22, unitPrice: 80500, unitCost: 56600 }
+          ],
+          subtotal: 175700, discountCop: 0, shippingCop: 0, codFeeCop: 5000, giftFeeCop: 0, totalCop: 180700, totalCostCop: 123650, netProfitCop: 52050,
+          rewardGranted: false, handledBy: 'Cola Web', notes: 'Supera tope de envío gratis ($160.000). Cobrar contra entrega.'
+        },
+        {
+          orderId: 'ORD-20261223-304', paymentRef: 'REF-PAY-610482', createdAt: '2026-12-23 11:10', createdTs: 1798042200000,
+          customerName: 'Mariana Mejía Restrepo', customerContact: '3116408920',
+          deliveryType: 'pickup', shippingCity: 'Recoge en Tienda Física (Pereira)', shippingAddress: 'Pasa por el local hoy 5:00 p.m.',
+          paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Entrega en Mostrador', trackingGuide: '',
+          userEmail: 'mariana.mejia@gmail.com', isGuest: false, isGift: true, giftMessage: 'Para mamá con todo mi cariño en Navidad.',
+          status: 'En Preparación', stockDeducted: true,
+          items: [{ productId: 'bolso-tote-cuero-grabado', sku: 'CAL-BOL-05', shelf: 'Vitrina Cuero B3', name: 'Bolso Tote en Cuero Vegetal con Cierre (Personalizable)', variant: 'Tamaño Diario (34 × 28 cm) • Caramelo Tostado', customText: 'Grabado: C.R.', picked: true, qty: 1, weightKg: 0.65, unitPrice: 194500, unitCost: 136700 }],
+          subtotal: 194500, discountCop: 0, shippingCop: 0, codFeeCop: 0, giftFeeCop: 4000, totalCop: 198500, totalCostCop: 139200, netProfitCop: 59300,
+          rewardGranted: false, handledBy: 'Asesora Laura (Mostrador & Vitrina)', notes: 'Grabando iniciales C.R. en taller y alistando caja regalo.'
+        }
+      ];
+
+      const DEFAULT_TRENDS = [
+        {
+          id: 'trd-mantel-lino', normKey: 'mantel comedor lino antimanchas',
+          title: 'Mantel de Comedor 6 Puestos en Lino Lavado Antimanchas',
+          platform: 'Hogar • 150 × 220 cm', category: 'hogar',
+          explicitVotes: 4, searchMisses: 7, status: 'Pendiente',
+          linkedProductId: null, linkedPriceCop: 0,
+          createdAt: '2026-12-22 17:15', createdTs: 1797977700000, lastRequestedAt: '2026-12-22 17:15',
+          leads: [{ name: 'Elena Patiño', contact: '3158291033', budgetCop: 140000, note: 'Tono arena o blanco hueso', date: '2026-12-22' }]
+        },
+        {
+          id: 'trd-sandalia-yute', normKey: 'sandalias plataforma yute cuero',
+          title: 'Sandalias Plataforma Baja en Cuero & Yute Trenzado',
+          platform: 'Calzado • Tallas 36 a 40', category: 'calzado',
+          explicitVotes: 6, searchMisses: 10, status: 'Pendiente',
+          linkedProductId: null, linkedPriceCop: 0,
+          createdAt: '2026-12-23 10:30', createdTs: 1798039800000, lastRequestedAt: '2026-12-23 10:30',
+          leads: [{ name: 'Carolina Gómez', contact: '3104492018', budgetCop: 155000, note: 'En color miel o crudo talla 38', date: '2026-12-23' }]
+        }
+      ];
+
+      const DEFAULT_SHARED_DB = {
+        storeProfile: DEFAULT_STORE_PROFILE,
+        pricingCfg: {
+          taxPct: 5.0, paymentGatewayPct: 2.5, packagingCop: 2500, giftWrapFeeCop: 4000,
+          shipLocalCop: 7000, shipNationalCop: 13500, shipRemoteCop: 19500,
+          freeShippingThresholdCop: 160000, codFeeCop: 5000,
+          whatsappNumber: '573052746651', geminiApiKey: '', seasonMode: 'auto'
+        },
+        products: DEFAULT_PRODUCTS,
+        users: {},
+        orders: DEFAULT_ORDERS,
+        tickets: [
+          {
+            ticketId: 'CAM-398104', paymentRef: 'REF-PAY-192837', orderId: 'ORD-20261221-240',
+            type: 'Cambio de Aroma antes de entregar regalo',
+            reason: 'Cliente consulta si puede cambiar en tienda física el aroma Higo & Sándalo por Lavanda & Eucalipto.',
+            status: 'Abierto', createdAt: '2026-12-22 16:20', createdTs: 1797974400000
+          },
+          {
+            ticketId: 'CAM-402910', paymentRef: 'REF-PAY-330194', orderId: 'ORD-20261222-289',
+            type: 'Consulta de Cambio de Talla (15 días)',
+            reason: 'Cliente consulta proceso en caso de necesitar cambiar Talla 38 por Talla 39 al recibir.',
+            status: 'Abierto', createdAt: '2026-12-23 08:50', createdTs: 1798033800000
+          }
+        ],
+        demandTrends: DEFAULT_TRENDS
+      };
+
+      const DEFAULT_STAFF = [
+        { user: 'admin', pin: 'tienda2026', name: 'Gerencia Tienda', role: 'ADMIN', active: true },
+        { user: 'ventas1', pin: 'mostrador1', name: 'Asesora Laura (Mostrador & Vitrina)', role: 'AUX', active: true },
+        { user: 'bodega1', pin: 'despachos1', name: 'Auxiliar Julián (Empaque & Envíos)', role: 'AUX', active: true }
+      ];
+
+      const DEFAULT_COURIERS = [
+        { user: 'domi1', pin: 'ruta1', name: 'Carlos Moto (Domiciliario)', role: 'DOMI', active: true },
+        { user: 'domi2', pin: 'ruta2', name: 'Andrés Express (Domiciliario)', role: 'DOMI', active: true }
+      ];
+
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (!raw) {
+            const seed = JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
+            localStorage.setItem(DB_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)), parsed);
+          merged.storeProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE_PROFILE)), parsed.storeProfile || {});
+          merged.pricingCfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB.pricingCfg)), parsed.pricingCfg || {});
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
+        }
+      }
+
+      function saveDB() {
+        try {
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+          if (syncChannel) syncChannel.postMessage({ type: 'COURIER_UPDATED' });
+        } catch (e) {}
+      }
+
+      function loadStaffAccounts() {
+        try {
+          const raw = localStorage.getItem(STAFF_AUTH_KEY);
+          let list = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STAFF));
+          let changed = !raw;
+          DEFAULT_COURIERS.forEach(dc => {
+            if (!list.some(x => x.user.toLowerCase() === dc.user.toLowerCase())) {
+              list.push(JSON.parse(JSON.stringify(dc)));
+              changed = true;
+            }
+          });
+          if (changed) localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(list));
+          return list;
+        } catch (e) {
+          return [...DEFAULT_STAFF, ...DEFAULT_COURIERS];
+        }
+      }
+
+      let db = loadDB();
+      let staffAccounts = loadStaffAccounts();
+      let activeCourier = null;
+      let currentTab = 'pickup_store'; // 'pickup_store' | 'in_route' | 'returns' | 'wallet'
+      let storePickupScope = 'local'; // 'local' | 'national' | 'all'
+      let shiftAvailable = true;
+
+      // Sheet state
+      let activeDeliverOrderId = null;
+      let selectedRecipientRole = 'Cliente Titular';
+      let selectedCodCollectionMode = 'Efectivo Recibido';
+
+      let activeIncidentOrderId = null;
+      let selectedIncidentText = 'Cliente ausente / No responden en la dirección';
+
+      function formatNowStamp(d = new Date()) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function parseDateMs(dateStr, fallbackTs = 0) {
+        if (typeof fallbackTs === 'number' && fallbackTs > 0) return fallbackTs;
+        const s = String(dateStr || '').trim();
+        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)).getTime();
+        m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/);
+        if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0)).getTime();
+        const t = Date.parse(s);
+        return isNaN(t) ? 0 : t;
+      }
+
+      function sortOldestFirst(arr) {
+        return [...arr].sort((a, b) => parseDateMs(a.createdAt, a.createdTs) - parseDateMs(b.createdAt, b.createdTs));
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function formatCOP(n) {
+        return '$' + Math.round(n || 0).toLocaleString('es-CO') + ' COP';
+      }
+
+      function showToast(msg, type = 'success') {
+        const box = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-700 text-white',
+          info: 'bg-stone-900 text-white',
+          warn: 'bg-amber-400 text-stone-950',
+          error: 'bg-rose-600 text-white'
+        };
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-extrabold text-xs flex items-center justify-center gap-2 text-center ${styles[type] || styles.success}`;
+        el.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 2900);
+      }
+
+      function applyBrandTheme() {
+        const sp = db.storeProfile || DEFAULT_STORE_PROFILE;
+        const pal = THEME_PALETTES[sp.themeColor] || THEME_PALETTES.terracotta;
+        document.documentElement.style.setProperty('--brand', pal.hex);
+        document.documentElement.style.setProperty('--brand-hover', pal.hover);
+        document.documentElement.style.setProperty('--brand-soft', pal.soft);
+        document.documentElement.style.setProperty('--brand-border', pal.border);
+        document.getElementById('loginStoreTitle').textContent = `${sp.storeName} • Domicilios`;
+        document.getElementById('hdrStoreName').textContent = sp.storeName;
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === DB_KEY || e.key === STAFF_AUTH_KEY) {
+          db = loadDB();
+          staffAccounts = loadStaffAccounts();
+          applyBrandTheme();
+          if (activeCourier) renderApp();
+        }
+      });
+      if (syncChannel) {
+        syncChannel.onmessage = () => {
+          db = loadDB();
+          staffAccounts = loadStaffAccounts();
+          applyBrandTheme();
+          if (activeCourier) renderApp();
+        };
+      }
+
+      // ==================== AUTH & SHIFT PULSE ====================
+      function quickCourierLogin(u, p) {
+        document.getElementById('loginUser').value = u;
+        document.getElementById('loginPin').value = p;
+        loginCourier();
+      }
+
+      function loginCourier() {
+        staffAccounts = loadStaffAccounts();
+        const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+        const p = (document.getElementById('loginPin').value || '').trim();
+        const err = document.getElementById('loginError');
+        const found = staffAccounts.find(s => s.user.toLowerCase() === u && s.pin === p && s.active);
+        if (!found) {
+          err.textContent = 'Usuario o PIN inválido (o cuenta desactivada en Staff).';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        activeCourier = found;
+        try { sessionStorage.setItem(COURIER_SESSION_KEY, JSON.stringify({ user: found.user })); } catch (e) {}
+        document.getElementById('loginPin').value = '';
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+
+        syncCourierPulseToTalent();
+        autoSelectBestInitialTab();
+        renderApp();
+        showToast(`¡Buena ruta, ${found.name.split('(')[0].trim()}!`, 'success');
+      }
+
+      function logoutCourier() {
+        activeCourier = null;
+        try { sessionStorage.removeItem(COURIER_SESSION_KEY); } catch (e) {}
+        document.getElementById('appScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      }
+
+      function toggleCourierShiftState() {
+        shiftAvailable = !shiftAvailable;
+        const btn = document.getElementById('btnShiftStatus');
+        if (shiftAvailable) {
+          btn.className = 'touch-btn px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center gap-1.5';
+          btn.innerHTML = '<span>🟢</span><span id="lblShiftState">En Ruta</span>';
+          showToast('Estado actualizado: Disponible en Ruta', 'success');
+        } else {
+          btn.className = 'touch-btn px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center gap-1.5';
+          btn.innerHTML = '<span>☕</span><span id="lblShiftState">En Pausa</span>';
+          showToast('Estado actualizado: En Pausa / Almuerzo', 'warn');
+        }
+        syncCourierPulseToTalent();
+      }
+
+      function syncCourierPulseToTalent() {
+        if (!activeCourier) return;
+        try {
+          const raw = localStorage.getItem(TALENT_KEY);
+          const tOrg = raw ? JSON.parse(raw) : { profiles: {}, okrs: [], kudos: [] };
+          if (!tOrg.profiles) tOrg.profiles = {};
+          tOrg.profiles[activeCourier.user] = {
+            role: 'Domiciliario & Logística Última Milla',
+            strengths: ['Puntualidad', 'Trato Amable', 'Cuidado del Paquete'],
+            pdi: 'Entregas seguras sin averías y recaudo exacto',
+            pct: 82,
+            pulse: shiftAvailable ? 'flow' : 'pause',
+            note: shiftAvailable ? 'Activo en celular • Entregas y recogidas' : 'En pausa activa / almuerzo'
+          };
+          localStorage.setItem(TALENT_KEY, JSON.stringify(tOrg));
+        } catch (e) {}
+      }
+
+      // ==================== QUEUE HELPERS ====================
+      function getStorePickupQueue(scope = 'all_deliverable') {
+        return sortOldestFirst(db.orders.filter(o => {
+          if (!(o.status === 'Pendiente' || o.status === 'En Preparación')) return false;
+          if (o.deliveryType === 'pos') return false;
+          if (scope === 'local') return (o.deliveryType || 'local') === 'local';
+          if (scope === 'national') return o.deliveryType === 'national';
+          if (scope === 'all_deliverable') return o.deliveryType !== 'pickup';
+          return true; // 'all' includes pickup orders if courier helps pack
+        }));
+      }
+
+      function getInRouteQueue() {
+        return sortOldestFirst(db.orders.filter(o => o.status === 'Listo / Despachado' && o.deliveryType !== 'pickup' && o.deliveryType !== 'pos'));
+      }
+
+      function getReturnPickupsQueue() {
+        return sortOldestFirst((db.tickets || []).filter(t => t.status !== 'Resuelto'));
+      }
+
+      function autoSelectBestInitialTab() {
+        const inRoute = getInRouteQueue();
+        const toPick = getStorePickupQueue('local');
+        if (inRoute.length > 0 && toPick.length === 0) currentTab = 'in_route';
+        else currentTab = 'pickup_store';
+      }
+
+      function switchTab(tabKey) {
+        currentTab = tabKey;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setStorePickupScope(sc) {
+        storePickupScope = sc;
+        renderApp();
+      }
+
+      function clearMobileSearch() {
+        document.getElementById('mobileSearchInp').value = '';
+        renderActiveTab();
+      }
+
+      function isCodOrder(o) {
+        return /contra\s*entrega/i.test(o.paymentMethod || '');
+      }
+
+      function buildMapsUrl(address, city) {
+        const full = `${address || ''}, ${city || db.storeProfile.cityBase || 'Colombia'}`.trim();
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(full)}`;
+      }
+
+      function buildPhoneTel(contact) {
+        const digits = String(contact || '').replace(/\D/g, '');
+        return digits.length >= 7 ? `tel:${digits.startsWith('57') ? '+' + digits : digits}` : null;
+      }
+
+      function buildWaUrl(contact, message) {
+        const digits = String(contact || '').replace(/\D/g, '');
+        if (digits.length < 10) return null;
+        const clean = digits.startsWith('57') ? digits : '57' + digits;
+        return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+      }
+
+      // ==================== MAIN RENDER ====================
+      function renderApp() {
+        if (!activeCourier) return;
+        db = loadDB();
+        applyBrandTheme();
+
+        document.getElementById('hdrCourierName').textContent = activeCourier.name;
+
+        const storeQueueAll = getStorePickupQueue('all_deliverable');
+        const routeQueue = getInRouteQueue();
+        const returnQueue = getReturnPickupsQueue();
+
+        // Top 3 Task Pills
+        const pillCls = (tKey, activeBg) => currentTab === tKey
+          ? `${activeBg} ring-2 ring-stone-900 shadow-xs`
+          : 'bg-stone-50 border-stone-200 text-stone-700';
+
+        document.getElementById('topTaskSummary').innerHTML = `
+          <button onclick="switchTab('pickup_store')" class="touch-btn p-2.5 rounded-2xl border text-left transition ${pillCls('pickup_store', 'bg-amber-50 border-amber-300 text-amber-950')}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase">1. Tienda</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-amber-200/80 text-amber-950">${storeQueueAll.length}</span>
+            </div>
+            <div class="font-extrabold text-xs mt-0.5 truncate">Por Recoger</div>
+          </button>
+
+          <button onclick="switchTab('in_route')" class="touch-btn p-2.5 rounded-2xl border text-left transition ${pillCls('in_route', 'bg-indigo-50 border-indigo-300 text-indigo-950')}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase">2. Calle</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-indigo-200/80 text-indigo-950">${routeQueue.length}</span>
+            </div>
+            <div class="font-extrabold text-xs mt-0.5 truncate">Por Entregar</div>
+          </button>
+
+          <button onclick="switchTab('returns')" class="touch-btn p-2.5 rounded-2xl border text-left transition ${pillCls('returns', 'bg-orange-50 border-orange-300 text-orange-950')}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase">3. Clientes</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-orange-200/80 text-orange-950">${returnQueue.length}</span>
+            </div>
+            <div class="font-extrabold text-xs mt-0.5 truncate">Cambios</div>
+          </button>
+        `;
+
+        // Bottom Nav Active States & Badges
+        ['pickup_store', 'in_route', 'returns', 'wallet'].forEach(k => {
+          document.getElementById(`tab-${k}`)?.classList.toggle('hidden', currentTab !== k);
+          const navBtn = document.getElementById(`navBtn-${k}`);
+          if (navBtn) {
+            navBtn.className = currentTab === k
+              ? 'touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative brand-soft-bg brand-text'
+              : 'touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative text-stone-500';
+          }
+        });
+
+        const setBadge = (id, n) => {
+          const b = document.getElementById(id);
+          if (!b) return;
+          b.textContent = String(n);
+          b.classList.toggle('hidden', n <= 0);
+          b.classList.toggle('flex', n > 0);
+        };
+        setBadge('navBadge-pickup_store', storeQueueAll.length);
+        setBadge('navBadge-in_route', routeQueue.length);
+        setBadge('navBadge-returns', returnQueue.length);
+
+        const unsettledCash = db.orders
+          .filter(o => o.status === 'Entregado' && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore)
+          .reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
+        document.getElementById('navBadge-wallet')?.classList.toggle('hidden', unsettledCash <= 0);
+
+        renderActiveTab();
+      }
+
+      function renderActiveTab() {
+        const q = (document.getElementById('mobileSearchInp')?.value || '').trim().toLowerCase();
+        const clr = document.getElementById('btnClearSearch');
+        if (clr) {
+          clr.classList.toggle('hidden', !q);
+          clr.classList.toggle('flex', !!q);
+        }
+
+        if (currentTab === 'pickup_store') renderStorePickupTab(q);
+        else if (currentTab === 'in_route') renderInRouteTab(q);
+        else if (currentTab === 'returns') renderReturnsTab(q);
+        else if (currentTab === 'wallet') renderWalletTab(q);
+      }
+
+      // ==================== TAB 1: RECOGER EN TIENDA (FIFO) ====================
+      function toggleCourierCheckItem(orderId, itemIdx) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o || !o.items?.[itemIdx]) return;
+        o.items[itemIdx].picked = !o.items[itemIdx].picked;
+        if (o.status === 'Pendiente') {
+          o.status = 'En Preparación';
+          o.handledBy = activeCourier.name;
+        }
+        saveDB();
+        renderApp();
+      }
+
+      function takeOrderForPacking(orderId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o) return;
+        o.status = 'En Preparación';
+        o.handledBy = activeCourier.name;
+        saveDB();
+        renderApp();
+        showToast(`Verificando bolsa ${orderId}`, 'info');
+      }
+
+      function markOrderPickedUpFromStore(orderId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o || !activeCourier) return;
+        (o.items || []).forEach(it => { it.picked = true; });
+        if (!o.carrier || o.deliveryType === 'local') {
+          o.carrier = o.deliveryType === 'local' ? 'Domiciliario Propio Tienda' : (o.carrier || 'Coordinadora');
+        }
+        if (!o.trackingGuide) {
+          const prefix = o.deliveryType === 'local' ? 'DOMI' : 'GUIA';
+          o.trackingGuide = `${prefix}-${Math.floor(100000 + Math.random() * 899999)}`;
+        }
+        o.status = 'Listo / Despachado';
+        o.handledBy = activeCourier.name;
+        o.pickedUpFromStoreAt = formatNowStamp();
+        saveDB();
+        currentTab = 'in_route';
+        renderApp();
+        showToast(`¡Paquete ${o.orderId} en ruta!`, 'success');
+      }
+
+      function renderStorePickupTab(q) {
+        const sp = db.storeProfile;
+        const localCnt = getStorePickupQueue('local').length;
+        const natCnt = getStorePickupQueue('national').length;
+        const allCnt = getStorePickupQueue('all_deliverable').length;
+
+        const mkScopeBtn = (k, lbl, cnt) => `
+          <button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border ${
+            storePickupScope === k ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-200'
+          }">${lbl} (${cnt})</button>
+        `;
+        document.getElementById('storePickupScopeBar').innerHTML =
+          mkScopeBtn('local', '🛵 Domicilios Locales', localCnt) +
+          mkScopeBtn('all_deliverable', '📦 Todos para Despacho', allCnt) +
+          mkScopeBtn('national', '🚚 Dejar en Transportadora', natCnt);
+
+        document.getElementById('storeBaseCard').innerHTML = `
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase font-extrabold text-stone-400 block">Punto de Salida (Tienda Física)</span>
+            <b class="text-stone-900 block truncate">🏬 ${esc(sp.physicalAddress)}, ${esc(sp.cityBase)}</b>
+          </div>
+          <a href="${buildMapsUrl(sp.physicalAddress, sp.cityBase)}" target="_blank" class="touch-btn px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 font-extrabold text-stone-800 shrink-0">
+            <i class="fa-solid fa-location-arrow brand-text mr-1"></i> Ir al Local
+          </a>
+        `;
+
+        let list = getStorePickupQueue(storePickupScope).filter(o => {
+          if (!q) return true;
+          return `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.shippingCity}`.toLowerCase().includes(q);
+        });
+
+        const box = document.getElementById('storePickupList');
+        if (!list.length) {
+          box.innerHTML = `
+            <div class="p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <div class="font-extrabold text-sm text-stone-900">No hay bolsas pendientes en esta bandeja</div>
+              <p class="text-xs text-stone-500">Revisa la pestaña "Entregar" si ya llevas paquetes en tu maleta o cambia el filtro superior.</p>
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = list.map((o, idx) => {
+          const cod = isCodOrder(o);
+          const totalItems = (o.items || []).length;
+          const checkedCnt = (o.items || []).filter(i => i.picked).length;
+
+          return `
+            <div class="p-4 rounded-3xl bg-white border ${idx === 0 ? 'border-amber-400 ring-1 ring-amber-300' : 'border-stone-200'} shadow-sm space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                <span class="px-2.5 py-1 rounded-lg ${idx === 0 ? 'bg-amber-500 text-stone-950' : 'bg-stone-900 text-white'} font-extrabold text-[11px]">
+                  ${idx === 0 ? '⚡ #1 Más antiguo' : `#${idx + 1} en fila`}
+                </span>
+                <span class="code-font text-stone-600 font-bold">🕒 ${esc(o.createdAt)}</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="code-font font-extrabold text-sm text-stone-900">${esc(o.orderId)}</div>
+                  <div class="text-[11px] text-stone-500">Destino: <b class="text-stone-800">${esc(o.shippingCity)}</b></div>
+                  <div class="text-xs font-bold text-stone-900 mt-0.5">${esc(o.shippingAddress)}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] shrink-0 ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
+                  ${cod ? `💵 Cobrar ${formatCOP(o.totalCop)}` : '✅ Pagado'}
+                </span>
+              </div>
+
+              <!-- Touch Checklist -->
+              <div class="space-y-1.5 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-stone-500">
+                  <span>Verifica bolsa antes de salir</span>
+                  <span>${checkedCnt}/${totalItems} listos</span>
+                </div>
+                ${(o.items || []).map((it, iIdx) => `
+                  <div onclick="toggleCourierCheckItem('${o.orderId}', ${iIdx})" class="touch-btn cursor-pointer p-2.5 rounded-xl border flex items-center gap-2.5 ${it.picked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-stone-200'}">
+                    <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${it.picked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white'}">
+                      ${it.picked ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-extrabold text-stone-900 ${it.picked ? 'line-through opacity-65' : ''}">${it.qty}x ${esc(it.name)}</div>
+                      <div class="text-[11px] text-stone-600">${esc(it.variant || '')} ${it.shelf ? `• 📍 <b>${esc(it.shelf)}</b>` : ''}</div>
+                      ${it.customText ? `<div class="text-[10px] font-bold text-indigo-700">✨ ${esc(it.customText)}</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+                ${o.isGift ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-bold text-[11px]">🎀 Revisar que lleve Empaque y Tarjeta de Regalo</div>` : ''}
+                ${o.notes ? `<div class="text-[11px] text-stone-600 pt-0.5">📝 ${esc(o.notes)}</div>` : ''}
+              </div>
+
+              <!-- Big Action Buttons -->
+              <div class="flex gap-2 pt-1">
+                ${o.status === 'Pendiente' ? `
+                  <button onclick="takeOrderForPacking('${o.orderId}')" class="touch-btn py-3.5 px-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-800 font-extrabold text-xs">
+                    🖐️ Alistando
+                  </button>
+                ` : ''}
+                <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3.5 px-4 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-box-open"></i> Recogido en Tienda • Salir
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== TAB 2: EN RUTA (ACTIVE DELIVERIES, GPS & COD) ====================
+      function renderInRouteTab(q) {
+        let list = getInRouteQueue().filter(o => {
+          if (!q) return true;
+          return `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.shippingCity} ${o.trackingGuide}`.toLowerCase().includes(q);
+        });
+
+        const box = document.getElementById('inRouteList');
+        if (!list.length) {
+          box.innerHTML = `
+            <div class="p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-route"></i>
+              </div>
+              <div class="font-extrabold text-sm text-stone-900">No llevas paquetes activos en ruta</div>
+              <p class="text-xs text-stone-500">Ve a la pestaña <b>1. Recoger</b> para tomar pedidos listos desde la tienda.</p>
+              <button onclick="switchTab('pickup_store')" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold text-xs">
+                Ver Paquetes en Tienda
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const sp = db.storeProfile;
+        box.innerHTML = list.map((o, idx) => {
+          const cod = isCodOrder(o);
+          const mapsUrl = buildMapsUrl(o.shippingAddress, o.shippingCity);
+          const telUrl = buildPhoneTel(o.customerContact);
+          const courierFirst = activeCourier.name.split('(')[0].trim();
+          const waMsg = `¡Hola ${o.customerName}! Soy ${courierFirst}, domiciliario de *${sp.storeName}* 🛵. Ya voy en ruta hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*${cod ? ` (Valor contra entrega: ${formatCOP(o.totalCop)})` : ''}.`;
+          const waUrl = buildWaUrl(o.customerContact, waMsg);
+
+          return `
+            <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-indigo-500 shadow-md' : 'border-stone-200 shadow-sm'} overflow-hidden text-xs">
+              <!-- High-Contrast Payment Alert Strip -->
+              <div class="px-4 py-2.5 flex items-center justify-between ${cod ? 'bg-amber-400 text-stone-950' : 'bg-emerald-600 text-white'}">
+                <span class="font-extrabold text-xs flex items-center gap-1.5">
+                  <i class="fa-solid ${cod ? 'fa-hand-holding-dollar' : 'fa-circle-check'}"></i>
+                  ${cod ? `COBRAR CONTRA ENTREGA: ${formatCOP(o.totalCop)}` : 'PEDIDO YA PAGADO ($0 POR COBRAR)'}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-black/15 font-extrabold text-[10px]">
+                  Parada #${idx + 1}
+                </span>
+              </div>
+
+              <div class="p-4 space-y-3.5">
+                <!-- Address & Customer Primary Focus -->
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px] text-stone-500">
+                    <span class="code-font font-bold text-stone-700">${esc(o.orderId)} • ${esc(o.trackingGuide || 'En Ruta')}</span>
+                    <span class="code-font">🕒 ${esc(o.createdAt)}</span>
+                  </div>
+                  <div class="text-base font-extrabold text-stone-900 leading-snug pt-0.5">
+                    📍 ${esc(o.shippingAddress)}
+                  </div>
+                  <div class="text-xs font-bold brand-text">${esc(o.shippingCity)}</div>
+                  <div class="text-xs text-stone-700 pt-1">
+                    Recibe: <b>${esc(o.customerName)}</b> <span class="code-font text-stone-500">(${esc(o.customerContact)})</span>
+                  </div>
+                </div>
+
+                <!-- Quick Navigation & Contact 3-Button Bar -->
+                <div class="grid grid-cols-3 gap-2">
+                  <a href="${mapsUrl}" target="_blank" rel="noopener" class="touch-btn py-3 px-2 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center flex flex-col items-center justify-center gap-1">
+                    <i class="fa-solid fa-diamond-turn-right text-base text-sky-600"></i>
+                    <span>Abrir GPS</span>
+                  </a>
+                  ${telUrl ? `
+                    <a href="${telUrl}" class="touch-btn py-3 px-2 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 font-extrabold text-center flex flex-col items-center justify-center gap-1">
+                      <i class="fa-solid fa-phone text-base text-stone-700"></i>
+                      <span>Llamar</span>
+                    </a>
+                  ` : `<div class="py-3 px-2 rounded-2xl bg-stone-50 text-stone-400 text-center flex flex-col items-center justify-center gap-1"><i class="fa-solid fa-phone-slash"></i><span>Sin Tel</span></div>`}
+                  ${waUrl ? `
+                    <a href="${waUrl}" target="_blank" rel="noopener" class="touch-btn py-3 px-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center flex flex-col items-center justify-center gap-1">
+                      <i class="fa-brands fa-whatsapp text-base text-emerald-600"></i>
+                      <span>WhatsApp</span>
+                    </a>
+                  ` : `<div class="py-3 px-2 rounded-2xl bg-stone-50 text-stone-400 text-center flex flex-col items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i><span>Sin WA</span></div>`}
+                </div>
+
+                <!-- Compact Package Summary -->
+                <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1">
+                  <div class="text-[10px] uppercase font-bold text-stone-400">Contenido (${(o.items || []).reduce((a, i) => a + i.qty, 0)} pzs):</div>
+                  ${(o.items || []).map(it => `<div class="text-stone-800 font-semibold">• ${it.qty}x ${esc(it.name)} <span class="text-stone-500">(${esc(it.variant || '')})</span></div>`).join('')}
+                  ${o.notes ? `<div class="text-amber-900 bg-amber-50/80 border border-amber-200 rounded-xl p-2 mt-1.5 font-semibold">📝 ${esc(o.notes)}</div>` : ''}
+                </div>
+
+                <!-- Primary Completion Buttons -->
+                <div class="grid grid-cols-12 gap-2 pt-1">
+                  <button onclick="openIncidentSheet('${o.orderId}')" class="touch-btn col-span-4 py-4 px-2 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Novedad
+                  </button>
+                  <button onclick="openDeliverSheet('${o.orderId}')" class="touch-btn col-span-8 py-4 px-4 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-check text-base"></i> Marcar Entregado
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== DELIVERY CONFIRMATION BOTTOM SHEET ====================
+      function openDeliverSheet(orderId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o) return;
+        activeDeliverOrderId = orderId;
+        selectedRecipientRole = 'Cliente Titular';
+        selectedCodCollectionMode = 'Efectivo Recibido';
+        document.getElementById('delSheetNoteInp').value = '';
+        document.getElementById('delSheetOrderTitle').textContent = `${o.orderId} • ${o.customerName}`;
+
+        renderDeliverSheetOptions(o);
+        document.getElementById('deliverSheetModal').classList.remove('hidden');
+      }
+
+      function renderDeliverSheetOptions(o) {
+        const cod = isCodOrder(o);
+        const codBox = document.getElementById('delSheetCodBox');
+        if (cod) {
+          codBox.className = 'p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2.5';
+          codBox.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-950">💵 Monto Contra Entrega a Recibir:</span>
+              <span class="code-font text-lg font-extrabold text-stone-900">${formatCOP(o.totalCop)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              ${['Efectivo Recibido', 'Transferencia QR a Tienda'].map(m => `
+                <button type="button" onclick="selectCodMode('${m}')" class="touch-btn py-2.5 px-2 rounded-xl font-extrabold border ${
+                  selectedCodCollectionMode === m ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-amber-300'
+                }">${m === 'Efectivo Recibido' ? '💵 Efectivo en mano' : '📱 QR verificado'}</button>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          codBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold flex items-center justify-between';
+          codBox.innerHTML = `<span><i class="fa-solid fa-check-circle mr-1.5"></i> Pedido pagado previamente</span><span>$0 por cobrar</span>`;
+        }
+
+        const roles = [
+          { id: 'Cliente Titular', icon: 'fa-user-check', lbl: 'Cliente' },
+          { id: 'Portería / Recepción', icon: 'fa-building-shield', lbl: 'Portería' },
+          { id: 'Familiar / Autorizado', icon: 'fa-house-user', lbl: 'Familiar' }
+        ];
+        document.getElementById('recipientRolePills').innerHTML = roles.map(r => `
+          <button type="button" onclick="selectRecipientRole('${r.id}')" class="touch-btn py-3 px-2 rounded-2xl border font-extrabold flex flex-col items-center gap-1 ${
+            selectedRecipientRole === r.id ? 'bg-stone-900 text-white border-stone-900 shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200'
+          }">
+            <i class="fa-solid ${r.icon} text-sm"></i>
+            <span>${r.lbl}</span>
+          </button>
+        `).join('');
+      }
+
+      function selectCodMode(m) {
+        selectedCodCollectionMode = m;
+        const o = db.orders.find(x => x.orderId === activeDeliverOrderId);
+        if (o) renderDeliverSheetOptions(o);
+      }
+
+      function selectRecipientRole(r) {
+        selectedRecipientRole = r;
+        const o = db.orders.find(x => x.orderId === activeDeliverOrderId);
+        if (o) renderDeliverSheetOptions(o);
+      }
+
+      function closeDeliverSheet() {
+        activeDeliverOrderId = null;
+        document.getElementById('deliverSheetModal').classList.add('hidden');
+      }
+
+      function confirmOrderDelivered() {
+        if (!activeDeliverOrderId || !activeCourier) return;
+        db = loadDB();
+        const o = db.orders.find(x => x.orderId === activeDeliverOrderId);
+        if (!o) return;
+
+        const extraNote = (document.getElementById('delSheetNoteInp').value || '').trim();
+        const stamp = formatNowStamp();
+        const cod = isCodOrder(o);
+
+        o.status = 'Entregado';
+        o.handledBy = activeCourier.name;
+        o.deliveredAt = stamp;
+        o.deliveredBy = activeCourier.name;
+        o.receivedByRole = selectedRecipientRole;
+
+        if (cod && selectedCodCollectionMode === 'Efectivo Recibido') {
+          o.codCashInPocketCop = o.totalCop;
+          o.codSettledToStore = false;
+        } else {
+          o.codCashInPocketCop = 0;
+        }
+
+        const proofLine = `✓ Entregado (${stamp}) a ${selectedRecipientRole}${cod ? ` [${selectedCodCollectionMode}: ${formatCOP(o.totalCop)}]` : ''}${extraNote ? ` - ${extraNote}` : ''}`;
+        o.notes = o.notes ? `${o.notes} | ${proofLine}` : proofLine;
+
+        // Grant +1 spin to registered Club customer just like Staff panel!
+        if (o.userEmail && !o.rewardGranted && db.users?.[o.userEmail]) {
+          db.users[o.userEmail].completedPurchases = (db.users[o.userEmail].completedPurchases || 0) + 1;
+          db.users[o.userEmail].spinsAvailable = (db.users[o.userEmail].spinsAvailable || 0) + 1;
+          o.rewardGranted = true;
+        }
+
+        saveDB();
+        closeDeliverSheet();
+        renderApp();
+        showToast(`¡Pedido ${o.orderId} marcado como ENTREGADO!`, 'success');
+      }
+
+      // ==================== INCIDENT / NOVELTY BOTTOM SHEET ====================
+      const INCIDENT_PRESETS = [
+        'Cliente ausente / No responden en la dirección',
+        'Dirección incompleta o nomenclatura no existe',
+        'Cliente solicitó reprogramar horario de entrega',
+        'Portería no autorizada para recibir cobro contra entrega',
+        'Retraso por lluvia fuerte o cierre vial en ruta'
+      ];
+
+      function openIncidentSheet(orderId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o) return;
+        activeIncidentOrderId = orderId;
+        selectedIncidentText = INCIDENT_PRESETS[0];
+        document.getElementById('incSheetCustomInp').value = '';
+        document.getElementById('incSheetTitle').textContent = `Novedad • ${o.orderId}`;
+        renderIncidentPresets();
+        document.getElementById('incidentSheetModal').classList.remove('hidden');
+      }
+
+      function renderIncidentPresets() {
+        document.getElementById('incidentPresetsList').innerHTML = INCIDENT_PRESETS.map((txt, i) => `
+          <button type="button" onclick="pickIncidentPreset(${i})" class="touch-btn w-full p-3 rounded-2xl border text-left font-bold flex items-center justify-between ${
+            selectedIncidentText === txt ? 'bg-amber-50 border-amber-500 text-amber-950 ring-1 ring-amber-400' : 'bg-stone-50 border-stone-200 text-stone-700'
+          }">
+            <span>${esc(txt)}</span>
+            ${selectedIncidentText === txt ? '<i class="fa-solid fa-circle-check text-amber-600"></i>' : ''}
+          </button>
+        `).join('');
+      }
+
+      function pickIncidentPreset(i) {
+        if (INCIDENT_PRESETS[i]) {
+          selectedIncidentText = INCIDENT_PRESETS[i];
+          renderIncidentPresets();
+        }
+      }
+
+      function closeIncidentSheet() {
+        activeIncidentOrderId = null;
+        document.getElementById('incidentSheetModal').classList.add('hidden');
+      }
+
+      function saveOrderIncident(returnToStore) {
+        if (!activeIncidentOrderId || !activeCourier) return;
+        db = loadDB();
+        const o = db.orders.find(x => x.orderId === activeIncidentOrderId);
+        if (!o) return;
+
+        const custom = (document.getElementById('incSheetCustomInp').value || '').trim();
+        const stamp = formatNowStamp();
+        const msg = `⚠️ Novedad (${stamp}): ${selectedIncidentText}${custom ? ` - ${custom}` : ''}`;
+        o.notes = o.notes ? `${o.notes} | ${msg}` : msg;
+        o.handledBy = activeCourier.name;
+
+        if (returnToStore) {
+          // Restore stock when package returns undelivered to store
+          if (o.stockDeducted && Array.isArray(o.items)) {
+            o.items.forEach(it => {
+              const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
+              if (p) p.stock = (parseInt(p.stock, 10) || 0) + (parseInt(it.qty, 10) || 1);
+            });
+            o.stockDeducted = false;
+          }
+          o.status = 'Devuelto';
+          showToast(`Paquete ${o.orderId} marcado para devolver a tienda (stock reintegrado)`, 'warn');
+        } else {
+          showToast(`Novedad reportada a la tienda en ${o.orderId}`, 'info');
+        }
+
+        saveDB();
+        closeIncidentSheet();
+        renderApp();
+      }
+
+      // ==================== TAB 3: CUSTOMER RETURN & EXCHANGE PICKUPS (LOGÍSTICA INVERSA) ====================
+      function openNewReturnPickupSheet() {
+        document.getElementById('newPickRefInp').value = '';
+        document.getElementById('newPickNameInp').value = '';
+        document.getElementById('newPickPhoneInp').value = '';
+        document.getElementById('newPickAddrInp').value = '';
+        document.getElementById('newPickReasonInp').value = '';
+        document.getElementById('newPickupSheetModal').classList.remove('hidden');
+      }
+
+      function closeNewReturnPickupSheet() {
+        document.getElementById('newPickupSheetModal').classList.add('hidden');
+      }
+
+      function autofillReturnFromRef() {
+        db = loadDB();
+        const ref = (document.getElementById('newPickRefInp').value || '').trim().toUpperCase();
+        const ord = db.orders.find(o => (o.paymentRef || '').toUpperCase() === ref || (o.orderId || '').toUpperCase() === ref);
+        if (!ord) {
+          showToast('No encontramos ese código REF-PAY u Orden. Puedes llenar los datos manualmente.', 'warn');
+          return;
+        }
+        document.getElementById('newPickRefInp').value = ord.paymentRef;
+        document.getElementById('newPickNameInp').value = ord.customerName || '';
+        document.getElementById('newPickPhoneInp').value = ord.customerContact || '';
+        document.getElementById('newPickAddrInp').value = `${ord.shippingAddress || ''}, ${ord.shippingCity || ''}`.replace(/^,\s*|,\s*$/g, '');
+        const firstIt = ord.items?.[0];
+        if (firstIt && !document.getElementById('newPickReasonInp').value) {
+          document.getElementById('newPickReasonInp').value = `Recoger ${firstIt.name} (${firstIt.variant || ''}) por cambio`;
+        }
+        showToast('Dirección y cliente cargados automáticamente', 'info');
+      }
+
+      function saveNewReturnPickup() {
+        const ref = (document.getElementById('newPickRefInp').value || '').trim().toUpperCase() || `REF-PAY-${Math.floor(100000 + Math.random() * 899999)}`;
+        const name = (document.getElementById('newPickNameInp').value || '').trim();
+        const phone = (document.getElementById('newPickPhoneInp').value || '').trim();
+        const addr = (document.getElementById('newPickAddrInp').value || '').trim();
+        const reason = (document.getElementById('newPickReasonInp').value || '').trim();
+
+        if (!name || !addr || !reason) {
+          showToast('Completa cliente, dirección y artículo a recoger.', 'warn');
+          return;
+        }
+
+        db = loadDB();
+        const linkedOrd = db.orders.find(o => (o.paymentRef || '').toUpperCase() === ref);
+        const nowObj = new Date();
+        const tId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
+
+        db.tickets.push({
+          ticketId: tId,
+          paymentRef: ref,
+          orderId: linkedOrd ? linkedOrd.orderId : 'RECO-DIRECTA',
+          type: 'Recogida a Domicilio (Cambio / Garantía)',
+          reason: `${reason} — Cliente: ${name} (${phone}) • Dir: ${addr}`,
+          pickupCustomerName: name,
+          pickupPhone: phone,
+          pickupAddress: addr,
+          pickupStage: 'pending_pickup', // 'pending_pickup' | 'in_bag'
+          status: 'Abierto',
+          createdAt: formatNowStamp(nowObj),
+          createdTs: nowObj.getTime()
+        });
+
+        if (linkedOrd && linkedOrd.status !== 'Devuelto') {
+          linkedOrd.status = 'Solicitud Cambio';
+        }
+
+        saveDB();
+        closeNewReturnPickupSheet();
+        renderApp();
+        showToast(`Recogida ${tId} agregada a tu ruta`, 'success');
+      }
+
+      function markReturnPickedFromCustomer(ticketId) {
+        db = loadDB();
+        const t = db.tickets.find(x => x.ticketId === ticketId);
+        if (!t || !activeCourier) return;
+        t.pickupStage = 'in_bag';
+        t.pickedUpBy = activeCourier.name;
+        t.pickedUpAt = formatNowStamp();
+        saveDB();
+        renderApp();
+        showToast(`Artículo ${ticketId} recogido. Llévalo a la tienda.`, 'info');
+      }
+
+      function completeReturnDropAtStore(ticketId, restockOrder) {
+        db = loadDB();
+        const t = db.tickets.find(x => x.ticketId === ticketId);
+        if (!t || !activeCourier) return;
+        const stamp = formatNowStamp();
+        t.status = 'Resuelto';
+        t.pickupStage = 'dropped_at_store';
+        t.returnedToStoreAt = stamp;
+        t.returnedBy = activeCourier.name;
+        t.reason = `${t.reason} | ✓ Entregado en tienda por ${activeCourier.name} (${stamp})`;
+
+        const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
+        if (ord) {
+          if (restockOrder) {
+            if (ord.stockDeducted && Array.isArray(ord.items)) {
+              ord.items.forEach(it => {
+                const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
+                if (p) p.stock = (parseInt(p.stock, 10) || 0) + (parseInt(it.qty, 10) || 1);
+              });
+              ord.stockDeducted = false;
+            }
+            ord.status = 'Devuelto';
+            ord.notes = `${ord.notes ? ord.notes + ' | ' : ''}↩️ Recogido por ${activeCourier.name} y reintegrado al stock (${stamp})`;
+          } else {
+            ord.notes = `${ord.notes ? ord.notes + ' | ' : ''}🔄 Prenda para cambio dejada en mostrador por ${activeCourier.name} (${stamp})`;
+          }
+        }
+
+        saveDB();
+        renderApp();
+        showToast(restockOrder ? 'Devolución entregada en tienda y stock sumado' : 'Prenda entregada en mostrador para cambio', 'success');
+      }
+
+      function renderReturnsTab(q) {
+        let list = getReturnPickupsQueue().filter(t => {
+          if (!q) return true;
+          return `${t.ticketId} ${t.paymentRef} ${t.orderId} ${t.reason} ${t.pickupCustomerName || ''} ${t.pickupAddress || ''}`.toLowerCase().includes(q);
+        });
+
+        const box = document.getElementById('returnsList');
+        if (!list.length) {
+          box.innerHTML = `
+            <div class="p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+              <div class="font-extrabold text-sm text-stone-900">No hay recogidas de cambios pendientes</div>
+              <p class="text-xs text-stone-500">Si la tienda te pide recoger un cambio donde un cliente, toca <b>+ Nueva</b> arriba.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const sp = db.storeProfile;
+        box.innerHTML = list.map((t, idx) => {
+          const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
+          const cName = t.pickupCustomerName || ord?.customerName || 'Cliente Tienda';
+          const cPhone = t.pickupPhone || ord?.customerContact || '';
+          const cCity = ord?.shippingCity || sp.cityBase;
+          const cAddr = t.pickupAddress || (ord ? ord.shippingAddress : sp.physicalAddress);
+          const inBag = t.pickupStage === 'in_bag';
+
+          const mapsUrl = buildMapsUrl(inBag ? sp.physicalAddress : cAddr, inBag ? sp.cityBase : cCity);
+          const telUrl = buildPhoneTel(cPhone);
+          const waUrl = buildWaUrl(cPhone, `Hola ${cName}, soy ${activeCourier.name.split('(')[0].trim()}, domiciliario de *${sp.storeName}*. Paso a recoger el artículo de tu solicitud *${t.ticketId}* (${t.paymentRef}).`);
+
+          return `
+            <div class="p-4 rounded-3xl bg-white border-2 ${inBag ? 'border-indigo-400' : (idx === 0 ? 'border-orange-400' : 'border-stone-200')} shadow-sm space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${inBag ? 'bg-indigo-600 text-white' : 'bg-orange-500 text-white'}">
+                  ${inBag ? '🎒 En Mi Maleta • Llevar a Tienda' : `⚡ Recogida #${idx + 1} (Antigua)`}
+                </span>
+                <span class="code-font text-stone-500 font-bold">${esc(t.createdAt)}</span>
+              </div>
+
+              <div class="space-y-1">
+                <div class="code-font font-extrabold text-amber-800">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div>
+                <div class="font-extrabold text-sm text-stone-900">${esc(t.type)}</div>
+                <div class="text-stone-700 font-semibold">👤 ${esc(cName)} ${cPhone ? `<span class="code-font text-stone-500">(${esc(cPhone)})</span>` : ''}</div>
+                <div class="text-stone-900 font-bold">📍 ${esc(cAddr)} <span class="brand-text">(${esc(cCity)})</span></div>
+                <p class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 mt-1">${esc(t.reason)}</p>
+              </div>
+
+              <!-- Quick GPS / Call / WA -->
+              <div class="grid grid-cols-3 gap-2">
+                <a href="${mapsUrl}" target="_blank" class="touch-btn py-2.5 px-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center">
+                  <i class="fa-solid fa-location-dot mr-1"></i> ${inBag ? 'GPS Tienda' : 'GPS Cliente'}
+                </a>
+                ${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-2 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-extrabold text-center"><i class="fa-solid fa-phone mr-1"></i> Llamar</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin Tel</div>`}
+                ${waUrl ? `<a href="${waUrl}" target="_blank" class="touch-btn py-2.5 px-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center"><i class="fa-brands fa-whatsapp mr-1"></i> Chat</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin WA</div>`}
+              </div>
+
+              <!-- Step 1 vs Step 2 Action -->
+              ${!inBag ? `
+                <button onclick="markReturnPickedFromCustomer('${t.ticketId}')" class="touch-btn w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-hand-holding-box fa-box"></i> Ya Recogí el Artículo donde el Cliente
+                </button>
+              ` : `
+                <div class="space-y-2 pt-1">
+                  <div class="text-[11px] font-extrabold text-indigo-900 text-center">¿Cómo entregas este paquete en el mostrador de la tienda?</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="completeReturnDropAtStore('${t.ticketId}', false)" class="touch-btn py-3.5 px-2 rounded-2xl bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
+                      🔄 Dejar para Cambio de Talla
+                    </button>
+                    <button onclick="completeReturnDropAtStore('${t.ticketId}', true)" class="touch-btn py-3.5 px-2 rounded-2xl bg-purple-50 border border-purple-300 text-purple-900 font-extrabold text-xs">
+                      ↩️ Devolución (Sumar Stock)
+                    </button>
+                  </div>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== TAB 4: MI CUADRE (CASH SETTLEMENT & COMPLETED HISTORY) ====================
+      function settleCashToStoreRegister() {
+        db = loadDB();
+        const stamp = formatNowStamp();
+        let settledTotal = 0;
+        db.orders.forEach(o => {
+          if (o.status === 'Entregado' && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore) {
+            settledTotal += o.codCashInPocketCop;
+            o.codSettledToStore = true;
+            o.codSettledAt = stamp;
+            o.notes = `${o.notes ? o.notes + ' | ' : ''}🏦 Efectivo contra entrega (${formatCOP(o.codCashInPocketCop)}) entregado en caja por ${activeCourier.name} (${stamp})`;
+          }
+        });
+        if (settledTotal <= 0) {
+          showToast('No tienes efectivo pendiente por entregar a caja.', 'info');
+          return;
+        }
+        saveDB();
+        renderApp();
+        showToast(`¡Cuadre entregado en caja por ${formatCOP(settledTotal)}!`, 'success');
+      }
+
+      function renderWalletTab(q) {
+        const unsettledOrders = db.orders.filter(o => o.status === 'Entregado' && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore);
+        const cashInPocket = unsettledOrders.reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
+
+        const deliveredOrders = db.orders.filter(o => o.status === 'Entregado' && o.deliveryType !== 'pos');
+        const completedReturns = (db.tickets || []).filter(t => t.status === 'Resuelto');
+
+        document.getElementById('walletSummaryBox').innerHTML = `
+          <div class="p-5 rounded-3xl ${cashInPocket > 0 ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-stone-200'} shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider ${cashInPocket > 0 ? 'text-amber-900' : 'text-stone-500'}">
+                💵 Efectivo Contra Entrega en Bolsillo
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cashInPocket > 0 ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}">
+                ${cashInPocket > 0 ? `${unsettledOrders.length} cobro(s)` : '✓ Caja al día'}
+              </span>
+            </div>
+            <div class="code-font text-3xl font-extrabold text-stone-900">${formatCOP(cashInPocket)}</div>
+
+            ${unsettledOrders.length > 0 ? `
+              <div class="space-y-1 pt-2 border-t border-amber-200 text-xs">
+                ${unsettledOrders.map(o => `<div class="flex justify-between"><span>• ${esc(o.orderId)} (${esc(o.customerName)})</span><b class="code-font">${formatCOP(o.codCashInPocketCop)}</b></div>`).join('')}
+              </div>
+              <button onclick="settleCashToStoreRegister()" class="touch-btn w-full py-3.5 rounded-2xl bg-stone-900 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cash-register"></i> Entregar ${formatCOP(cashInPocket)} en Caja de la Tienda
+              </button>
+            ` : `<p class="text-xs text-stone-500">Todo el efectivo recaudado contra entrega está cuadrado con la tienda.</p>`}
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-3xl bg-white border border-stone-200 shadow-2xs">
+              <span class="text-stone-500 font-bold block">Pedidos Entregados</span>
+              <span class="text-2xl font-extrabold text-emerald-700 mt-1 block">${deliveredOrders.length}</span>
+            </div>
+            <div class="p-4 rounded-3xl bg-white border border-stone-200 shadow-2xs">
+              <span class="text-stone-500 font-bold block">Cambios / Recogidas</span>
+              <span class="text-2xl font-extrabold text-indigo-700 mt-1 block">${completedReturns.length}</span>
+            </div>
+          </div>
+        `;
+
+        const historyFiltered = [...deliveredOrders].reverse().filter(o => {
+          if (!q) return true;
+          return `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress}`.toLowerCase().includes(q);
+        }).slice(0, 12);
+
+        document.getElementById('completedHistoryList').innerHTML = historyFiltered.map(o => `
+          <div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <b class="code-font text-stone-900">${esc(o.orderId)}</b>
+                <span class="code-font text-[10px] text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded">${esc(o.paymentRef)}</span>
+              </div>
+              <div class="font-bold text-stone-800 truncate mt-0.5">${esc(o.customerName)} • ${esc(o.shippingAddress)}</div>
+              <div class="text-[11px] text-stone-500">${esc(o.deliveredAt || o.createdAt)} ${o.receivedByRole ? `• Recibió: ${esc(o.receivedByRole)}` : ''}</div>
+            </div>
+            <span class="code-font font-extrabold text-stone-800 shrink-0">${formatCOP(o.totalCop)}</span>
+          </div>
+        `).join('') || `<div class="p-6 rounded-2xl bg-white border border-stone-200 text-center text-xs text-stone-400">Aún no hay entregas cerradas en este filtro.</div>`;
+      }
+
+      // Auto-restore active courier session on mobile reload
+      applyBrandTheme();
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(COURIER_SESSION_KEY) || 'null');
+        if (saved && saved.user) {
+          const found = staffAccounts.find(s => s.user === saved.user && s.active);
+          if (found) {
+            activeCourier = found;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            renderApp();
+          }
+        }
+      } catch (e) {}
+
+      Object.assign(window, {
+        quickCourierLogin, loginCourier, logoutCourier, toggleCourierShiftState,
+        switchTab, setStorePickupScope, renderActiveTab, clearMobileSearch,
+        toggleCourierCheckItem, takeOrderForPacking, markOrderPickedUpFromStore,
+        openDeliverSheet, selectCodMode, selectRecipientRole, closeDeliverSheet, confirmOrderDelivered,
+        openIncidentSheet, pickIncidentPreset, closeIncidentSheet, saveOrderIncident,
+        openNewReturnPickupSheet, closeNewReturnPickupSheet, autofillReturnFromRef, saveNewReturnPickup,
+        markReturnPickedFromCustomer, completeReturnDropAtStore,
+        settleCashToStoreRegister
+      });
+    })();
+  </script>
+</body>
+</html>

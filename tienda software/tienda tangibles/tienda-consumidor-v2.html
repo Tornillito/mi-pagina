@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Aura | Tienda Física & Online • Moda, Calzado, Hogar & Regalos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #c2593f;
+      --accent-hover: #a94730;
+      --accent-soft: #fdf3f0;
+      --accent-border: #f5d0c6;
+      --bg-canvas: #faf9f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-canvas);
+      color: #1c1917;
+      overflow-x: hidden;
+    }
+    .serif-display { font-family: 'Playfair Display', Georgia, serif; }
+    .code-font { font-family: 'DM Mono', monospace; }
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent-border); }
+    .light-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #e7e5e4;
+    }
+    .product-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-border);
+      box-shadow: 0 18px 34px -14px rgba(28, 25, 23, 0.11);
+    }
+    #rouletteCanvas {
+      transition: transform 4.2s cubic-bezier(0.15, 0.88, 0.22, 1);
+    }
+    .hero-boutique {
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #faf9f6; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 6px 20px -4px rgba(28, 25, 23, 0.18); }
+      50% { box-shadow: 0 8px 26px 0px rgba(194, 89, 63, 0.34); }
+    }
+    .chat-fab { animation: gentlePulse 3s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[80] space-y-2 pointer-events-none"></div>
+
+  <!-- TOP LIGHT ANNOUNCEMENT BAR -->
+  <div class="w-full py-2 px-4 text-xs border-b accent-border accent-soft-bg flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-stone-800 font-medium">
+      <span id="seasonEmoji" class="text-sm">🌿</span>
+      <span id="topPromoNotice">🏬 Recoge gratis en nuestra tienda física en 2 horas o pide envío asegurado a toda Colombia</span>
+    </div>
+    <div class="flex items-center gap-3 text-[11px]">
+      <span id="freeShipTopBadge" class="px-2.5 py-0.5 rounded-full bg-white border border-stone-200 text-stone-800 font-bold shadow-2xs">
+        🇨🇴 Precios en COP • Envío Gratis desde $160.000
+      </span>
+      <span id="topCityLabel" class="hidden md:inline text-stone-600 font-semibold"><i class="fa-solid fa-location-dot accent-text mr-1"></i>Pereira, Risaralda</span>
+    </div>
+  </div>
+
+  <!-- STICKY LIGHT NAVBAR -->
+  <header class="sticky top-0 z-40 light-nav">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Store Identity (Synced Live from Staff Customizer!) -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('store')">
+        <div class="w-10 h-10 rounded-2xl accent-bg flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-stone-900"><span id="brandNameText">Casa Aura</span><span id="brandSuffixText" class="accent-text">.CO</span></span>
+          <p id="brandTagline" class="text-[11px] text-stone-500 font-medium">Moda, Calzado, Hogar & Detalles con Alma</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button onclick="switchView('store')" id="nav-store" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold accent-bg text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-store"></i><span id="lblNavStore">Colección</span>
+        </button>
+        <button onclick="switchView('roulette')" id="nav-roulette" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-gift accent-text"></i><span id="lblNavRoulette">Club & Ruleta</span>
+          <span id="spinBadgeNav" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-900 border border-amber-300 font-extrabold">0</span>
+        </button>
+        <button onclick="switchView('orders')" id="nav-orders" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-truck-fast text-stone-600"></i><span id="lblNavOrders">Mi Pedido / Guía</span>
+        </button>
+        <button onclick="openHumanChat('sales')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold accent-soft-bg accent-text border accent-border hover:opacity-90 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <i class="fa-regular fa-comments"></i><span id="lblNavAdvisor">Personal Shopper</span>
+        </button>
+      </nav>
+
+      <!-- Language + Member + Shopping Bag -->
+      <div class="flex items-center gap-2">
+        <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Idioma" class="bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-700 focus:outline-none cursor-pointer">
+          <option value="es">🇪🇸 ES</option>
+          <option value="en">🇺🇸 EN</option>
+          <option value="pt">🇧🇷 PT</option>
+          <option value="fr">🇫🇷 FR</option>
+        </select>
+
+        <div id="userAccountWidget"></div>
+
+        <button onclick="toggleCart(true)" class="relative px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span id="lblCartBtn" class="hidden sm:inline">Bolsa</span>
+          <span id="cartCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-white text-stone-900 font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-7">
+
+    <!-- ==================== VIEW 1: RETAIL STOREFRONT ==================== -->
+    <section id="view-store" class="space-y-6">
+      <!-- Editorial Light Hero -->
+      <div class="hero-boutique rounded-3xl p-6 sm:p-9 border border-stone-200/90 shadow-xs">
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-8 space-y-3.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-200 text-xs font-bold text-stone-700 shadow-2xs">
+              <span id="heroSeasonBadgeIcon">✨</span>
+              <span id="heroSeasonTag">Colección en Tienda Física & Online</span>
+            </div>
+            <h1 id="heroTitle" class="serif-display text-2xl sm:text-4xl font-bold tracking-tight text-stone-900 leading-tight">
+              Piezas Pensadas para Tu Día a Día y Regalos con Detalle
+            </h1>
+            <p id="heroDesc" class="text-stone-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Elige tu talla, color o grabado personalizado con existencias reales en nuestro local. Pasa a recoger sin costo en tienda o recíbelo en casa con guía nacional y Pago Contra Entrega.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button onclick="openHumanChat('sales')" class="px-4 py-2.5 rounded-xl accent-bg text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-ruler-horizontal"></i> <span id="lblHeroBtnChat">Asesoría de Tallas y Regalos</span>
+              </button>
+              <button onclick="switchView('roulette')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 font-bold text-xs sm:text-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-gift accent-text"></i> <span id="lblHeroBtnLuck">Bono de Primera Compra</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Store Info & Showroom Card -->
+          <div class="md:col-span-4 bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-wider text-stone-400 font-bold">Nuestro Punto Físico</span>
+              <span id="heroAuthPill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold">Visitante</span>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 text-xs space-y-1">
+              <div class="font-extrabold text-stone-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-store accent-text"></i> <span id="heroStoreAddress">Calle 19 # 8-34 Local 102</span>
+              </div>
+              <div id="heroStoreHours" class="text-stone-500 text-[11px]">Lun a Sáb: 9:30 a.m. – 7:30 p.m.</div>
+            </div>
+            <div id="heroLuckStatus" class="text-xs text-stone-600 leading-relaxed"></div>
+            <div class="flex items-center justify-between text-[11px] text-stone-500 pt-2 border-t border-stone-100">
+              <span><i class="fa-solid fa-arrows-rotate accent-text mr-1"></i> 15 días cambios de talla</span>
+              <span class="text-emerald-700 font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Atención directa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Tabs + Search Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div id="categoryButtons" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <div class="relative w-full lg:w-96 z-30" id="smartSearchWrapper">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+          <input id="searchInput" autocomplete="off" oninput="onConsumerSearchInput(this.value)" onfocus="onConsumerSearchFocus()" type="text" placeholder="Buscar prenda, talla, cuero, vela, regalo..." class="w-full bg-white border border-stone-300 rounded-xl pl-9 pr-10 py-2.5 text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-700 shadow-2xs" />
+          <button id="clearSearchBtn" onclick="clearConsumerSearch()" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-[10px] items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+
+          <!-- Live Search Dropdown -->
+          <div id="smartSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-[380px] overflow-y-auto divide-y divide-stone-100 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Adaptive Section Context Bar -->
+      <div id="autoAdaptationBar" class="rounded-2xl bg-white border border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs"></div>
+
+      <!-- Product Grid -->
+      <div id="catalogContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Special Order / Missing Size or Item Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-5 rounded-3xl bg-white border border-stone-200 shadow-2xs text-xs">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl accent-soft-bg accent-text flex items-center justify-center text-base shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <b class="text-stone-900 text-sm block">¿Buscas una talla agotada, otro color o un encargo especial?</b>
+            <span class="text-stone-500">Déjanos tu solicitud y nuestro equipo de tienda te avisa por WhatsApp apenas llegue.</span>
+          </div>
+        </div>
+        <button onclick="openSuggestionModal()" type="button" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs transition">
+          Hacer un Encargo a la Tienda
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CLUB & DISCOUNT WHEEL ==================== -->
+    <section id="view-roulette" class="hidden space-y-6">
+      <div class="grid lg:grid-cols-2 gap-8 items-center bg-white border border-stone-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-col items-center justify-center space-y-4">
+          <div class="relative flex items-center justify-center">
+            <div class="absolute -top-3 z-20 text-stone-900 text-3xl drop-shadow">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+            <canvas id="rouletteCanvas" width="320" height="320" class="rounded-full shadow-lg border-4 border-stone-200"></canvas>
+            <button onclick="spinRoulette()" class="absolute w-20 h-20 rounded-full bg-white border-4 border-stone-900 text-stone-900 font-extrabold text-xs uppercase tracking-wider shadow-md hover:scale-105 transition flex flex-col items-center justify-center">
+              <i class="fa-solid fa-gift accent-text text-base mb-0.5"></i>
+              <span id="lblSpinBtn">Girar</span>
+            </button>
+          </div>
+          <p id="rouletteResultMsg" class="text-sm font-bold text-center text-stone-700 min-h-[24px] max-w-md"></p>
+        </div>
+
+        <div class="space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full accent-soft-bg accent-text text-xs font-bold border accent-border">
+            <i class="fa-solid fa-heart"></i> <span>Club de Clientes de la Tienda</span>
+          </div>
+          <h2 class="serif-display text-2xl sm:text-3xl font-bold text-stone-900">Un Detalle Especial para Tu Compra en Tienda</h2>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Inscríbete gratis al Club de la Tienda con tu nombre y correo para recibir <b>1 giro de descuento en tu primera compra</b>. Además, cada vez que recojas o recibas un pedido, sumarás <b>+1 nuevo giro</b>.
+          </p>
+          <div id="rouletteAccountCard" class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PRIVATE ORDER & PICKUP TRACKER (ONLY VIA UNIQUE PAYMENT CODE) ==================== -->
+    <section id="view-orders" class="hidden space-y-6">
+      <div class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-5">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full accent-soft-bg accent-text border accent-border text-[11px] font-bold mb-2">
+              <i class="fa-solid fa-lock text-[10px]"></i> Consulta Privada por Código Único de Pago
+            </div>
+            <h2 class="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
+              <i class="fa-solid fa-box-open accent-text"></i> <span id="lblOrdersTitle">Estado de Mi Pedido o Recogida</span>
+            </h2>
+            <p class="text-sm text-stone-500 mt-1 max-w-xl">
+              Ingresa tu <b>código único de pago</b> (<span class="code-font font-bold text-stone-700">REF-PAY-...</span>) para consultar si tu pedido está en preparación, listo para recoger en tienda o con guía en ruta.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="orderSearchRef" onkeydown="if(event.key==='Enter')lookupOrderByRef()" type="text" placeholder="Ej: REF-PAY-000000" autocomplete="off" class="w-full sm:w-64 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm code-font uppercase text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-stone-800" />
+            <button onclick="lookupOrderByRef()" class="px-4 py-2.5 rounded-xl accent-bg text-white font-bold text-sm whitespace-nowrap shadow-xs">
+              Consultar
+            </button>
+          </div>
+        </div>
+
+        <div id="orderLookupResult" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SHOPPING BAG & RETAIL DELIVERY DRAWER (LIGHT MODE) ==================== -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-white border-l border-stone-200 h-full flex flex-col justify-between p-5 overflow-y-auto shadow-2xl">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+          <h3 class="font-extrabold text-lg text-stone-900 flex items-center gap-2">
+            <i class="fa-solid fa-bag-shopping accent-text"></i> <span id="lblCartTitle">Tu Bolsa de Compra</span>
+          </h3>
+          <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Free Shipping Progress -->
+        <div id="freeShippingBarBox" class="p-3 rounded-2xl accent-soft-bg border accent-border space-y-1.5 text-xs"></div>
+
+        <!-- Bag Items -->
+        <div id="cartItemsContainer" class="space-y-2.5 max-h-[26vh] overflow-y-auto pr-1"></div>
+
+        <!-- Club Bonus -->
+        <div id="cartLuckBox" class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs space-y-2"></div>
+
+        <!-- Delivery Method Selector (Store Pickup vs Local Messenger vs National Shipping!) -->
+        <div class="space-y-3 pt-2 border-t border-stone-200 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-stone-900">¿Cómo deseas recibir tu compra?</span>
+            <span id="checkoutAccountMode" class="text-[11px] text-stone-500">Invitado</span>
+          </div>
+
+          <div id="deliveryModeButtons" class="grid grid-cols-3 gap-1.5"></div>
+
+          <!-- Store Pickup Info Box (Shown when Pickup is active!) -->
+          <div id="pickupStoreInfoBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-0.5"></div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="chkName" type="text" placeholder="Nombre completo *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:bg-white" />
+            <input id="chkContact" type="text" placeholder="Celular / WhatsApp *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:bg-white" />
+          </div>
+
+          <!-- Address Fields (Hidden automatically when Store Pickup is chosen!) -->
+          <div id="shippingAddressFields" class="space-y-2">
+            <input id="chkCityExact" type="text" placeholder="Ciudad y Departamento (ej: Medellín, Antioquia) *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:bg-white" />
+            <input id="chkAddress" type="text" placeholder="Dirección exacta (Calle/Cra, #, Barrio, Apto/Casa) *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900 focus:bg-white" />
+          </div>
+
+          <div>
+            <label class="text-[11px] text-stone-500 font-bold block mb-1">Forma de Pago</label>
+            <select id="chkPayMode" onchange="renderCart()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-800 font-semibold"></select>
+          </div>
+
+          <!-- Gift Wrap & Printed Card Option -->
+          <div id="giftWrapContainer" class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2 font-bold text-stone-800">
+                <input id="chkIsGift" onchange="onToggleGiftWrap()" type="checkbox" class="rounded accent-stone-900" />
+                <span>🎀 Empaque de regalo & tarjeta</span>
+              </span>
+              <span id="lblGiftFeeTag" class="code-font text-[11px] font-bold text-stone-600">+$4.000</span>
+            </label>
+            <input id="chkGiftMsg" type="text" placeholder="Escribe la dedicatoria para la tarjeta impresa..." class="hidden w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900" />
+          </div>
+
+          <input id="chkNotes" type="text" placeholder="Observación opcional (horario, portería, etc.)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900" />
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-4 border-t border-stone-200 mt-4">
+        <div id="cartTotalsBreakdown" class="space-y-1 text-xs"></div>
+        <button onclick="processWhatsappOrder()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i> <span id="lblCheckoutWaBtn">Confirmar Pedido por WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRODUCT-ADAPTIVE QUICK-VIEW SHEET (LIGHT MODE) ==================== -->
+  <div id="productQuickViewModal" onclick="if(event.target===this)closeProductQuickView()" class="fixed inset-0 z-[60] hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl bg-white border border-stone-200 rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col relative">
+      <!-- Visual Studio Header (Tints dynamically with the selected Color Swatch!) -->
+      <div id="qvStudioHeader" class="relative h-40 sm:h-44 border-b border-stone-200 flex items-end p-5 overflow-hidden shrink-0 transition-colors duration-300" style="background-color: #f5f2eb;">
+        <img id="qvCoverImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover" onerror="this.classList.add('hidden')" />
+        <div class="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent"></div>
+
+        <button type="button" onclick="closeProductQuickView()" class="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-stone-200 text-stone-700 flex items-center justify-center shadow-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div id="qvTopBadges" class="absolute top-3.5 left-4 z-10 flex flex-wrap items-center gap-1.5"></div>
+
+        <div class="relative z-10 flex items-center gap-3.5 w-full">
+          <div id="qvIconBox" class="w-13 h-13 w-12 h-12 rounded-2xl bg-white border border-stone-200 accent-text flex items-center justify-center text-2xl shrink-0 shadow-sm">
+            <i class="fa-solid fa-shirt"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="qvTitle" class="font-extrabold text-base sm:text-lg text-stone-900 leading-snug">Artículo</h3>
+            <p id="qvBrandSku" class="text-xs text-stone-500 truncate mt-0.5">Marca • Referencia</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Product Sheet -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- Live Stock & Pickup Availability -->
+        <div id="qvStockStrip" class="px-3.5 py-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- DYNAMIC PRODUCT-TAILORED SELECTORS (Tallas / Colores Swatches / Grabado Personalizado!) -->
+        <div id="qvVariantsContainer" class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3.5"></div>
+
+        <!-- Collapsible Measurement Table (Prendas cm vs Calzado Plantilla cm) -->
+        <div id="qvSizeGuideBox" class="hidden p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2"></div>
+
+        <!-- Customer Personalization Input (Only shown on customizable products like leather tote, soy candle, steel bottle!) -->
+        <div id="qvCustomTextBox" class="hidden p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
+          <label id="qvCustomPromptLabel" class="font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-nib text-indigo-600"></i> Personaliza tu artículo (sin costo adicional)
+          </label>
+          <input id="qvCustomTextInput" type="text" maxlength="36" placeholder="Escribe aquí tus iniciales o texto corto..." class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs text-stone-900 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Description -->
+        <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1">
+          <span class="font-extrabold text-stone-900 flex items-center gap-1.5">
+            <i class="fa-regular fa-heart accent-text"></i> Sobre esta pieza
+          </span>
+          <p id="qvOverviewText" class="text-stone-600 leading-relaxed"></p>
+        </div>
+
+        <!-- ADAPTIVE PHYSICAL ATTRIBUTES GRID -->
+        <div class="space-y-2">
+          <div id="qvReqHeading" class="font-extrabold text-stone-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-clipboard-list accent-text"></i> Detalles del Producto
+          </div>
+          <div id="qvReqGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Footer -->
+      <div class="p-4 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <span class="text-[10px] text-stone-500 font-semibold block">Precio en Tienda (COP)</span>
+          <div class="flex items-baseline gap-2">
+            <span id="qvOldPrice" class="hidden line-through text-xs text-stone-400 code-font"></span>
+            <span id="qvPriceCop" class="text-xl font-extrabold text-stone-900 code-font">$0 COP</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="qvAskSofiaBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 font-bold text-xs flex items-center gap-1.5 transition">
+            <i class="fa-regular fa-comments accent-text"></i> <span>Consultar Asesora</span>
+          </button>
+          <button id="qvAddToCartBtn" type="button" class="px-5 py-2.5 rounded-xl accent-bg text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-bag-shopping"></i> <span id="qvBuyTxt">Agregar a la Bolsa</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLUB REGISTRATION MODAL (LIGHT MODE) ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-stone-200 rounded-3xl p-6 space-y-5 relative shadow-2xl">
+      <button onclick="toggleAuthModal(false)" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="space-y-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Club de Clientes</span>
+        <h3 class="text-xl font-extrabold text-stone-900">Únete al Club de la Tienda</h3>
+        <p class="text-xs text-stone-500">
+          Recibe <b>1 giro de descuento inmediato</b> para tu primera compra y acumula beneficios en cada pedido o visita.
+        </p>
+      </div>
+      <div class="space-y-2.5">
+        <input id="socialNameInput" type="text" placeholder="Tu Nombre y Apellido *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900" />
+        <input id="socialEmailInput" type="email" placeholder="Tu Correo o Celular *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900" />
+      </div>
+      <div class="space-y-2">
+        <button onclick="socialSignIn('Club Tienda')" class="w-full py-3 px-4 rounded-xl accent-bg text-white font-extrabold text-sm shadow-sm transition">
+          Activar Mi Cuenta del Club
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="socialSignIn('Google')" class="py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-300 text-stone-800 font-bold text-xs flex items-center justify-center gap-2">
+            <i class="fa-brands fa-google text-rose-500"></i> Google
+          </button>
+          <button onclick="socialSignIn('Apple')" class="py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs flex items-center justify-center gap-2">
+            <i class="fa-brands fa-apple"></i> Apple
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER CONFIRMED MODAL (LIGHT MODE) ==================== -->
+  <div id="orderConfirmedModal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white border border-stone-200 rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-extrabold text-stone-900">¡Tu Pedido Fue Separado en Tienda!</h3>
+          <p class="text-xs text-stone-500">Conserva tu referencia REF-PAY para seguimiento o cambios de talla.</p>
+        </div>
+      </div>
+      <div id="orderConfirmedDetails" class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs text-stone-800"></div>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a id="orderWhatsappDirectBtn" href="#" target="_blank" rel="noopener" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm text-center flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Enviar Pedido al WhatsApp de la Tienda
+        </a>
+        <button onclick="closeOrderConfirmedAndTrack()" class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs">
+          Ver Estado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPECIAL ENCARGO / REQUEST MODAL (LIGHT MODE) ==================== -->
+  <div id="suggestionModal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white border border-stone-200 rounded-3xl p-6 space-y-4 relative max-h-[92vh] overflow-y-auto shadow-2xl">
+      <button onclick="closeSuggestionModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="space-y-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Atención Personalizada</span>
+        <h3 class="text-xl font-extrabold text-stone-900">Encargar Talla, Color o Nuevo Producto</h3>
+        <p class="text-xs text-stone-500 leading-relaxed">
+          Cuéntanos qué prenda, calzado o artículo para el hogar te gustaría encontrar en la tienda. Si nos dejas tu WhatsApp, te avisamos apenas llegue.
+        </p>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input id="sugTitleInp" type="text" placeholder="¿Qué artículo o referencia buscas? *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900" />
+        <div class="grid sm:grid-cols-2 gap-2.5">
+          <select id="sugPlatformInp" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-800 font-medium">
+            <option value="Ropa & Prendas">Ropa & Prendas</option>
+            <option value="Calzado & Bolsos">Calzado & Bolsos</option>
+            <option value="Hogar & Mesa">Hogar & Mesa</option>
+            <option value="Cuidado Personal & Velas">Cuidado Personal & Velas</option>
+            <option value="Accesorios & Regalos">Accesorios & Regalos</option>
+          </select>
+          <input id="sugBudgetInp" type="number" min="10000" step="5000" placeholder="Presupuesto aprox. COP (opcional)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 code-font" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-2.5">
+          <input id="sugNameInp" type="text" placeholder="Tu Nombre" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900" />
+          <input id="sugContactInp" type="text" placeholder="Tu WhatsApp para avisarte" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900" />
+        </div>
+        <input id="sugNoteInp" type="text" placeholder="Talla, color o detalle especial..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900" />
+        <button onclick="submitConsumerSuggestion()" type="button" class="w-full py-3 rounded-xl accent-bg text-white font-extrabold text-sm shadow-sm transition">
+          Enviar Encargo al Equipo de la Tienda
+        </button>
+      </div>
+      <div class="pt-3 border-t border-stone-200 space-y-2">
+        <div class="text-xs font-bold text-stone-700">🔥 Piezas más pedidas por otros clientes (+1 voto):</div>
+        <div id="communityTrendingList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PERSONAL SHOPPER & STORE CARE CHAT (LIGHT MODE) ==================== -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+    <div id="humanAiChatWindow" class="hidden mb-3 w-[355px] sm:w-[410px] bg-white border border-stone-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[540px] max-h-[82vh]">
+      <!-- Header -->
+      <div class="p-3.5 accent-soft-bg border-b accent-border space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="relative">
+              <div id="chatPersonaAvatar" class="w-10 h-10 rounded-2xl accent-bg text-white font-extrabold flex items-center justify-center text-sm shadow-xs">
+                S
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h4 id="chatPersonaName" class="font-extrabold text-xs sm:text-sm text-stone-900">Sofía • Personal Shopper</h4>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold">En tienda</span>
+              </div>
+              <p id="chatPersonaRole" class="text-[11px] text-stone-600">Asesoría de tallas, colores, regalos y envíos</p>
+            </div>
+          </div>
+          <button onclick="toggleHumanChat(false)" class="w-7 h-7 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center">
+            <i class="fa-solid fa-minus text-xs"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-stone-200 text-[11px]">
+          <button onclick="switchChatAgent('sales')" id="agentTabSales" class="py-1.5 px-2 rounded-lg font-bold accent-bg text-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-shirt"></i> <span>Tallas & Regalos</span>
+          </button>
+          <button onclick="switchChatAgent('support')" id="agentTabSupport" class="py-1.5 px-2 rounded-lg font-bold text-stone-600 hover:bg-stone-100 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-arrows-rotate"></i> <span>Guías & Cambios</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="humanChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs bg-stone-50/50"></div>
+
+      <!-- Quick Chips -->
+      <div id="chatQuickChips" class="px-3 py-2 bg-white border-t border-stone-100 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap"></div>
+
+      <!-- Input -->
+      <div class="p-3 bg-white border-t border-stone-200">
+        <div class="flex gap-2">
+          <input id="humanChatInput" onkeydown="if(event.key==='Enter')sendHumanChatMsg()" type="text" placeholder="Pregunta por tallas, recogida en tienda o tu REF-PAY..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-stone-700" />
+          <button onclick="sendHumanChatMsg()" class="px-4 py-2.5 rounded-xl accent-bg text-white font-extrabold text-xs shadow-xs flex items-center justify-center">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="toggleHumanChat()" class="chat-fab px-4 py-3 rounded-full accent-bg text-white font-extrabold text-xs sm:text-sm flex items-center gap-2.5 transition hover:scale-105">
+      <i class="fa-regular fa-comments text-base"></i>
+      <span id="lblFloatingChat">Asesora de Tienda</span>
+    </button>
+  </div>
+
+  <!-- LIGHT FOOTER -->
+  <footer class="border-t border-stone-200 bg-white py-8 px-4 mt-12 text-xs text-stone-500">
+    <div class="max-w-7xl mx-auto grid sm:grid-cols-3 gap-6 items-center">
+      <div>
+        <div class="font-extrabold text-sm text-stone-900" id="footerStoreName">Casa Aura.CO</div>
+        <p id="footerTagline" class="text-[11px] text-stone-500 mt-0.5">Moda, Calzado, Hogar & Detalles con Alma</p>
+      </div>
+      <div class="text-[11px] space-y-0.5">
+        <div class="font-bold text-stone-800"><i class="fa-solid fa-location-dot accent-text mr-1"></i> <span id="footerAddress">Calle 19 # 8-34 Local 102, Pereira</span></div>
+        <div id="footerHours" class="text-stone-500">Lun a Sáb: 9:30 a.m. – 7:30 p.m.</div>
+      </div>
+      <div class="sm:text-right">
+        <a id="footerWaLink" href="https://wa.me/573052746651" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Atención Tienda WhatsApp
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const DB_KEY = 'tienda_fisica_shared_db_v3';
+      const SESSION_KEY = 'tienda_fisica_customer_v3';
+      const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
+      const TIER_RATES = { competitivo: 25, estandar: 42, destacado: 58 };
+
+      const THEME_PALETTES = {
+        terracotta: { hex: '#c2593f', hover: '#a94730', soft: '#fdf3f0', border: '#f5d0c6' },
+        emerald: { hex: '#0f766e', hover: '#115e59', soft: '#f0fdfa', border: '#99f6e4' },
+        indigo: { hex: '#3730a3', hover: '#312e81', soft: '#eef2ff', border: '#c7d2fe' },
+        rose: { hex: '#be185d', hover: '#9d174d', soft: '#fdf2f8', border: '#fbcfe8' },
+        amber: { hex: '#b45309', hover: '#92400e', soft: '#fffbeb', border: '#fde68a' },
+        slate: { hex: '#292524', hover: '#1c1917', soft: '#f5f5f4', border: '#d6d3d1' }
+      };
+
+      const CATEGORY_PROFILES = {
+        all: {
+          names: { es: 'Toda la Tienda', en: 'All Store', pt: 'Toda a Loja', fr: 'Toute la Boutique' },
+          icon: 'fa-solid fa-store',
+          promise: 'Recogida gratis en tienda física en 2h o envío asegurado a domicilio',
+          contextMsg: 'Toca las muestras de color en cada pieza o ábrela para elegir talla, medidas y grabado personalizado.'
+        },
+        ropa: {
+          names: { es: 'Ropa & Prendas', en: 'Apparel', pt: 'Roupas', fr: 'Vêtements' },
+          icon: 'fa-solid fa-shirt',
+          promise: 'Tabla de medidas en centímetros + 15 días para cambio de talla en local o correo',
+          contextMsg: 'Fibras frescas y básicos de alto gramaje confeccionados para durar.'
+        },
+        calzado: {
+          names: { es: 'Calzado & Cuero', en: 'Footwear & Leather', pt: 'Calçados & Couro', fr: 'Chaussures & Cuir' },
+          icon: 'fa-solid fa-shoe-prints',
+          promise: 'Cuero colombiano hecho a mano + grabado de iniciales sin costo en bolsos seleccionados',
+          contextMsg: 'Guía exacta de plantilla en cm para que aciertes en tu número a la primera.'
+        },
+        hogar: {
+          names: { es: 'Hogar & Mesa', en: 'Home & Table', pt: 'Casa & Mesa', fr: 'Maison & Table' },
+          icon: 'fa-solid fa-mug-saucer',
+          promise: 'Empaque alveolar anti-roturas garantizado para envíos a cualquier ciudad',
+          contextMsg: 'Cerámica artesanal en gres, madera maciza e iluminación cálida para tus espacios.'
+        },
+        belleza: {
+          names: { es: 'Cuidado & Aromas', en: 'Self-Care & Scents', pt: 'Cuidado & Aromas', fr: 'Soins & Parfums' },
+          icon: 'fa-solid fa-spa',
+          promise: 'Ingredientes botánicos limpios + etiquetas personalizadas para regalo en velas de soya',
+          contextMsg: 'Elige según tu tipo de piel o tu familia olfativa favorita.'
+        },
+        accesorios: {
+          names: { es: 'Accesorios & Regalos', en: 'Accessories & Gifts', pt: 'Acessórios & Presentes', fr: 'Accessoires & Cadeaux' },
+          icon: 'fa-solid fa-gift',
+          promise: 'Estuche incluido + opción de empaque especial de regalo con tarjeta impresa',
+          contextMsg: 'Detalles listos para obsequiar con grabado láser opcional.'
+        }
+      };
+
+      const CAMPAIGNS = {
+        nueva_coleccion: { emoji: '🌿', tag: 'Nueva Colección en Tienda Física & Online', title: 'Piezas Pensadas para Tu Día a Día y Regalos con Detalle' },
+        navidad: { emoji: '🎁', tag: 'Especial Regalos & Temporada Festiva', title: 'Detalles con Alma Listos para Regalar o Recoger Hoy en Tienda' },
+        madres_padres: { emoji: '💐', tag: 'Especial Homenaje • Grabado y Empaque de Regalo', title: 'Celebra con Piezas Artesanales Personalizadas a Su Nombre' },
+        amor: { emoji: '💝', tag: 'Temporada Amor, Amistad & Detalles', title: 'Sorprende con Velas Personalizadas, Cuero y Empaque Especial' },
+        rebajas: { emoji: '🏷️', tag: 'Rebajas de Temporada en Referencias Seleccionadas', title: 'Tus Favoritos de la Tienda con Descuentos Especiales en COP' }
+      };
+
+      const ARCHETYPE_UI = {
+        prenda_vestir: {
+          heading: 'Ficha Textil, Horma y Cuidados',
+          var1Title: '1. Selecciona tu Talla',
+          var2Title: '2. Elige el Color',
+          sizeGuideType: 'clothing',
+          fields: [
+            { key: 's1', icon: 'fa-solid fa-scroll accent-text', label: 'Tela y Composición' },
+            { key: 's2', icon: 'fa-solid fa-ruler-horizontal accent-text', label: 'Corte y Horma' },
+            { key: 's3', icon: 'fa-solid fa-soap accent-text', label: 'Cuidado de la Prenda' },
+            { key: 's4', icon: 'fa-solid fa-arrows-rotate accent-text', label: 'Cambios en Tienda' }
+          ]
+        },
+        calzado_cuero: {
+          heading: 'Detalles de Marroquinería, Calzado y Garantía',
+          var1Title: '1. Selecciona Número o Tamaño',
+          var2Title: '2. Elige Tono de Cuero',
+          sizeGuideType: 'footwear',
+          fields: [
+            { key: 's1', icon: 'fa-solid fa-layer-group accent-text', label: 'Material Exterior y Forro' },
+            { key: 's2', icon: 'fa-solid fa-shoe-prints accent-text', label: 'Estructura / Suela' },
+            { key: 's3', icon: 'fa-solid fa-sparkles accent-text', label: 'Cuidado y Conservación' },
+            { key: 's4', icon: 'fa-solid fa-shield-heart accent-text', label: 'Cambios y Garantía' }
+          ]
+        },
+        hogar_deco: {
+          heading: 'Dimensiones, Materiales y Uso en el Hogar',
+          var1Title: '1. Elige Tamaño o Capacidad',
+          var2Title: '2. Elige Acabado / Esmalte',
+          sizeGuideType: null,
+          fields: [
+            { key: 's1', icon: 'fa-solid fa-hammer accent-text', label: 'Materiales Artesanales' },
+            { key: 's2', icon: 'fa-solid fa-ruler-combined accent-text', label: 'Medidas Exactas' },
+            { key: 's3', icon: 'fa-solid fa-house-chimney accent-text', label: 'Uso en Casa' },
+            { key: 's4', icon: 'fa-solid fa-box-open accent-text', label: 'Protección de Envío' }
+          ]
+        },
+        cuidado_aroma: {
+          heading: 'Ingredientes, Notas Aromáticas y Modo de Uso',
+          var1Title: '1. Elige Presentación o Tipo de Piel',
+          var2Title: '2. Elige Aroma o Edición',
+          sizeGuideType: null,
+          fields: [
+            { key: 's1', icon: 'fa-solid fa-leaf accent-text', label: 'Ingredientes / Notas' },
+            { key: 's2', icon: 'fa-solid fa-droplet accent-text', label: 'Beneficio Principal' },
+            { key: 's3', icon: 'fa-regular fa-clock accent-text', label: 'Ritual de Uso' },
+            { key: 's4', icon: 'fa-solid fa-certificate accent-text', label: 'Calidad y Presentación' }
+          ]
+        },
+        accesorio_regalo: {
+          heading: 'Especificaciones, Materiales y Estuche',
+          var1Title: '1. Elige Medida o Capacidad',
+          var2Title: '2. Elige Color o Acabado',
+          sizeGuideType: null,
+          fields: [
+            { key: 's1', icon: 'fa-solid fa-gem accent-text', label: 'Materiales y Protección' },
+            { key: 's2', icon: 'fa-solid fa-sliders accent-text', label: 'Diseño y Ergonomía' },
+            { key: 's3', icon: 'fa-solid fa-gift accent-text', label: 'Presentación Incluida' },
+            { key: 's4', icon: 'fa-solid fa-medal accent-text', label: 'Garantía Directa' }
+          ]
+        }
+      };
+
+      // Matching seed DB so tienda-consumidor.html works standalone or synced with panel-staff.html
+      const DEFAULT_STORE_PROFILE = {
+        storeName: 'Casa Aura',
+        storeSuffix: '.CO',
+        tagline: 'Moda, Calzado, Hogar & Detalles con Alma',
+        cityBase: 'Pereira, Risaralda',
+        physicalAddress: 'Calle 19 # 8-34 Local 102, Circunvalar',
+        storeHours: 'Lun a Sáb: 9:30 a.m. – 7:30 p.m.',
+        themeColor: 'terracotta',
+        allowPickup: true,
+        allowCOD: true,
+        allowGiftWrap: true,
+        promoTopText: '🏬 Recoge gratis en nuestra tienda física en 2 horas o pide envío asegurado a toda Colombia'
+      };
+
+      const DEFAULT_PRODUCTS = [
+        {
+          id: 'camisa-lino-relaxed', sku: 'ROP-LIN-01',
+          name: 'Camisa Lino & Algodón Manga Larga Relaxed',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Taller Aura',
+          costCop: 62000, tier: 'estandar', promoPct: 0, stock: 16, shelf: 'Perchero A1', weightKg: 0.32,
+          icon: 'fa-solid fa-shirt', image: '', badge: 'Favorito en Tienda',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Blanco Marfil:#F5F2EB', 'Arena Tostada:#D6C3A5', 'Verde Salvia:#8FA38B'],
+          customSpecs: {
+            s1: '55% Lino natural europeo / 45% Algodón fresco transpirable',
+            s2: 'Silueta Relaxed Fit con caída ligera (elige tu talla habitual)',
+            s3: 'Lavar en agua fría ciclo suave, secar colgada a la sombra',
+            s4: '15 días para cambio de talla en nuestra tienda física o a domicilio'
+          },
+          specs: 'Camisa fresca de textura orgánica con botones en coco natural, ideal tanto para días cálidos como para usar abierta sobre camiseta básica.',
+          active: true
+        },
+        {
+          id: 'chaqueta-rompevientos-urbana', sku: 'ROP-CHA-04',
+          name: 'Chaqueta Impermeable Ligera Cortavientos con Capota',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Norte Textil',
+          costCop: 84000, tier: 'estandar', promoPct: 10, stock: 14, shelf: 'Perchero A3', weightKg: 0.48,
+          icon: 'fa-solid fa-vest', image: '', badge: '-10% Temporada',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Terracota:#C2593F', 'Oliva Oscuro:#4D5D4B', 'Negro Carbón:#27272A'],
+          customSpecs: {
+            s1: 'Tejido técnico repelente al agua con forro interior suave en malla',
+            s2: 'Corte Regular cómodo que permite llevar buzo ligero debajo',
+            s3: 'Limpiar con paño húmedo o lavado delicado sin suavizante',
+            s4: 'Cambio inmediato de talla por 15 días + 6 meses garantía en cierres'
+          },
+          specs: 'Diseñada para lluvias repentinas y tardes frescas: bolsillos laterales con cierre sellado, bolsillo interno y peso pluma fácil de doblar.',
+          active: true
+        },
+        {
+          id: 'camiseta-algodon-pima', sku: 'ROP-CAM-09',
+          name: 'Camiseta Básica Esencial Algodón Peruano 230g',
+          category: 'ropa', archetype: 'prenda_vestir', brand: 'Taller Aura',
+          costCop: 36000, tier: 'destacado', promoPct: 0, stock: 28, shelf: 'Mesa Central 1', weightKg: 0.25,
+          icon: 'fa-solid fa-shirt', image: '', badge: 'Algodón Pima',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla XS', 'Talla S', 'Talla M', 'Talla L', 'Talla XL'],
+          variantsSecondary: ['Crudo Natural:#FAF6EE', 'Negro Intenso:#18181B', 'Azul Piedra:#5B7083'],
+          customSpecs: {
+            s1: '100% Algodón Pima peinado de alto gramaje (230 g/m²) que no transparenta',
+            s2: 'Horma contemporánea con cuello acanalado que conserva su forma',
+            s3: 'Lavar al revés con agua fría, no usar secadora alta temperatura',
+            s4: '15 días para cambio de talla con etiquetas originales'
+          },
+          specs: 'Un básico imprescindible de suavidad superior y estructura firme que se mantiene impecable lavada tras lavada.',
+          active: true
+        },
+        {
+          id: 'tenis-cuero-gamuza', sku: 'CAL-TEN-12',
+          name: 'Tenis Casuales en Cuero Suave & Gamuza Artesanal',
+          category: 'calzado', archetype: 'calzado_cuero', brand: 'Paso Noble CO',
+          costCop: 112000, tier: 'estandar', promoPct: 0, stock: 11, shelf: 'Muro Calzado B1', weightKg: 0.78,
+          icon: 'fa-solid fa-shoe-prints', image: '', badge: 'Cuero Natural',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Talla 36', 'Talla 37', 'Talla 38', 'Talla 39', 'Talla 40', 'Talla 41', 'Talla 42'],
+          variantsSecondary: ['Blanco & Arena:#EFECE6', 'Café Miel:#9A6338', 'Negro Clásico:#1F2937'],
+          customSpecs: {
+            s1: '100% Cuero napa colombiano con puntera en gamuza y forro transpirable',
+            s2: 'Suela en caucho cosida de 3 cm + plantilla anatómica viscoelástica',
+            s3: 'Cepillar gamuza en seco y nutrir el cuero con crema incolora',
+            s4: '1er cambio de talla sin costo de gestión (15 días) + 90 días garantía'
+          },
+          specs: 'Hechos en Colombia por maestros zapateros: combinan elegancia casual para oficina o fin de semana con comodidad para caminar todo el día.',
+          active: true
+        },
+        {
+          id: 'bolso-tote-cuero-grabado', sku: 'CAL-BOL-05',
+          name: 'Bolso Tote en Cuero Vegetal con Cierre (Personalizable)',
+          category: 'calzado', archetype: 'calzado_cuero', brand: 'Marroquinería Sur',
+          costCop: 128000, tier: 'estandar', promoPct: 0, stock: 5, shelf: 'Vitrina Cuero B3', weightKg: 0.65,
+          icon: 'fa-solid fa-bag-shopping', image: '', badge: 'Grabado Gratis',
+          allowCustomText: true, customPrompt: 'Iniciales para grabar al calor en el cuero (máx. 4 letras, ej: M.R.)',
+          variantsPrimary: ['Tamaño Diario (34 × 28 cm)', 'Tamaño Trabajo Laptop 14" (40 × 31 cm)'],
+          variantsSecondary: ['Caramelo Tostado:#B46535', 'Negro Mate:#222222', 'Vino Burdeos:#6B2332'],
+          customSpecs: {
+            s1: 'Cuero flor entera de curtido vegetal que gana carácter con el uso',
+            s2: 'Cierre superior YKK completo, bolsillo interno con cremallera y portallaves',
+            s3: 'Incluye bolsa guardapolvo en tela de algodón',
+            s4: '6 meses de garantía directa en costuras, asas y herrajes bronce'
+          },
+          specs: 'Espacioso, liviano y estructurado. Podemos grabar tus iniciales sin costo adicional en nuestro taller antes de entregarlo.',
+          active: true
+        },
+        {
+          id: 'set-tazas-ceramica-gres', sku: 'HOG-TAZ-03',
+          name: 'Set x4 Tazas en Cerámica Gres Esmaltadas a Mano',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Barro Vivo',
+          costCop: 54000, tier: 'estandar', promoPct: 0, stock: 12, shelf: 'Mesa Hogar C1', weightKg: 1.35,
+          icon: 'fa-solid fa-mug-saucer', image: '', badge: 'Artesanal',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Set x4 Café / Té (320 ml)', 'Set x4 Cappuccino (240 ml)'],
+          variantsSecondary: ['Avena Moteado:#E5DDD0', 'Azul Niebla:#9DB0BD', 'Terracota Rústico:#C86D51'],
+          customSpecs: {
+            s1: 'Cerámica gres de alta temperatura libre de plomo, piezas únicas hechas en torno',
+            s2: '9.5 cm alto × 8.5 cm diámetro • Paredes gruesas que conservan el calor',
+            s3: 'Aptas para microondas, horno suave y lavavajillas',
+            s4: 'Empaque protector tipo panal garantizado contra impactos en transporte'
+          },
+          specs: 'Cada pieza presenta sutiles vetas irrepetibles del esmalte artesanal que elevan el ritual diario del café o la mesa.',
+          active: true
+        },
+        {
+          id: 'lampara-mesa-lino-roble', sku: 'HOG-LAM-08',
+          name: 'Lámpara Cálida de Mesa en Madera Roble & Pantalla Lino',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Lumbre Estudio',
+          costCop: 78000, tier: 'estandar', promoPct: 0, stock: 7, shelf: 'Repisa Luz C4', weightKg: 1.10,
+          icon: 'fa-solid fa-lightbulb', image: '', badge: 'Ambiente Cálido',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Velador Compacta (28 cm alto)', 'Sobremesa Sala (38 cm alto)'],
+          variantsSecondary: ['Roble Claro & Lino Crudo:#D7B889', 'Nogal & Lino Arena:#6E4B32'],
+          customSpecs: {
+            s1: 'Base torneada en madera maciza certificada + pantalla textil en lino natural',
+            s2: '28 o 38 cm de altura × 20 cm diámetro pantalla • Cable textil 1.6 m con interruptor',
+            s3: 'Incluye bombillo LED luz cálida 2700K (enchufe estándar colombiano)',
+            s4: '12 meses de garantía eléctrica y empaque rígido acolchado'
+          },
+          specs: 'Transforma cualquier rincón de lectura, mesa de noche o recibidor con una luz suave y envolvente sin deslumbrar.',
+          active: true
+        },
+        {
+          id: 'prensa-francesa-cobre', sku: 'HOG-PRE-11',
+          name: 'Prensa Francesa Doble Filtro en Acero & Vidrio Borosilicato',
+          category: 'hogar', archetype: 'hogar_deco', brand: 'Origen Café',
+          costCop: 49000, tier: 'competitivo', promoPct: 0, stock: 18, shelf: 'Estante Café C2', weightKg: 0.65,
+          icon: 'fa-solid fa-mug-hot', image: '', badge: 'Especial Café',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['600 ml (3 a 4 Tazas)', '1000 ml (6 a 8 Tazas)'],
+          variantsSecondary: ['Cobre Cepillado:#B87351', 'Negro Mate:#27272A', 'Acero Clásico:#CBD5E1'],
+          customSpecs: {
+            s1: 'Jarra en vidrio borosilicato resistente a choque térmico + estructura inox 304',
+            s2: 'Doble malla microperforada que extrae los aceites del café sin dejar residuos',
+            s3: 'También sirve para espumar leche caliente o infusionar té en hojas',
+            s4: 'Incluye cuchara medidora y malla de repuesto'
+          },
+          specs: 'Prepara café de especialidad con cuerpo intenso y aroma limpio en solo 4 minutos, sin filtros de papel.',
+          active: true
+        },
+        {
+          id: 'vela-soya-mecha-madera', sku: 'BEL-VEL-02',
+          name: 'Vela Botánica Cera de Soya Mecha de Madera (Personalizable)',
+          category: 'belleza', archetype: 'cuidado_aroma', brand: 'Botánica Pura',
+          costCop: 32000, tier: 'destacado', promoPct: 0, stock: 24, shelf: 'Isla Aromas D1', weightKg: 0.45,
+          icon: 'fa-solid fa-fire-flame-simple', image: '', badge: 'Etiqueta con Nombre',
+          allowCustomText: true, customPrompt: 'Nombre o frase corta para imprimir en la etiqueta de la vela (ej: Feliz Cumpleaños Ana)',
+          variantsPrimary: ['Frasco Ámbar 220 g (45h)', 'Vaso Cerámica 380 g Doble Mecha (75h)'],
+          variantsSecondary: ['Higo & Sándalo:#D4B499', 'Lavanda & Eucalipto:#A5B4A1', 'Vainilla & Ámbar:#E6C79C'],
+          customSpecs: {
+            s1: 'Cera 100% vegetal de soya, aceites aromáticos puros y mecha crepitante de madera',
+            s2: 'Aromatiza espacios de hasta 35 m² incluso apagada',
+            s3: 'Recortar la mecha 3 mm antes de encender; incluye tapa de madera',
+            s4: 'Caja kraft con cinta textil lista para obsequiar'
+          },
+          specs: 'Su mecha de madera emite un relajante sonido de chimenea mientras perfuma tu hogar de manera limpia y duradera.',
+          active: true
+        },
+        {
+          id: 'kit-facial-botanico', sku: 'BEL-KIT-07',
+          name: 'Kit Rutina Facial Hidratación Luminosa (Sérum + Tónico + Crema)',
+          category: 'belleza', archetype: 'cuidado_aroma', brand: 'Botánica Pura',
+          costCop: 68000, tier: 'estandar', promoPct: 15, stock: 10, shelf: 'Vitrina Skincare D3', weightKg: 0.42,
+          icon: 'fa-solid fa-pump-soap', image: '', badge: '-15% Kit Completo',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Piel Mixta a Grasa', 'Piel Normal a Seca', 'Piel Sensible'],
+          variantsSecondary: ['Kit Completo 3 Pasos:#E2E8F0', 'Edición Regalo + Cosmetiquera Lino:#F3E8E2'],
+          customSpecs: {
+            s1: 'Ácido Hialurónico vegetal, Niacinamida 5%, Agua de Rosas y Centella Asiática',
+            s2: 'Texturas ligeras de rápida absorción sin sensación grasosa',
+            s3: 'Tónico 120 ml + Sérum 30 ml + Gel-Crema Hidratante 50 g',
+            s4: 'Registro INVIMA vigente • Cruelty-Free y libre de parabenos'
+          },
+          specs: 'Tres esenciales diarios formulados para calmar, equilibrar e iluminar la piel desde la primera semana de uso.',
+          active: true
+        },
+        {
+          id: 'gafas-sol-acetato-uv400', sku: 'ACC-GAF-14',
+          name: 'Gafas de Sol Polarizadas UV400 en Acetato Pulido',
+          category: 'accesorios', archetype: 'accesorio_regalo', brand: 'Solis Estudio',
+          costCop: 52000, tier: 'estandar', promoPct: 0, stock: 9, shelf: 'Exhibidor Gafas E1', weightKg: 0.22,
+          icon: 'fa-solid fa-glasses', image: '', badge: 'Filtro Polarizado',
+          allowCustomText: false, customPrompt: '',
+          variantsPrimary: ['Ajuste Estándar (52 mm)', 'Ajuste Amplio (55 mm)'],
+          variantsSecondary: ['Carey Ámbar:#7C4A27', 'Negro Clásico:#18181B', 'Oliva Traslúcido:#5C6B53'],
+          customSpecs: {
+            s1: 'Marco en acetato hipoalergénico + lentes TAC polarizados UV400 real',
+            s2: 'Bisagras metálicas de 5 eslabones que no se aflojan con el uso',
+            s3: 'Incluye estuche rígido plegable en cuero vegano y paño limpiador',
+            s4: '6 meses de garantía directa en tienda'
+          },
+          specs: 'Silueta atemporal que favorece todo tipo de rostro y elimina el deslumbramiento al conducir o disfrutar al aire libre.',
+          active: true
+        },
+        {
+          id: 'termo-acero-grabado', sku: 'ACC-TER-19',
+          name: 'Botella Térmica Acero Inox 24h Frío / 12h Calor (Grabado Opcional)',
+          category: 'accesorios', archetype: 'accesorio_regalo', brand: 'Nómada',
+          costCop: 41000, tier: 'estandar', promoPct: 0, stock: 3, shelf: 'Estante Regalos E4', weightKg: 0.46,
+          icon: 'fa-solid fa-bottle-water', image: '', badge: '¡Últimas 3 uds!',
+          allowCustomText: true, customPrompt: 'Nombre para grabado láser vertical en el termo (opcional, máx. 14 letras)',
+          variantsPrimary: ['600 ml Tapa Rosca Hermética', '900 ml Tapa Pitillo + Asa'],
+          variantsSecondary: ['Verde Eucalipto:#7A9A8B', 'Rosa Cuarzo:#E2B2B6', 'Azul Noche:#263850'],
+          customSpecs: {
+            s1: 'Acero inoxidable 304 doble pared al vacío, libre de BPA y sin condensación',
+            s2: 'Acabado mate antideslizante resistente a rayones + base protectora',
+            s3: 'Cabe en portavasos estándar y bolsillo lateral de bolso o morral',
+            s4: '6 meses de garantía en sellado térmico y empaques antiderrame'
+          },
+          specs: 'Mantiene tu agua helada todo el día o tu café caliente toda la mañana, con opción de grabado láser personalizado.',
+          active: true
+        }
+      ];
+
+      const DEFAULT_SHARED_DB = {
+        storeProfile: DEFAULT_STORE_PROFILE,
+        pricingCfg: {
+          taxPct: 5.0, paymentGatewayPct: 2.5, packagingCop: 2500, giftWrapFeeCop: 4000,
+          shipLocalCop: 7000, shipNationalCop: 13500, shipRemoteCop: 19500,
+          freeShippingThresholdCop: 160000, codFeeCop: 5000,
+          whatsappNumber: '573052746651', geminiApiKey: '', seasonMode: 'auto'
+        },
+        products: DEFAULT_PRODUCTS,
+        users: {},
+        orders: [
+          {
+            orderId: 'ORD-20261221-240', paymentRef: 'REF-PAY-192837', createdAt: '2026-12-21 16:40', createdTs: 1797889200000,
+            customerName: 'Camila Restrepo Mejía', customerContact: '3128841920',
+            deliveryType: 'pickup', shippingCity: 'Recoge en Tienda Física (Pereira)', shippingAddress: 'Entregado en local principal',
+            paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Entrega en Mostrador', trackingGuide: '',
+            userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+            status: 'Entregado', stockDeducted: true,
+            items: [{ productId: 'vela-soya-mecha-madera', sku: 'BEL-VEL-02', shelf: 'Isla Aromas D1', name: 'Vela Botánica Cera de Soya Mecha de Madera (Personalizable)', variant: 'Frasco Ámbar 220 g (45h) • Higo & Sándalo', customText: 'Feliz Navidad', picked: true, qty: 1, weightKg: 0.45, unitPrice: 58500, unitCost: 36900 }],
+            subtotal: 58500, discountCop: 0, shippingCop: 0, codFeeCop: 0, giftFeeCop: 0, totalCop: 58500, totalCostCop: 36900, netProfitCop: 21600,
+            rewardGranted: false, handledBy: 'Asesora Laura (Mostrador & Vitrina)', notes: 'Entregado a satisfacción.'
+          },
+          {
+            orderId: 'ORD-20261222-289', paymentRef: 'REF-PAY-330194', createdAt: '2026-12-22 15:50', createdTs: 1797972600000,
+            customerName: 'Juliana Toro Echeverri', customerContact: '3005129940',
+            deliveryType: 'national', shippingCity: 'Bogotá D.C.', shippingAddress: 'Cra 11 # 93-46 Of. 302, Chicó',
+            paymentMethod: 'Anticipado (Bancolombia)', carrier: 'Servientrega', trackingGuide: 'GUIA-882019445',
+            userEmail: 'juliana.toro@icloud.com', isGuest: false, isGift: false, giftMessage: '',
+            status: 'Listo / Despachado', stockDeducted: true,
+            items: [{ productId: 'tenis-cuero-gamuza', sku: 'CAL-TEN-12', shelf: 'Muro Calzado B1', name: 'Tenis Casuales en Cuero Suave & Gamuza Artesanal', variant: 'Talla 38 • Blanco & Arena', customText: '', picked: true, qty: 1, weightKg: 0.78, unitPrice: 170500, unitCost: 120000 }],
+            subtotal: 170500, discountCop: 17050, shippingCop: 0, codFeeCop: 0, giftFeeCop: 0, totalCop: 153450, totalCostCop: 120000, netProfitCop: 33450,
+            rewardGranted: false, handledBy: 'Gerencia Tienda', notes: 'Despachado en caja reforzada.'
+          },
+          {
+            orderId: 'ORD-20261223-295', paymentRef: 'REF-PAY-784512', createdAt: '2026-12-23 08:20', createdTs: 1798032000000,
+            customerName: 'Felipe Arango Villegas', customerContact: '3156204418',
+            deliveryType: 'local', shippingCity: 'Pereira, Risaralda', shippingAddress: 'Av. Pinares # 12-65 Apto 803',
+            paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Domiciliario Propio Tienda', trackingGuide: '',
+            userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+            status: 'Pendiente', stockDeducted: true,
+            items: [{ productId: 'set-tazas-ceramica-gres', sku: 'HOG-TAZ-03', shelf: 'Mesa Hogar C1', name: 'Set x4 Tazas en Cerámica Gres Esmaltadas a Mano', variant: 'Set x4 Café / Té (320 ml) • Avena Moteado', customText: '', picked: false, qty: 1, weightKg: 1.35, unitPrice: 83500, unitCost: 60550 }],
+            subtotal: 83500, discountCop: 0, shippingCop: 7000, codFeeCop: 0, giftFeeCop: 0, totalCop: 90500, totalCostCop: 60550, netProfitCop: 22950,
+            rewardGranted: false, handledBy: 'Cola Web', notes: 'Empacar con protección alveolar. Entregar en portería.'
+          },
+          {
+            orderId: 'ORD-20261223-301', paymentRef: 'REF-PAY-948215', createdAt: '2026-12-23 09:35', createdTs: 1798036500000,
+            customerName: 'Santiago Londoño', customerContact: '3147892210',
+            deliveryType: 'national', shippingCity: 'Medellín, Antioquia', shippingAddress: 'Circular 74 # 39-22 Apto 401, Laureles',
+            paymentMethod: 'Contra Entrega (Efectivo)', carrier: 'Coordinadora', trackingGuide: '',
+            userEmail: null, isGuest: true, isGift: false, giftMessage: '',
+            status: 'Pendiente', stockDeducted: true,
+            items: [
+              { productId: 'camisa-lino-relaxed', sku: 'ROP-LIN-01', shelf: 'Perchero A1', name: 'Camisa Lino & Algodón Manga Larga Relaxed', variant: 'Talla M • Verde Salvia', customText: '', picked: false, qty: 1, weightKg: 0.32, unitPrice: 95200, unitCost: 67050 },
+              { productId: 'gafas-sol-acetato-uv400', sku: 'ACC-GAF-14', shelf: 'Exhibidor Gafas E1', name: 'Gafas de Sol Polarizadas UV400 en Acetato Pulido', variant: 'Ajuste Estándar (52 mm) • Carey Ámbar', customText: '', picked: false, qty: 1, weightKg: 0.22, unitPrice: 80500, unitCost: 56600 }
+            ],
+            subtotal: 175700, discountCop: 0, shippingCop: 0, codFeeCop: 5000, giftFeeCop: 0, totalCop: 180700, totalCostCop: 123650, netProfitCop: 52050,
+            rewardGranted: false, handledBy: 'Cola Web', notes: 'Supera tope de envío gratis ($160.000). Cobrar contra entrega.'
+          },
+          {
+            orderId: 'ORD-20261223-304', paymentRef: 'REF-PAY-610482', createdAt: '2026-12-23 11:10', createdTs: 1798042200000,
+            customerName: 'Mariana Mejía Restrepo', customerContact: '3116408920',
+            deliveryType: 'pickup', shippingCity: 'Recoge en Tienda Física (Pereira)', shippingAddress: 'Pasa por el local hoy 5:00 p.m.',
+            paymentMethod: 'Anticipado (Nequi / PSE)', carrier: 'Entrega en Mostrador', trackingGuide: '',
+            userEmail: 'mariana.mejia@gmail.com', isGuest: false, isGift: true, giftMessage: 'Para mamá con todo mi cariño en Navidad.',
+            status: 'En Preparación', stockDeducted: true,
+            items: [{ productId: 'bolso-tote-cuero-grabado', sku: 'CAL-BOL-05', shelf: 'Vitrina Cuero B3', name: 'Bolso Tote en Cuero Vegetal con Cierre (Personalizable)', variant: 'Tamaño Diario (34 × 28 cm) • Caramelo Tostado', customText: 'Grabado: C.R.', picked: true, qty: 1, weightKg: 0.65, unitPrice: 194500, unitCost: 136700 }],
+            subtotal: 194500, discountCop: 0, shippingCop: 0, codFeeCop: 0, giftFeeCop: 4000, totalCop: 198500, totalCostCop: 139200, netProfitCop: 59300,
+            rewardGranted: false, handledBy: 'Asesora Laura (Mostrador & Vitrina)', notes: 'Grabando iniciales C.R. en taller y alistando caja regalo.'
+          }
+        ],
+        tickets: [
+          {
+            ticketId: 'CAM-398104', paymentRef: 'REF-PAY-192837', orderId: 'ORD-20261221-240',
+            type: 'Cambio de Aroma antes de entregar regalo',
+            reason: 'Cliente consulta si puede cambiar en tienda física el aroma Higo & Sándalo por Lavanda & Eucalipto.',
+            status: 'Abierto', createdAt: '2026-12-22 16:20', createdTs: 1797974400000
+          },
+          {
+            ticketId: 'CAM-402910', paymentRef: 'REF-PAY-330194', orderId: 'ORD-20261222-289',
+            type: 'Consulta de Cambio de Talla (15 días)',
+            reason: 'Cliente consulta proceso en caso de necesitar cambiar Talla 38 por Talla 39 al recibir.',
+            status: 'Abierto', createdAt: '2026-12-23 08:50', createdTs: 1798033800000
+          }
+        ],
+        demandTrends: [
+          {
+            id: 'trd-mantel-lino', normKey: 'mantel comedor lino antimanchas',
+            title: 'Mantel de Comedor 6 Puestos en Lino Lavado Antimanchas',
+            platform: 'Hogar • 150 × 220 cm', category: 'hogar',
+            explicitVotes: 4, searchMisses: 7, status: 'Pendiente',
+            linkedProductId: null, linkedPriceCop: 0,
+            createdAt: '2026-12-22 17:15', createdTs: 1797977700000, lastRequestedAt: '2026-12-22 17:15',
+            leads: [{ name: 'Elena Patiño', contact: '3158291033', budgetCop: 140000, note: 'Tono arena o blanco hueso', date: '2026-12-22' }]
+          },
+          {
+            id: 'trd-sandalia-yute', normKey: 'sandalias plataforma yute cuero',
+            title: 'Sandalias Plataforma Baja en Cuero & Yute Trenzado',
+            platform: 'Calzado • Tallas 36 a 40', category: 'calzado',
+            explicitVotes: 6, searchMisses: 10, status: 'Pendiente',
+            linkedProductId: null, linkedPriceCop: 0,
+            createdAt: '2026-12-23 10:30', createdTs: 1798039800000, lastRequestedAt: '2026-12-23 10:30',
+            leads: [{ name: 'Carolina Gómez', contact: '3104492018', budgetCop: 155000, note: 'En color miel o crudo talla 38', date: '2026-12-23' }]
+          }
+        ]
+      };
+
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (!raw) {
+            const seed = JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
+            localStorage.setItem(DB_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)), parsed);
+          merged.storeProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE_PROFILE)), parsed.storeProfile || {});
+          merged.pricingCfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB.pricingCfg)), parsed.pricingCfg || {});
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
+        }
+      }
+
+      function saveDB() {
+        try {
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+          if (syncChannel) syncChannel.postMessage({ type: 'STORE_UPDATED' });
+        } catch (e) {}
+      }
+
+      function loadSession() {
+        const fallback = {
+          lang: 'es',
+          currentUserEmail: null,
+          cart: [],
+          deliveryMode: 'national', // 'pickup' | 'local' | 'national'
+                    activeCategory: 'all',
+          cardSwatchIdx: {} // remembers selected color swatch on each product card!
+        };
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? Object.assign(fallback, JSON.parse(raw)) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveSession() {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      }
+
+      let db = loadDB();
+      let session = loadSession();
+      let currentChatAgent = 'sales';
+
+      // Quick-view state
+      let activeQvId = null;
+      let activeQvVar1 = '';
+      let activeQvSwatchIdx = 0;
+      let showSizeChartOpen = false;
+
+      // Boutique Light-Mode Wheel Segments
+      const WHEEL_SEGMENTS = [
+        { label: '5% OFF', pct: 5, bg: '#f5d0c6', fg: '#7c2d12' },
+        { label: '8% OFF', pct: 8, bg: '#fde68a', fg: '#78350f' },
+        { label: '10% OFF', pct: 10, bg: '#bbf7d0', fg: '#14532d' },
+        { label: '12% OFF', pct: 12, bg: '#ddd6fe', fg: '#4c1d95' },
+        { label: '15% OFF', pct: 15, bg: '#fbcfe8', fg: '#831843' },
+        { label: '7% OFF', pct: 7, bg: '#bae6fd', fg: '#0c4a6e' }
+      ];
+      let wheelDeg = 0;
+      let wheelSpinning = false;
+
+      function handleExternalSync() {
+        db = loadDB();
+        applyStorePersonalization();
+        renderCategories();
+        renderCatalog();
+        renderUserWidgets();
+        renderCart();
+        if (window.__currentlyViewedRef) {
+          lookupOrderByRef(window.__currentlyViewedRef);
+        }
+      }
+      window.addEventListener('storage', (e) => { if (e.key === DB_KEY) handleExternalSync(); });
+      if (syncChannel) syncChannel.onmessage = () => handleExternalSync();
+
+      function formatNowStamp(d = new Date()) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function parseColorToken(rawStr) {
+        const parts = String(rawStr || '').split(':');
+        return { name: (parts[0] || '').trim(), hex: (parts[1] || '#E7E5E4').trim() };
+      }
+
+      function computePrice(prod) {
+        const c = db.pricingCfg;
+        const baseCop = parseFloat(prod.costCop) || 40000;
+        const mult = 1 + ((parseFloat(c.taxPct) || 0) + (parseFloat(c.paymentGatewayPct) || 0)) / 100;
+        const pack = parseFloat(c.packagingCop) || 0;
+        const unitCost = Math.ceil(baseCop * mult + pack);
+        const rate = prod.tier && TIER_RATES[prod.tier] ? TIER_RATES[prod.tier] : 42;
+        const regularSale = Math.ceil((unitCost * (1 + rate / 100)) / 500) * 500;
+        const promoPct = Math.min(45, Math.max(0, parseFloat(prod.promoPct) || 0));
+        const unitSale = promoPct > 0 ? Math.ceil((regularSale * (1 - promoPct / 100)) / 500) * 500 : regularSale;
+        const unitFloor = Math.ceil(unitCost * 1.06);
+        return { unitCost, regularSale, unitSale, promoPct, unitFloor };
+      }
+
+      function formatCOP(n) {
+        return '$' + Math.round(n || 0).toLocaleString('es-CO') + ' COP';
+      }
+
+      function currentUser() {
+        return session.currentUserEmail ? (db.users[session.currentUserEmail] || null) : null;
+      }
+
+      function showToast(msg, type = 'success') {
+        const box = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const styles = {
+          success: 'bg-stone-900 text-white',
+          info: 'bg-emerald-700 text-white',
+          warn: 'bg-amber-400 text-stone-950'
+        };
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-2 ${styles[type] || styles.success}`;
+        el.innerHTML = `<i class="fa-solid fa-check-circle"></i><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      // ==================== APPLY LIVE STORE PERSONALIZATION ====================
+      function detectCampaignKey() {
+        const mode = db.pricingCfg.seasonMode || 'auto';
+        if (mode !== 'auto' && CAMPAIGNS[mode]) return mode;
+        const m = new Date().getMonth() + 1;
+        if (m === 12) return 'navidad';
+        if (m === 5 || m === 6) return 'madres_padres';
+        if (m === 9 || m === 2) return 'amor';
+        return 'nueva_coleccion';
+      }
+
+      function applyStorePersonalization() {
+        const sp = db.storeProfile || DEFAULT_STORE_PROFILE;
+        const pal = THEME_PALETTES[sp.themeColor] || THEME_PALETTES.terracotta;
+        document.documentElement.style.setProperty('--accent', pal.hex);
+        document.documentElement.style.setProperty('--accent-hover', pal.hover);
+        document.documentElement.style.setProperty('--accent-soft', pal.soft);
+        document.documentElement.style.setProperty('--accent-border', pal.border);
+
+        document.title = `${sp.storeName} | ${sp.tagline}`;
+        document.getElementById('brandNameText').textContent = sp.storeName;
+        document.getElementById('brandSuffixText').textContent = sp.storeSuffix || '.CO';
+        document.getElementById('brandTagline').textContent = sp.tagline;
+        document.getElementById('topPromoNotice').textContent = sp.promoTopText || 'Envíos asegurados a toda Colombia y recogida en tienda';
+        document.getElementById('topCityLabel').innerHTML = `<i class="fa-solid fa-location-dot accent-text mr-1"></i>${esc(sp.cityBase)}`;
+
+        const freeTop = formatCOP(db.pricingCfg.freeShippingThresholdCop || 160000);
+        document.getElementById('freeShipTopBadge').textContent = `🇨🇴 Precios en COP • Envío Gratis desde ${freeTop}`;
+
+        document.getElementById('heroStoreAddress').textContent = `${sp.physicalAddress} (${sp.cityBase})`;
+        document.getElementById('heroStoreHours').textContent = sp.storeHours;
+        document.getElementById('footerStoreName').textContent = `${sp.storeName}${sp.storeSuffix || '.CO'}`;
+        document.getElementById('footerTagline').textContent = sp.tagline;
+        document.getElementById('footerAddress').textContent = `${sp.physicalAddress}, ${sp.cityBase}`;
+        document.getElementById('footerHours').textContent = sp.storeHours;
+        const phone = (db.pricingCfg.whatsappNumber || '573052746651').replace(/\D/g, '');
+        document.getElementById('footerWaLink').href = `https://wa.me/${phone}`;
+
+        const camp = CAMPAIGNS[detectCampaignKey()] || CAMPAIGNS.nueva_coleccion;
+        document.getElementById('seasonEmoji').textContent = camp.emoji;
+        document.getElementById('heroSeasonBadgeIcon').textContent = camp.emoji;
+        document.getElementById('heroSeasonTag').textContent = camp.tag;
+        document.getElementById('heroTitle').textContent = camp.title;
+
+        const cat = CATEGORY_PROFILES[session.activeCategory] || CATEGORY_PROFILES.all;
+        const catName = cat.names[session.lang] || cat.names.es;
+        document.getElementById('autoAdaptationBar').innerHTML = `
+          <div class="flex items-center gap-2 text-stone-700">
+            <i class="${cat.icon} accent-text"></i>
+            <span><b>${esc(catName)}:</b> ${esc(cat.contextMsg)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+            <i class="fa-solid fa-check"></i>
+            <span>${esc(cat.promise)}</span>
+          </div>
+        `;
+      }
+
+      function switchView(viewName) {
+        ['store', 'roulette', 'orders'].forEach(v => {
+          document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewName);
+          const btn = document.getElementById(`nav-${v}`);
+          if (btn) {
+            btn.className = v === viewName
+              ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold accent-bg text-white shadow-xs transition flex items-center gap-1.5'
+              : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition flex items-center gap-1.5';
+          }
+        });
+        if (viewName === 'roulette') drawRouletteWheel();
+        if (viewName === 'orders' && !window.__currentlyViewedRef) renderEmptyOrderLookupPrompt();
+      }
+
+      function changeLanguage(l) {
+        session.lang = l;
+        saveSession();
+        applyStorePersonalization();
+        renderCategories();
+        renderCatalog();
+      }
+
+      function renderCategories() {
+        const lang = session.lang || 'es';
+        document.getElementById('categoryButtons').innerHTML = Object.entries(CATEGORY_PROFILES).map(([k, v]) => {
+          const active = session.activeCategory === k;
+          return `
+            <button onclick="selectCategory('${k}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition border ${
+              active ? 'accent-bg text-white border-transparent shadow-xs' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+            }">
+              <i class="${v.icon}"></i><span>${esc(v.names[lang] || v.names.es)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectCategory(k) {
+        session.activeCategory = k;
+        saveSession();
+        applyStorePersonalization();
+        renderCategories();
+        renderCatalog();
+      }
+
+      // ==================== SEARCH & SPECIAL ENCARGOS ====================
+      let missTimer = null;
+
+      function onConsumerSearchFocus() {
+        const v = (document.getElementById('searchInput')?.value || '').trim();
+        if (v.length >= 2) renderSearchDropdown(v);
+      }
+
+      function clearConsumerSearch() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+        document.getElementById('smartSearchDropdown')?.classList.add('hidden');
+        renderCatalog();
+      }
+
+      function onConsumerSearchInput(val) {
+        const trimmed = (val || '').trim();
+        const clr = document.getElementById('clearSearchBtn');
+        if (clr) {
+          clr.classList.toggle('hidden', !trimmed.length);
+          clr.classList.toggle('flex', trimmed.length > 0);
+        }
+        renderCatalog();
+        if (trimmed.length < 2) {
+          document.getElementById('smartSearchDropdown')?.classList.add('hidden');
+          return;
+        }
+        renderSearchDropdown(trimmed);
+
+        clearTimeout(missTimer);
+        if (trimmed.length >= 4) {
+          missTimer = setTimeout(() => {
+            const qLow = trimmed.toLowerCase();
+            const found = db.products.some(p => p.active !== false && `${p.name} ${p.brand} ${p.specs}`.toLowerCase().includes(qLow));
+            if (!found) {
+              db = loadDB();
+              const ex = db.demandTrends.find(t => t.normKey === qLow);
+              const nowObj = new Date();
+              const now = formatNowStamp(nowObj);
+              if (ex) { ex.searchMisses = (ex.searchMisses || 0) + 1; ex.lastRequestedAt = now; }
+              else {
+                db.demandTrends.push({
+                  id: 'trd-' + Date.now().toString(36), normKey: qLow,
+                  title: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
+                  platform: 'Búsqueda en Vitrina', category: 'ropa',
+                  explicitVotes: 0, searchMisses: 1, status: 'Pendiente',
+                  linkedProductId: null, linkedPriceCop: 0,
+                  createdAt: now, createdTs: nowObj.getTime(), lastRequestedAt: now, leads: []
+                });
+              }
+              saveDB();
+            }
+          }, 1600);
+        }
+      }
+
+      function renderSearchDropdown(rawQ) {
+        const drop = document.getElementById('smartSearchDropdown');
+        const q = rawQ.toLowerCase();
+        const hits = db.products.filter(p => p.active !== false && `${p.name} ${p.brand} ${p.sku} ${(p.variantsPrimary || []).join(' ')}`.toLowerCase().includes(q));
+
+        drop.classList.remove('hidden');
+        if (hits.length > 0) {
+          drop.innerHTML = hits.slice(0, 4).map(p => {
+            const pr = computePrice(p);
+            return `
+              <div onclick="document.getElementById('smartSearchDropdown').classList.add('hidden');openProductQuickView('${p.id}')" class="cursor-pointer p-3 hover:bg-stone-50 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-stone-900 truncate">${esc(p.name)}</div>
+                  <div class="text-[11px] text-stone-500">${esc(p.brand)} • ${p.stock} uds en tienda</div>
+                </div>
+                <span class="code-font font-extrabold accent-text shrink-0">${formatCOP(pr.unitSale)}</span>
+              </div>
+            `;
+          }).join('');
+        } else {
+          drop.innerHTML = `
+            <div class="p-4 text-center space-y-2">
+              <div class="text-stone-600">No tenemos "<b>${esc(rawQ)}</b>" disponible en vitrina hoy.</div>
+              <button type="button" onclick="document.getElementById('smartSearchDropdown').classList.add('hidden');openSuggestionModal('${esc(rawQ).replace(/'/g, '')}')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-bold text-xs">
+                Encargar al Equipo de la Tienda
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      document.addEventListener('click', (ev) => {
+        const w = document.getElementById('smartSearchWrapper');
+        if (w && !w.contains(ev.target)) document.getElementById('smartSearchDropdown')?.classList.add('hidden');
+      });
+
+      // ==================== RETAIL PRODUCT CARDS WITH LIVE SWATCHES ====================
+      function pickCardSwatch(prodId, swIdx) {
+        if (!session.cardSwatchIdx) session.cardSwatchIdx = {};
+        session.cardSwatchIdx[prodId] = swIdx;
+        saveSession();
+        renderCatalog();
+      }
+
+      function renderCatalog() {
+        const box = document.getElementById('catalogContainer');
+        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+        const cat = session.activeCategory;
+
+        const list = db.products.filter(p => {
+          if (p.active === false) return false;
+          if (cat !== 'all' && p.category !== cat) return false;
+          if (!q) return true;
+          return `${p.name} ${p.brand} ${p.sku} ${p.specs} ${(p.variantsPrimary || []).join(' ')} ${(p.variantsSecondary || []).join(' ')}`.toLowerCase().includes(q);
+        });
+
+        if (list.length === 0) {
+          box.innerHTML = `
+            <div class="col-span-full text-center py-12 px-4 bg-white rounded-3xl border border-stone-200 space-y-3">
+              <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-bag-shopping"></i></div>
+              <h4 class="font-extrabold text-base text-stone-900">No encontramos coincidencias en esta sección</h4>
+              <p class="text-xs text-stone-500 max-w-md mx-auto">Puedes explorar toda la colección o dejarnos un encargo para que nuestro equipo te consiga la pieza o talla.</p>
+              <button onclick="openSuggestionModal('${esc(q).replace(/'/g, '')}')" class="px-4 py-2.5 rounded-xl accent-bg text-white font-bold text-xs">Encargar Artículo</button>
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = list.map(p => {
+          const pr = computePrice(p);
+          const st = parseInt(p.stock, 10) || 0;
+          const swatches = (p.variantsSecondary || ['Clásico:#E7E5E4']).map(parseColorToken);
+          const chosenIdx = Math.min(swatches.length - 1, session.cardSwatchIdx?.[p.id] || 0);
+          const activeSw = swatches[chosenIdx] || swatches[0];
+
+          return `
+            <div onclick="openProductQuickView('${p.id}')" class="product-card cursor-pointer rounded-3xl bg-white border border-stone-200 overflow-hidden flex flex-col justify-between ${st === 0 ? 'opacity-75' : ''}">
+              <div>
+                <!-- Light Studio Product Preview Box (Tints with selected Swatch!) -->
+                <div class="relative h-48 flex items-center justify-center p-6 border-b border-stone-100 transition-colors duration-300" style="background: radial-gradient(circle at 50% 45%, #ffffff 0%, ${esc(activeSw.hex)}38 100%);">
+                  ${p.image
+                    ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" class="w-full h-full object-cover absolute inset-0" onerror="this.style.display='none'" />`
+                    : `<div class="w-20 h-20 rounded-3xl bg-white/90 border border-stone-200/80 shadow-sm flex items-center justify-center text-3xl accent-text"><i class="${p.icon || 'fa-solid fa-bag-shopping'}"></i></div>`}
+
+                  <!-- Top Left Badges -->
+                  <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/95 border border-stone-200 text-[11px] font-bold text-stone-800 shadow-2xs">${esc(p.badge || 'Colección')}</span>
+                    ${p.allowCustomText ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800">✨ Personalizable</span>` : ''}
+                  </div>
+
+                  <!-- Stock Indicator Top Right -->
+                  <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    st === 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : (st <= 5 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-white/95 text-emerald-800 border-stone-200')
+                  }">
+                    ${st === 0 ? 'Agotado' : (st <= 5 ? `Últimas ${st} uds` : `En tienda (${st})`)}
+                  </span>
+
+                  <!-- Active Color Name Pill Bottom Left -->
+                  <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-semibold text-stone-700 border border-stone-200/80">
+                    Tono: <b>${esc(activeSw.name)}</b>
+                  </span>
+                </div>
+
+                <!-- Card Details -->
+                <div class="p-5 space-y-3">
+                  <div>
+                    <div class="text-[11px] text-stone-400 font-bold uppercase tracking-wider">${esc(p.brand)}</div>
+                    <h3 class="font-extrabold text-stone-900 text-base leading-snug mt-0.5">${esc(p.name)}</h3>
+                  </div>
+
+                  <p class="text-xs text-stone-500 leading-relaxed line-clamp-2">${esc(p.specs)}</p>
+
+                  <!-- Interactive Color Swatches -->
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                      ${swatches.map((sw, idx) => `
+                        <button type="button" onclick="pickCardSwatch('${p.id}', ${idx})" title="${esc(sw.name)}"
+                          class="w-6 h-6 rounded-full border-2 transition ${idx === chosenIdx ? 'border-stone-900 scale-110 shadow-xs' : 'border-stone-300 hover:scale-105'}"
+                          style="background-color: ${esc(sw.hex)};"></button>
+                      `).join('')}
+                    </div>
+                    <span class="text-[11px] font-bold text-stone-500">${(p.variantsPrimary || []).slice(0, 4).map(v => v.replace('Talla ', '')).join(' · ')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Price & CTA -->
+              <div class="px-5 pb-5 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                <div>
+                  ${pr.promoPct > 0 ? `<span class="line-through text-[11px] text-stone-400 code-font block">${formatCOP(pr.regularSale)}</span>` : `<span class="text-[10px] text-stone-400 font-semibold block">Precio Tienda</span>`}
+                  <span class="text-lg font-extrabold text-stone-900 code-font">${formatCOP(pr.unitSale)}</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation();openProductQuickView('${p.id}')" class="px-4 py-2.5 rounded-xl ${st > 0 ? 'accent-bg text-white' : 'bg-stone-100 text-stone-700 border border-stone-300'} font-extrabold text-xs shadow-2xs transition">
+                  ${st > 0 ? 'Elegir Opciones' : 'Encargar'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== PRODUCT-ADAPTIVE QUICK-VIEW SHEET ====================
+      function openProductQuickView(prodId, keepState = false) {
+        const p = db.products.find(x => x.id === prodId && x.active !== false);
+        if (!p) return;
+
+        const v1List = Array.isArray(p.variantsPrimary) && p.variantsPrimary.length ? p.variantsPrimary : ['Única'];
+        const swatches = (p.variantsSecondary || ['Clásico:#E7E5E4']).map(parseColorToken);
+
+        if (!keepState || activeQvId !== prodId) {
+          activeQvId = prodId;
+          activeQvVar1 = v1List[0];
+          activeQvSwatchIdx = Math.min(swatches.length - 1, session.cardSwatchIdx?.[prodId] || 0);
+          showSizeChartOpen = false;
+          document.getElementById('qvCustomTextInput').value = '';
+        }
+
+        const activeSw = swatches[activeQvSwatchIdx] || swatches[0];
+        const pr = computePrice(p);
+        const st = parseInt(p.stock, 10) || 0;
+        const arch = ARCHETYPE_UI[p.archetype] || ARCHETYPE_UI.prenda_vestir;
+        const sp = db.storeProfile;
+
+        document.getElementById('qvStudioHeader').style.backgroundColor = activeSw.hex || '#f5f2eb';
+        const coverEl = document.getElementById('qvCoverImg');
+        if (p.image) { coverEl.src = p.image; coverEl.classList.remove('hidden'); }
+        else coverEl.classList.add('hidden');
+
+        document.getElementById('qvTopBadges').innerHTML = `
+          <span class="px-2.5 py-0.5 rounded-full bg-white/95 border border-stone-200 text-[10px] font-bold text-stone-800">${esc(p.brand)}</span>
+          <span class="px-2.5 py-0.5 rounded-full accent-soft-bg border accent-border text-[10px] font-bold accent-text">${esc(p.badge || 'En Tienda')}</span>
+        `;
+        document.getElementById('qvIconBox').innerHTML = `<i class="${p.icon || 'fa-solid fa-bag-shopping'}"></i>`;
+        document.getElementById('qvTitle').textContent = p.name;
+        document.getElementById('qvBrandSku').textContent = `Ref: ${p.sku} • Tono seleccionado: ${activeSw.name}`;
+
+        // Stock & Local Pickup Strip
+        const strip = document.getElementById('qvStockStrip');
+        if (st > 0) {
+          strip.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold flex flex-wrap items-center justify-between gap-2';
+          strip.innerHTML = `<span><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i> ${st} unidades disponibles en tienda</span><span class="text-[11px] text-emerald-800">${sp.allowPickup ? `🏬 Recogida gratis en ${esc(sp.cityBase.split(',')[0])}` : '🚚 Despacho inmediato'}</span>`;
+        } else {
+          strip.className = 'px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold flex items-center justify-between';
+          strip.innerHTML = `<span>Agotado temporalmente en vitrina</span><span>Encargo disponible</span>`;
+        }
+
+        // Dynamic Variant Selectors (Tallas / Capacidad + Visual Swatches)
+        const hasNumericShoeSizes = v1List.some(v => /\b(36|37|38|39|40|41|42)\b/.test(v));
+        const showGuideBtn = arch.sizeGuideType === 'clothing' || (arch.sizeGuideType === 'footwear' && hasNumericShoeSizes);
+
+        document.getElementById('qvVariantsContainer').innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-stone-900">${esc(arch.var1Title)}: <span class="accent-text">${esc(activeQvVar1)}</span></span>
+              ${showGuideBtn ? `
+                <button type="button" onclick="toggleQvSizeChart()" class="text-[11px] font-bold accent-text hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-ruler"></i> ${showSizeChartOpen ? 'Ocultar Medidas' : 'Guía de Tallas (cm)'}
+                </button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${v1List.map((v, idx) => `
+                <button type="button" onclick="selectQvPrimary(${idx})" class="px-3.5 py-2 rounded-xl font-bold text-xs border transition ${
+                  activeQvVar1 === v ? 'bg-stone-900 text-white border-stone-900 shadow-xs' : 'bg-white hover:bg-stone-100 text-stone-700 border-stone-300'
+                }">${esc(v)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-stone-200">
+            <span class="font-extrabold text-stone-900 block">${esc(arch.var2Title)}: <span class="accent-text">${esc(activeSw.name)}</span></span>
+            <div class="flex flex-wrap gap-2">
+              ${swatches.map((sw, idx) => `
+                <button type="button" onclick="selectQvSwatch(${idx})" class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition ${
+                  idx === activeQvSwatchIdx ? 'bg-white border-stone-900 text-stone-900 ring-1 ring-stone-900 shadow-xs' : 'bg-white hover:bg-stone-100 border-stone-300 text-stone-600'
+                }">
+                  <span class="w-4 h-4 rounded-full border border-stone-300 shrink-0" style="background:${esc(sw.hex)}"></span>
+                  <span>${esc(sw.name)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        // Size Guide Table
+        const sg = document.getElementById('qvSizeGuideBox');
+        if (showGuideBtn && showSizeChartOpen) {
+          sg.classList.remove('hidden');
+          sg.innerHTML = hasNumericShoeSizes ? `
+            <div class="font-bold text-amber-950"><i class="fa-solid fa-shoe-prints mr-1"></i> Medida del pie del talón a la punta (cm):</div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>36</b><br>23.3 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>37</b><br>24.0 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>38</b><br>24.7 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>39</b><br>25.3 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>40</b><br>26.0 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>41</b><br>26.7 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>42</b><br>27.4 cm</div>
+            </div>
+          ` : `
+            <div class="font-bold text-amber-950"><i class="fa-solid fa-shirt mr-1"></i> Medidas de referencia de la prenda en plano (Ancho Pecho × Largo):</div>
+            <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>Talla S</b><br>52 × 68 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>Talla M</b><br>55 × 71 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>Talla L</b><br>58 × 74 cm</div>
+              <div class="p-1.5 rounded-lg bg-white border border-amber-200"><b>Talla XL</b><br>61 × 76 cm</div>
+            </div>
+          `;
+        } else {
+          sg.classList.add('hidden');
+        }
+
+        // Custom Personalization Box (Leather Embossing / Candle Label / Laser Engraving)
+        const custBox = document.getElementById('qvCustomTextBox');
+        if (p.allowCustomText) {
+          custBox.classList.remove('hidden');
+          document.getElementById('qvCustomPromptLabel').innerHTML = `<i class="fa-solid fa-pen-nib text-indigo-600"></i> <span>✨ ${esc(p.customPrompt || 'Personaliza tu pieza sin costo (opcional)')}</span>`;
+        } else {
+          custBox.classList.add('hidden');
+        }
+
+        document.getElementById('qvOverviewText').textContent = p.specs;
+        document.getElementById('qvReqHeading').innerHTML = `<i class="fa-solid fa-clipboard-list accent-text"></i> <span>${esc(arch.heading)}</span>`;
+        const cs = p.customSpecs || {};
+        document.getElementById('qvReqGrid').innerHTML = arch.fields.map(f => `
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1">
+            <span class="text-[10px] uppercase tracking-wider text-stone-500 font-bold flex items-center gap-1.5">
+              <i class="${f.icon}"></i> <span>${esc(f.label)}</span>
+            </span>
+            <p class="text-stone-800 font-semibold leading-snug text-xs">${esc(cs[f.key] || 'Seleccionado en tienda')}</p>
+          </div>
+        `).join('');
+
+        const oldP = document.getElementById('qvOldPrice');
+        if (pr.promoPct > 0) {
+          oldP.textContent = formatCOP(pr.regularSale);
+          oldP.classList.remove('hidden');
+        } else {
+          oldP.classList.add('hidden');
+        }
+        document.getElementById('qvPriceCop').textContent = formatCOP(pr.unitSale);
+
+        document.getElementById('qvAskSofiaBtn').onclick = () => {
+          closeProductQuickView();
+          openHumanChat('sales');
+          document.getElementById('humanChatInput').value = `Hola Sofía, quiero consultar sobre ${p.name}`;
+          sendHumanChatMsg();
+        };
+
+        const addBtn = document.getElementById('qvAddToCartBtn');
+        const buyTxt = document.getElementById('qvBuyTxt');
+        if (st > 0) {
+          buyTxt.textContent = 'Agregar a la Bolsa';
+          addBtn.onclick = () => {
+            const customVal = p.allowCustomText ? (document.getElementById('qvCustomTextInput').value || '').trim() : '';
+            addToCart(p.id, `${activeQvVar1} • ${activeSw.name}`, customVal);
+            closeProductQuickView();
+          };
+        } else {
+          buyTxt.textContent = 'Hacer Encargo';
+          addBtn.onclick = () => {
+            closeProductQuickView();
+            openSuggestionModal(`${p.name} (${activeQvVar1} • ${activeSw.name})`);
+          };
+        }
+
+        document.getElementById('productQuickViewModal').classList.remove('hidden');
+      }
+
+      function selectQvPrimary(idx) {
+        const p = db.products.find(x => x.id === activeQvId);
+        if (p && p.variantsPrimary?.[idx]) {
+          activeQvVar1 = p.variantsPrimary[idx];
+          openProductQuickView(activeQvId, true);
+        }
+      }
+
+      function selectQvSwatch(idx) {
+        activeQvSwatchIdx = idx;
+        if (!session.cardSwatchIdx) session.cardSwatchIdx = {};
+        session.cardSwatchIdx[activeQvId] = idx;
+        saveSession();
+        renderCatalog();
+        openProductQuickView(activeQvId, true);
+      }
+
+      function toggleQvSizeChart() {
+        showSizeChartOpen = !showSizeChartOpen;
+        openProductQuickView(activeQvId, true);
+      }
+
+      function closeProductQuickView() {
+        activeQvId = null;
+        document.getElementById('productQuickViewModal')?.classList.add('hidden');
+      }
+
+      // ==================== SHOPPING BAG & STORE PICKUP / DELIVERY CHECKOUT ====================
+      function addToCart(prodId, variantStr, customText = '') {
+        const p = db.products.find(x => x.id === prodId && x.active !== false);
+        if (!p) return;
+        const avail = parseInt(p.stock, 10) || 0;
+        const inBag = session.cart.filter(i => i.productId === prodId).reduce((a, i) => a + i.qty, 0);
+        if (inBag >= avail) {
+          showToast(`Solo tenemos ${avail} unidades disponibles de esta pieza.`, 'warn');
+          return;
+        }
+        const ex = session.cart.find(i => i.productId === prodId && i.variant === variantStr && (i.customText || '') === customText);
+        if (ex) ex.qty += 1;
+        else session.cart.push({ productId: prodId, variant: variantStr, customText, qty: 1 });
+
+        saveSession();
+        renderCart();
+        showToast(`Agregado a tu bolsa: ${p.name}`, 'success');
+      }
+
+      function changeCartQty(idx, delta) {
+        const item = session.cart[idx];
+        if (!item) return;
+        const p = db.products.find(x => x.id === item.productId);
+        const avail = p ? (parseInt(p.stock, 10) || 0) : 0;
+        if (delta > 0) {
+          const tot = session.cart.filter(i => i.productId === item.productId).reduce((a, i) => a + i.qty, 0);
+          if (tot >= avail) { showToast(`Máximo disponible en tienda: ${avail} uds.`, 'warn'); return; }
+        }
+        item.qty += delta;
+        if (item.qty <= 0) session.cart.splice(idx, 1);
+        saveSession();
+        renderCart();
+      }
+
+      function setDeliveryMode(mode) {
+        session.deliveryMode = mode;
+        saveSession();
+        renderCart();
+      }
+
+      function onToggleGiftWrap() {
+        const on = document.getElementById('chkIsGift').checked;
+        document.getElementById('chkGiftMsg').classList.toggle('hidden', !on);
+        renderCart();
+      }
+
+      function toggleCart(show) {
+        document.getElementById('cartModal').classList.toggle('hidden', !show);
+        if (show) {
+          const u = currentUser();
+          if (u) {
+            if (!document.getElementById('chkName').value) document.getElementById('chkName').value = u.name;
+            if (!document.getElementById('chkContact').value) document.getElementById('chkContact').value = u.email;
+          }
+          renderCart();
+        }
+      }
+
+      function computeCart() {
+        const c = db.pricingCfg;
+        const sp = db.storeProfile;
+        const u = currentUser();
+        const discPct = u ? (parseFloat(u.activeDiscountPct) || 0) : 0;
+
+        if (!sp.allowPickup && session.deliveryMode === 'pickup') session.deliveryMode = 'national';
+
+        let subtotal = 0, totalCost = 0, floorTotal = 0;
+        const items = [];
+        session.cart.forEach((ci, idx) => {
+          const p = db.products.find(x => x.id === ci.productId && x.active !== false);
+          if (!p) return;
+          const pr = computePrice(p);
+          subtotal += pr.unitSale * ci.qty;
+          totalCost += pr.unitCost * ci.qty;
+          floorTotal += pr.unitFloor * ci.qty;
+          items.push({ idx, product: p, variant: ci.variant, customText: ci.customText || '', qty: ci.qty, unitPrice: pr.unitSale, unitCost: pr.unitCost });
+        });
+
+        const rawDisc = Math.round((subtotal * discPct) / 100);
+        const discount = Math.min(rawDisc, Math.max(0, subtotal - floorTotal));
+        const afterDisc = Math.max(0, subtotal - discount);
+
+        const freeTop = parseFloat(c.freeShippingThresholdCop) || 160000;
+        const qualifiesFree = subtotal >= freeTop && items.length > 0;
+
+        let shippingCop = 0;
+        if (items.length > 0 && session.deliveryMode !== 'pickup') {
+          if (qualifiesFree) shippingCop = 0;
+          else if (session.deliveryMode === 'local') shippingCop = parseFloat(c.shipLocalCop) || 7000;
+          else shippingCop = parseFloat(c.shipNationalCop) || 13500;
+        }
+
+        const payVal = document.getElementById('chkPayMode')?.value || 'prepaid';
+        const codFeeCop = (items.length > 0 && payVal === 'cod' && session.deliveryMode !== 'pickup') ? (parseFloat(c.codFeeCop) || 5000) : 0;
+        const isGift = sp.allowGiftWrap !== false && document.getElementById('chkIsGift')?.checked;
+        const giftFeeCop = (items.length > 0 && isGift) ? (parseFloat(c.giftWrapFeeCop) || 0) : 0;
+
+        const total = afterDisc + shippingCop + codFeeCop + giftFeeCop;
+        return { items, subtotal, discount, discPct, shippingCop, codFeeCop, giftFeeCop, isGift, total, totalCost, freeTop };
+      }
+
+      function renderCart() {
+        const count = session.cart.reduce((a, i) => a + i.qty, 0);
+        document.getElementById('cartCountBadge').textContent = String(count);
+
+        const sp = db.storeProfile;
+        const c = db.pricingCfg;
+
+        // Render Delivery Mode Buttons
+        const modes = [];
+        if (sp.allowPickup !== false) modes.push({ k: 'pickup', icon: 'fa-store', lbl: 'Recoger Local', sub: 'Gratis (2h)' });
+        modes.push({ k: 'local', icon: 'fa-motorcycle', lbl: sp.cityBase.split(',')[0], sub: formatCOP(c.shipLocalCop || 7000).replace(' COP', '') });
+        modes.push({ k: 'national', icon: 'fa-truck', lbl: 'Nacional', sub: formatCOP(c.shipNationalCop || 13500).replace(' COP', '') });
+
+        const dGrid = document.getElementById('deliveryModeButtons');
+        dGrid.className = `grid grid-cols-${modes.length} gap-1.5`;
+        dGrid.innerHTML = modes.map(m => `
+          <button type="button" onclick="setDeliveryMode('${m.k}')" class="p-2 rounded-xl border text-center transition ${
+            session.deliveryMode === m.k ? 'bg-stone-900 text-white border-stone-900 shadow-xs' : 'bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-200'
+          }">
+            <i class="fa-solid ${m.icon} block mb-0.5 text-xs"></i>
+            <span class="font-extrabold text-[11px] block leading-tight">${esc(m.lbl)}</span>
+            <span class="text-[10px] opacity-80">${esc(m.sub)}</span>
+          </button>
+        `).join('');
+
+        // Toggle Address vs Store Pickup Box
+        const isPickup = session.deliveryMode === 'pickup';
+        const pBox = document.getElementById('pickupStoreInfoBox');
+        const addrBox = document.getElementById('shippingAddressFields');
+        if (isPickup) {
+          pBox.classList.remove('hidden');
+          pBox.innerHTML = `<div class="font-extrabold"><i class="fa-solid fa-location-dot mr-1"></i> Pasas a recoger en ${esc(sp.storeName)}:</div><div class="text-[11px]">${esc(sp.physicalAddress)} (${esc(sp.cityBase)}) • ${esc(sp.storeHours)}</div>`;
+          addrBox.classList.add('hidden');
+        } else {
+          pBox.classList.add('hidden');
+          addrBox.classList.remove('hidden');
+        }
+
+        // Populate Payment Options dynamically
+        const paySel = document.getElementById('chkPayMode');
+        const prevPay = paySel.value;
+        let payOpts = `<option value="prepaid">💳 Pago Anticipado (Nequi / PSE / Bancolombia)</option>`;
+        if (isPickup) payOpts += `<option value="pay_at_store">🏬 Pagar al Recoger en la Tienda (Datáfono / Efectivo)</option>`;
+        else if (sp.allowCOD !== false) payOpts += `<option value="cod">💵 Pago Contra Entrega al Recibir (+${formatCOP(c.codFeeCop || 5000)})</option>`;
+        paySel.innerHTML = payOpts;
+        if ([...paySel.options].some(o => o.value === prevPay)) paySel.value = prevPay;
+
+        // Gift wrap visibility
+        const gwBox = document.getElementById('giftWrapContainer');
+        gwBox.classList.toggle('hidden', sp.allowGiftWrap === false);
+        const gFee = parseFloat(c.giftWrapFeeCop) || 0;
+        document.getElementById('lblGiftFeeTag').textContent = gFee > 0 ? `+${formatCOP(gFee)}` : 'Cortesía';
+
+        const fin = computeCart();
+
+        // Free shipping bar
+        const rem = Math.max(0, fin.freeTop - fin.subtotal);
+        const pct = Math.min(100, Math.round((fin.subtotal / Math.max(1, fin.freeTop)) * 100));
+        document.getElementById('freeShippingBarBox').innerHTML = isPickup
+          ? `<div class="font-bold text-emerald-800"><i class="fa-solid fa-store mr-1"></i> Recogida en nuestra tienda física: <b>$0 Costo de Envío</b></div>`
+          : (rem === 0 && fin.items.length > 0
+              ? `<div class="font-extrabold text-emerald-800"><i class="fa-solid fa-truck-fast mr-1"></i> ¡Tienes Envío Gratis a Domicilio activado!</div>`
+              : `<div class="flex justify-between text-stone-700"><span>Te faltan <b>${formatCOP(rem)}</b> para <b>Envío Gratis</b></span><span class="code-font font-bold">${pct}%</span></div>
+                 <div class="w-full h-1.5 rounded-full bg-white overflow-hidden border border-stone-200"><div class="h-full accent-bg" style="width:${pct}%"></div></div>`);
+
+        // Items
+        const itemsEl = document.getElementById('cartItemsContainer');
+        if (!fin.items.length) {
+          itemsEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-400 bg-stone-50 rounded-2xl border border-dashed border-stone-200">Tu bolsa está vacía.</div>`;
+        } else {
+          itemsEl.innerHTML = fin.items.map(it => `
+            <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-stone-900 truncate">${esc(it.product.name)}</div>
+                <div class="text-[11px] text-stone-600 font-medium">${esc(it.variant)}</div>
+                ${it.customText ? `<div class="text-[10px] font-bold text-indigo-700">✨ "${esc(it.customText)}"</div>` : ''}
+                <div class="code-font font-bold accent-text mt-0.5">${formatCOP(it.unitPrice)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="changeCartQty(${it.idx},-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-700">-</button>
+                <span class="w-5 text-center font-extrabold">${it.qty}</span>
+                <button onclick="changeCartQty(${it.idx},1)" class="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-700">+</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Member bonus
+        const u = currentUser();
+        document.getElementById('checkoutAccountMode').textContent = u ? `Club: ${u.name.split(' ')[0]}` : 'Invitado';
+        const luckEl = document.getElementById('cartLuckBox');
+        if (!u) {
+          luckEl.innerHTML = `<div class="flex items-center justify-between"><span>🎁 <b>¿Primera compra?</b> Gana hasta 15% OFF</span><button onclick="toggleAuthModal(true)" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[11px]">Unirme al Club</button></div>`;
+        } else if (u.activeDiscountPct > 0) {
+          luckEl.innerHTML = `<div class="text-emerald-800 font-bold">🎉 Bono del Club (-${u.activeDiscountPct}%) aplicado a tu bolsa</div>`;
+        } else if (u.spinsAvailable > 0) {
+          luckEl.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-amber-900">🎰 Tienes ${u.spinsAvailable} giro(s) en el Club</span><button onclick="toggleCart(false);switchView('roulette')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]">Girar</button></div>`;
+        } else {
+          luckEl.innerHTML = `<div class="text-stone-500">Sumarás +1 nuevo giro al recibir tu compra.</div>`;
+        }
+
+        document.getElementById('cartTotalsBreakdown').innerHTML = `
+          <div class="flex justify-between text-stone-600"><span>Subtotal Artículos:</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>
+          ${fin.discount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Beneficio Club (-${fin.discPct}%):</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>` : ''}
+          <div class="flex justify-between text-stone-600"><span>${isPickup ? 'Recogida en Tienda:' : 'Domicilio / Envío:'}</span><span class="code-font ${fin.shippingCop === 0 && fin.items.length ? 'text-emerald-700 font-bold' : ''}">${fin.shippingCop === 0 && fin.items.length ? 'GRATIS' : formatCOP(fin.shippingCop)}</span></div>
+          ${fin.giftFeeCop > 0 ? `<div class="flex justify-between text-stone-600"><span>Empaque Regalo & Tarjeta:</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>` : ''}
+          ${fin.codFeeCop > 0 ? `<div class="flex justify-between text-amber-800"><span>Servicio Contra Entrega:</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>` : ''}
+          <div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-200">
+            <span>Total a Pagar:</span>
+            <span class="code-font accent-text">${formatCOP(fin.total)}</span>
+          </div>
+        `;
+      }
+
+      function processWhatsappOrder() {
+        const fin = computeCart();
+        if (!fin.items.length) { showToast('Tu bolsa está vacía.', 'warn'); return; }
+
+        const sp = db.storeProfile;
+        const isPickup = session.deliveryMode === 'pickup';
+        const name = (document.getElementById('chkName').value || '').trim();
+        const contact = (document.getElementById('chkContact').value || '').trim();
+        const cityExact = isPickup ? `Recoge en Tienda (${sp.cityBase})` : (document.getElementById('chkCityExact').value || '').trim();
+        const address = isPickup ? sp.physicalAddress : (document.getElementById('chkAddress').value || '').trim();
+
+        if (!name || !contact || (!isPickup && (!cityExact || !address))) {
+          showToast(isPickup ? 'Ingresa tu nombre y WhatsApp para separar tu pedido en tienda.' : 'Completa nombre, WhatsApp, ciudad y dirección de entrega.', 'warn');
+          return;
+        }
+
+        const payMode = document.getElementById('chkPayMode').value;
+        const payLabel = payMode === 'cod'
+          ? 'Contra Entrega (Efectivo)'
+          : (payMode === 'pay_at_store' ? 'Paga al Recoger en Tienda' : 'Anticipado (Nequi / PSE / Bancolombia)');
+        const giftMessage = fin.isGift ? (document.getElementById('chkGiftMsg').value || '').trim() : '';
+        const notes = (document.getElementById('chkNotes').value || '').trim();
+
+        db = loadDB();
+        for (const it of fin.items) {
+          const lp = db.products.find(x => x.id === it.product.id);
+          if (!lp || (parseInt(lp.stock, 10) || 0) < it.qty) {
+            showToast(`Quedan menos unidades de ${it.product.name}. Revisa tu bolsa.`, 'warn');
+            renderCart();
+            return;
+          }
+        }
+        fin.items.forEach(it => {
+          const lp = db.products.find(x => x.id === it.product.id);
+          if (lp) lp.stock = Math.max(0, (parseInt(lp.stock, 10) || 0) - it.qty);
+        });
+
+        const now = new Date();
+        const orderId = `ORD-${now.toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+        const paymentRef = `REF-PAY-${Math.floor(100000 + Math.random() * 899999)}`;
+        const u = currentUser();
+
+        const newOrder = {
+          orderId, paymentRef,
+          createdAt: formatNowStamp(now),
+          createdTs: now.getTime(),
+          customerName: name, customerContact: contact,
+          deliveryType: session.deliveryMode,
+          shippingCity: cityExact, shippingAddress: address,
+          paymentMethod: payLabel,
+          carrier: isPickup ? 'Recogida en Local' : '',
+          trackingGuide: '',
+          userEmail: u ? u.email : null,
+          isGuest: !u,
+          isGift: fin.isGift,
+          giftMessage,
+          status: 'Pendiente',
+          stockDeducted: true,
+          items: fin.items.map(it => ({
+            productId: it.product.id, sku: it.product.sku, shelf: it.product.shelf || '',
+            name: it.product.name, variant: it.variant, customText: it.customText,
+            picked: false, qty: it.qty, weightKg: it.product.weightKg || 0.4,
+            unitPrice: it.unitPrice, unitCost: it.unitCost
+          })),
+          subtotal: fin.subtotal,
+          discountCop: fin.discount,
+          shippingCop: fin.shippingCop,
+          codFeeCop: fin.codFeeCop,
+          giftFeeCop: fin.giftFeeCop,
+          totalCop: fin.total,
+          totalCostCop: fin.totalCost,
+          netProfitCop: Math.max(0, (fin.subtotal - fin.discount) - fin.totalCost),
+          rewardGranted: false,
+          handledBy: 'Pedido Vitrina Online',
+          notes
+        };
+
+        db.orders.push(newOrder);
+        if (u && u.activeDiscountPct > 0) u.activeDiscountPct = 0;
+        saveDB();
+
+        session.cart = [];
+        saveSession();
+        toggleCart(false);
+        renderCatalog();
+        renderUserWidgets();
+        renderCart();
+
+        const phone = (db.pricingCfg.whatsappNumber || '573052746651').replace(/\D/g, '');
+        const lines = newOrder.items.map(i => `• ${i.qty}x ${i.name} (${i.variant})${i.customText ? ` [Personalización: ${i.customText}]` : ''} — ${formatCOP(i.unitPrice * i.qty)}`).join('\n');
+        const waMsg =
+          `🛍️ *NUEVO PEDIDO EN ${sp.storeName.toUpperCase()}*\n` +
+          `━━━━━━━━━━━━━━━\n` +
+          `🔖 *Código Único de Pago:* ${paymentRef}\n` +
+          `🆔 *Orden Interna:* ${orderId}\n` +
+          `👤 *Cliente:* ${name} (${contact})\n` +
+          `🚚 *Entrega:* ${isPickup ? `Recoge en Tienda (${sp.physicalAddress})` : `${cityExact} — ${address}`}\n` +
+          `💳 *Pago:* ${payLabel}\n` +
+          `${fin.isGift ? `🎀 *Empaque Regalo* ${giftMessage ? `(Tarjeta: "${giftMessage}")` : ''}\n` : ''}` +
+          `━━━━━━━━━━━━━━━\n` +
+          `${lines}\n` +
+          `━━━━━━━━━━━━━━━\n` +
+          `💰 *TOTAL: ${formatCOP(fin.total)}*`;
+
+        document.getElementById('orderConfirmedDetails').innerHTML = `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 mb-1">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-amber-800 block">Tu Código Único de Pago (Guárdalo)</span>
+              <b class="code-font text-base accent-text">${paymentRef}</b>
+            </div>
+            <button type="button" onclick="navigator.clipboard?.writeText('${paymentRef}');showToast('Código ${paymentRef} copiado','info')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">
+              <i class="fa-regular fa-copy mr-1"></i> Copiar
+            </button>
+          </div>
+          <div class="flex justify-between"><span>Orden Interna:</span><b class="code-font">${orderId}</b></div>
+          <div class="flex justify-between"><span>Entrega:</span><b>${esc(isPickup ? 'Recogida en Tienda Física' : cityExact)}</b></div>
+          <div class="flex justify-between text-sm pt-2 border-t border-stone-200"><span>Total Oficial:</span><b class="code-font text-stone-900">${formatCOP(fin.total)}</b></div>
+        `;
+        document.getElementById('orderWhatsappDirectBtn').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+        document.getElementById('orderConfirmedModal').classList.remove('hidden');
+        window.__lastPaymentRef = paymentRef;
+      }
+
+      function closeOrderConfirmedAndTrack() {
+        document.getElementById('orderConfirmedModal').classList.add('hidden');
+        switchView('orders');
+        if (window.__lastPaymentRef) {
+          document.getElementById('orderSearchRef').value = window.__lastPaymentRef;
+          lookupOrderByRef(window.__lastPaymentRef);
+        }
+      }
+
+      // ==================== CLUB & LIGHT ROULETTE ====================
+      function toggleAuthModal(show) { document.getElementById('authModal').classList.toggle('hidden', !show); }
+
+      function socialSignIn(provider) {
+        const name = (document.getElementById('socialNameInput').value || '').trim();
+        const email = (document.getElementById('socialEmailInput').value || '').trim().toLowerCase();
+        if (!name || email.length < 4) { showToast('Ingresa tu nombre y correo o celular.', 'warn'); return; }
+        db = loadDB();
+        if (!db.users[email]) {
+          db.users[email] = { name, email, provider, spinsAvailable: 1, spinsUsed: 0, completedPurchases: 0, activeDiscountPct: 0 };
+          showToast(`¡Bienvenida/o al Club, ${name}! Tienes 1 giro de descuento listo.`, 'success');
+        }
+        saveDB();
+        session.currentUserEmail = email;
+        saveSession();
+        toggleAuthModal(false);
+        renderUserWidgets();
+        renderCart();
+      }
+
+      function signOutCustomer() {
+        session.currentUserEmail = null;
+        saveSession();
+        renderUserWidgets();
+        renderCart();
+      }
+
+      function renderUserWidgets() {
+        const u = currentUser();
+        document.getElementById('spinBadgeNav').textContent = String(u ? (u.spinsAvailable || 0) : 0);
+        const w = document.getElementById('userAccountWidget');
+        if (!u) {
+          w.innerHTML = `<button onclick="toggleAuthModal(true)" class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-bold text-stone-800 flex items-center gap-1.5"><i class="fa-regular fa-user accent-text"></i> <span class="hidden sm:inline">Club</span></button>`;
+          document.getElementById('heroAuthPill').textContent = 'Visitante';
+          document.getElementById('heroLuckStatus').innerHTML = `Únete gratis al <b>Club de la Tienda</b> y recibe un bono en tu primera compra.`;
+        } else {
+          w.innerHTML = `<div class="flex items-center gap-1.5 bg-stone-100 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs"><b class="text-stone-900 truncate max-w-[90px]">${esc(u.name.split(' ')[0])}</b><button onclick="signOutCustomer()" class="text-stone-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-power-off"></i></button></div>`;
+          document.getElementById('heroAuthPill').textContent = 'Miembro Club';
+          document.getElementById('heroLuckStatus').innerHTML = u.activeDiscountPct > 0
+            ? `🎉 Tienes <b>-${u.activeDiscountPct}% de descuento</b> activo en tu bolsa.`
+            : `🎰 Giros disponibles: <b>${u.spinsAvailable}</b> • Compras recibidas: <b>${u.completedPurchases}</b>`;
+        }
+
+        const rCard = document.getElementById('rouletteAccountCard');
+        if (rCard) {
+          rCard.innerHTML = !u
+            ? `<p class="text-xs text-stone-600">Regístrate en segundos para desbloquear la ruleta del Club:</p><button onclick="toggleAuthModal(true)" class="w-full py-3 rounded-xl accent-bg text-white font-extrabold text-xs">Inscribirme al Club Gratis</button>`
+            : `<div class="flex justify-between items-center"><b class="text-stone-900 text-sm">${esc(u.name)}</b><span class="text-xs font-bold text-emerald-700">${esc(u.provider)}</span></div>
+               <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2">
+                 <div class="p-2.5 rounded-xl bg-white border border-stone-200"><div class="text-[10px] text-stone-500">Giros</div><div class="text-lg font-extrabold accent-text">${u.spinsAvailable}</div></div>
+                 <div class="p-2.5 rounded-xl bg-white border border-stone-200"><div class="text-[10px] text-stone-500">Compras</div><div class="text-lg font-extrabold text-stone-900">${u.completedPurchases}</div></div>
+                 <div class="p-2.5 rounded-xl bg-white border border-stone-200"><div class="text-[10px] text-stone-500">Bono</div><div class="text-lg font-extrabold text-emerald-700">${u.activeDiscountPct}%</div></div>
+               </div>`;
+        }
+      }
+
+      function drawRouletteWheel() {
+        const canvas = document.getElementById('rouletteCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const cx = 160, cy = 160, r = 152;
+        const arc = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+        ctx.clearRect(0, 0, 320, 320);
+
+        WHEEL_SEGMENTS.forEach((seg, i) => {
+          const start = i * arc - Math.PI / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, start + arc);
+          ctx.closePath();
+          ctx.fillStyle = seg.bg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = seg.fg;
+          ctx.font = '800 15px Plus Jakarta Sans';
+          ctx.fillText(seg.label, r - 20, 5);
+          ctx.restore();
+        });
+      }
+
+      function spinRoulette() {
+        if (wheelSpinning) return;
+        const u = currentUser();
+        if (!u) { toggleAuthModal(true); return; }
+        const msg = document.getElementById('rouletteResultMsg');
+        if (u.activeDiscountPct > 0) { msg.textContent = `Ya tienes un bono activo del ${u.activeDiscountPct}% en tu bolsa.`; return; }
+        if ((u.spinsAvailable || 0) <= 0) { msg.textContent = 'Sin giros disponibles hoy. Sumarás +1 al recibir tu próximo pedido.'; return; }
+
+        wheelSpinning = true;
+        const idx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+        const segDeg = 360 / WHEEL_SEGMENTS.length;
+        wheelDeg += 360 * 5 + (360 - (idx * segDeg + segDeg / 2));
+        document.getElementById('rouletteCanvas').style.transform = `rotate(${wheelDeg}deg)`;
+
+        setTimeout(() => {
+          wheelSpinning = false;
+          const prize = WHEEL_SEGMENTS[idx];
+          db = loadDB();
+          const lu = db.users[u.email];
+          if (lu) {
+            lu.spinsAvailable = Math.max(0, lu.spinsAvailable - 1);
+            lu.activeDiscountPct = prize.pct;
+            saveDB();
+          }
+          renderUserWidgets();
+          renderCart();
+          msg.innerHTML = `<span class="text-emerald-700">🎉 ¡Ganaste ${prize.label} aplicable automáticamente en tu bolsa!</span>`;
+          showToast(`Bono ${prize.label} aplicado a tu bolsa`, 'info');
+        }, 4300);
+      }
+
+      // ==================== PRIVATE ORDER & PICKUP TRACKER (STRICTLY BY UNIQUE PAYMENT CODE REF-PAY-...) ====================
+      function renderEmptyOrderLookupPrompt() {
+        window.__currentlyViewedRef = null;
+        const box = document.getElementById('orderLookupResult');
+        if (!box) return;
+        box.innerHTML = `
+          <div class="p-8 rounded-3xl bg-stone-50/80 border border-dashed border-stone-300 text-center max-w-xl mx-auto space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl accent-soft-bg accent-text border accent-border flex items-center justify-center text-lg mx-auto">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-extrabold text-sm sm:text-base text-stone-900">Ingresa tu código único de pago para ver tu pedido</h3>
+            <p class="text-xs text-stone-500 leading-relaxed">
+              Por privacidad de nuestros clientes, no mostramos historiales abiertos en pantalla. Escribe arriba el código <span class="code-font font-bold text-stone-700">REF-PAY-...</span> entregado al confirmar tu compra para consultar estado, dirección o guía de transportadora.
+            </p>
+          </div>
+        `;
+      }
+
+      function clearOrderLookup() {
+        window.__currentlyViewedRef = null;
+        const inp = document.getElementById('orderSearchRef');
+        if (inp) inp.value = '';
+        renderEmptyOrderLookupPrompt();
+      }
+
+      function buildOrderCard(o) {
+        const isPickup = o.deliveryType === 'pickup';
+        const steps = isPickup
+          ? ['1. Recibido', '2. Alistando', '3. Listo en Local', '4. Entregado']
+          : ['1. Recibido', '2. Empacando', '3. En Ruta (Guía)', '4. Entregado'];
+        const idxMap = { 'Pendiente': 0, 'En Preparación': 1, 'Listo / Despachado': 2, 'Solicitud Cambio': 2, 'Entregado': 3 };
+        const actIdx = idxMap[o.status] ?? 0;
+
+        return `
+          <div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span>
+                <span class="text-stone-400">•</span>
+                <span class="code-font text-stone-600 font-semibold">Orden ${esc(o.orderId)}</span>
+                <span class="text-stone-400 text-[11px]">(${esc(o.createdAt)})</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="code-font font-extrabold text-base text-stone-900">${formatCOP(o.totalCop)}</span>
+                <button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-stone-600 font-bold text-[11px]" title="Ocultar datos del pedido">
+                  <i class="fa-solid fa-eye-slash mr-1"></i> Cerrar consulta
+                </button>
+              </div>
+            </div>
+
+            ${(o.status === 'Cancelado' || o.status === 'Devuelto')
+              ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">Estado del pedido: ${esc(o.status)}</div>`
+              : `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  ${steps.map((s, i) => `<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i <= actIdx ? 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-2xs' : 'bg-white border-stone-200 text-stone-400'}">${s}</div>`).join('')}
+                 </div>`}
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">${isPickup ? 'Punto de Recogida' : 'Dirección de Entrega'}</span>
+                <div class="font-extrabold text-stone-900">${isPickup ? '🏬 Recogida en Tienda Física' : `🚚 ${esc(o.shippingCity)}`}</div>
+                <div class="text-stone-600 text-[11px]">${esc(o.shippingAddress)}</div>
+                <div class="text-stone-500 text-[11px] pt-0.5">Titular: <b>${esc(o.customerName)}</b> • Pago: ${esc(o.paymentMethod)}</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1 flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">Seguimiento Logístico</span>
+                ${o.trackingGuide
+                  ? `<div class="font-bold text-indigo-900"><i class="fa-solid fa-truck-fast mr-1"></i> ${esc(o.carrier)}</div>
+                     <div>Guía activa: <span class="code-font px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-900 font-extrabold">${esc(o.trackingGuide)}</span></div>`
+                  : `<div class="font-bold text-stone-800">${isPickup ? (o.status === 'Listo / Despachado' ? '✅ ¡Ya puedes pasar por tu pedido al local!' : '🛍️ Estamos preparando tu bolsa en la tienda') : '📦 En preparación en tienda (la guía aparecerá al despachar)'}</div>`}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">Artículos de tu compra</span>
+              ${(o.items || []).map(i => `<div class="flex justify-between gap-2"><span>• <b>${i.qty}x ${esc(i.name)}</b> <span class="text-stone-500">(${esc(i.variant)})</span> ${i.customText ? `<span class="text-indigo-700 font-bold">[${esc(i.customText)}]</span>` : ''}</span><span class="code-font font-semibold text-stone-700">${formatCOP(i.unitPrice * i.qty)}</span></div>`).join('')}
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+              <button onclick="requestExchangeViaChat('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 font-bold text-stone-800 text-xs">
+                <i class="fa-solid fa-arrows-rotate accent-text mr-1"></i> Solicitar Cambio de Talla / Garantía
+              </button>
+              ${o.status === 'Pendiente' ? `<button onclick="cancelPendingOrder('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Cancelar Pedido Pendiente</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function lookupOrderByRef(forced) {
+        db = loadDB();
+        const raw = forced !== undefined ? forced : (document.getElementById('orderSearchRef')?.value || '');
+        const q = raw.trim().toUpperCase();
+        const box = document.getElementById('orderLookupResult');
+        if (!box) return;
+
+        if (!q) {
+          renderEmptyOrderLookupPrompt();
+          return;
+        }
+
+        // Strictly require unique payment code REF-PAY-...
+        if (!/^REF-PAY-\d{4,10}$/.test(q)) {
+          window.__currentlyViewedRef = null;
+          box.innerHTML = `
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+              <div class="font-extrabold"><i class="fa-solid fa-key mr-1"></i> Ingresa únicamente tu Código Único de Pago (<span class="code-font">REF-PAY-...</span>)</div>
+              <p class="text-amber-900/90">Por seguridad, el estado no se consulta por nombre ni número de orden general. Revisa el código <span class="code-font font-bold">REF-PAY-XXXXXX</span> que recibiste al confirmar tu compra.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const found = db.orders.find(o => (o.paymentRef || '').toUpperCase() === q);
+        if (!found) {
+          window.__currentlyViewedRef = null;
+          box.innerHTML = `
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">
+              No encontramos ningún pedido asociado al código único de pago <b class="code-font">${esc(q)}</b>. Verifica que todos los dígitos coincidan con tu comprobante.
+            </div>
+          `;
+          return;
+        }
+
+        window.__currentlyViewedRef = found.paymentRef;
+        box.innerHTML = buildOrderCard(found);
+      }
+
+      function cancelPendingOrder(paymentRef) {
+        db = loadDB();
+        const o = db.orders.find(x => (x.paymentRef || '').toUpperCase() === String(paymentRef || '').toUpperCase());
+        if (!o || o.status !== 'Pendiente') return;
+        if (o.stockDeducted) {
+          (o.items || []).forEach(it => {
+            const p = db.products.find(x => x.id === it.productId);
+            if (p) p.stock = (parseInt(p.stock, 10) || 0) + it.qty;
+          });
+          o.stockDeducted = false;
+        }
+        o.status = 'Cancelado';
+        saveDB();
+        lookupOrderByRef(o.paymentRef);
+        renderCatalog();
+        showToast('Pedido cancelado.', 'info');
+      }
+
+      // ==================== ENCARGOS MODAL ====================
+      function openSuggestionModal(prefill = '') {
+        db = loadDB();
+        document.getElementById('sugTitleInp').value = prefill;
+        renderCommunityTrendingList();
+        document.getElementById('suggestionModal').classList.remove('hidden');
+      }
+      function closeSuggestionModal() { document.getElementById('suggestionModal').classList.add('hidden'); }
+
+      function renderCommunityTrendingList() {
+        const list = (db.demandTrends || []).filter(t => t.status !== 'Publicado').slice(0, 3);
+        document.getElementById('communityTrendingList').innerHTML = list.map(tr => `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2 text-xs">
+            <div><b class="text-stone-900">${esc(tr.title)}</b><div class="text-[11px] text-stone-500">${esc(tr.platform)} • ${tr.explicitVotes + 1} clientes interesados</div></div>
+            <button onclick="quickVoteTrend('${tr.id}')" class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text border accent-border font-bold text-[11px]">+1 Me interesa</button>
+          </div>
+        `).join('');
+      }
+
+      function quickVoteTrend(id) {
+        db = loadDB();
+        const tr = db.demandTrends.find(x => x.id === id);
+        if (tr) { tr.explicitVotes = (tr.explicitVotes || 0) + 1; saveDB(); renderCommunityTrendingList(); showToast('¡Voto sumado!', 'info'); }
+      }
+
+      function submitConsumerSuggestion() {
+        const title = (document.getElementById('sugTitleInp').value || '').trim();
+        if (!title) { showToast('Escribe qué prenda o artículo buscas.', 'warn'); return; }
+        const platform = document.getElementById('sugPlatformInp').value;
+        const budgetCop = parseInt(document.getElementById('sugBudgetInp').value, 10) || 0;
+        const name = (document.getElementById('sugNameInp').value || '').trim() || 'Cliente Vitrina';
+        const contact = (document.getElementById('sugContactInp').value || '').trim();
+        const note = (document.getElementById('sugNoteInp').value || '').trim();
+
+        db = loadDB();
+        const nowObj = new Date();
+        const now = formatNowStamp(nowObj);
+        db.demandTrends.push({
+          id: 'trd-' + Date.now().toString(36), normKey: title.toLowerCase(),
+          title, platform, category: 'ropa', explicitVotes: 1, searchMisses: 0, status: 'Pendiente',
+          linkedProductId: null, linkedPriceCop: 0,
+          createdAt: now, createdTs: nowObj.getTime(), lastRequestedAt: now,
+          leads: (contact || note) ? [{ name, contact, budgetCop, note, date: now.slice(0, 10) }] : []
+        });
+        saveDB();
+        closeSuggestionModal();
+        showToast('¡Encargo recibido por el equipo de la tienda!', 'success');
+      }
+
+      // ==================== PERSONAL SHOPPER (SOFÍA) & EXCHANGES (MATEO) ====================
+      function toggleHumanChat(force) {
+        const win = document.getElementById('humanAiChatWindow');
+        const show = typeof force === 'boolean' ? force : win.classList.contains('hidden');
+        win.classList.toggle('hidden', !show);
+        const box = document.getElementById('humanChatMessages');
+        if (show && !box.children.length) {
+          addChatBubble('ai', `¡Hola! Bienvenida/o a <b>${esc(db.storeProfile.storeName)}</b> 🌿. Soy <b>Sofía</b>, tu asesora de tienda. ¿Buscas algo especial para ti, necesitas ayuda con una <b>talla</b> o estás eligiendo un <b>regalo</b>?`);
+        }
+        if (show) renderChatChips();
+      }
+
+      function openHumanChat(mode) {
+        if (mode) switchChatAgent(mode, true);
+        toggleHumanChat(true);
+      }
+
+      function switchChatAgent(mode, silent = false) {
+        currentChatAgent = mode;
+        const av = document.getElementById('chatPersonaAvatar');
+        const nm = document.getElementById('chatPersonaName');
+        const rl = document.getElementById('chatPersonaRole');
+        const tS = document.getElementById('agentTabSales');
+        const tM = document.getElementById('agentTabSupport');
+
+        if (mode === 'sales') {
+          av.textContent = 'S'; nm.textContent = 'Sofía • Personal Shopper'; rl.textContent = 'Asesoría de tallas, colores, regalos y envíos';
+          tS.className = 'py-1.5 px-2 rounded-lg font-bold accent-bg text-white transition flex items-center justify-center gap-1.5';
+          tM.className = 'py-1.5 px-2 rounded-lg font-bold text-stone-600 hover:bg-stone-100 transition flex items-center justify-center gap-1.5';
+        } else {
+          av.textContent = 'M'; nm.textContent = 'Mateo • Cambios & Envíos'; rl.textContent = 'Rastreo de guías, recogida en local y cambios 15 días';
+          tM.className = 'py-1.5 px-2 rounded-lg font-bold bg-stone-900 text-white transition flex items-center justify-center gap-1.5';
+          tS.className = 'py-1.5 px-2 rounded-lg font-bold text-stone-600 hover:bg-stone-100 transition flex items-center justify-center gap-1.5';
+          if (!silent) addChatBubble('ai', `¡Hola! Soy <b>Mateo</b> de Servicio al Cliente 🛍️. Escríbeme únicamente tu código único de pago <span class="code-font font-bold">REF-PAY-...</span> para revisar tu envío o coordinar un <b>cambio de talla</b>.`);
+        }
+        renderChatChips();
+      }
+
+      function renderChatChips() {
+        const chips = currentChatAgent === 'sales'
+          ? [
+              { lbl: '🎁 Ideas de Regalo Personalizado', q: '¿Qué opciones tienes para regalar que se puedan personalizar?' },
+              { lbl: '👗 Ver Ropa y Tallas', q: 'Muéstrame prendas de vestir y cómo es la horma' },
+              { lbl: '🏬 ¿Dónde queda la tienda física?', q: '¿Dónde queda la tienda para recoger gratis?' },
+              { lbl: '💸 Menos de $100.000 COP', q: '¿Qué tienes por menos de 100000 COP?' }
+            ]
+          : [
+              { lbl: '🔎 Tengo mi código REF-PAY', q: 'Quiero consultar el estado de mi pedido con mi código único de pago' },
+              { lbl: '📏 ¿Cómo hago un cambio de talla?', q: '¿Cómo funciona la política de cambio de talla de 15 días?' }
+            ];
+        window.__chips = chips;
+        document.getElementById('chatQuickChips').innerHTML = chips.map((c, i) => `
+          <button type="button" onclick="useChip(${i})" class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[11px] font-semibold text-stone-700 shrink-0">${esc(c.lbl)}</button>
+        `).join('');
+      }
+
+      function useChip(i) {
+        const c = window.__chips?.[i];
+        if (!c) return;
+        document.getElementById('humanChatInput').value = c.q;
+        sendHumanChatMsg();
+      }
+
+      function requestExchangeViaChat(ref) {
+        openHumanChat('support');
+        document.getElementById('humanChatInput').value = `Hola Mateo, deseo gestionar un cambio de talla para ${ref}`;
+        sendHumanChatMsg();
+      }
+
+      function addChatBubble(who, html) {
+        const box = document.getElementById('humanChatMessages');
+        const row = document.createElement('div');
+        if (who === 'user') {
+          row.className = 'ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-xs bg-stone-900 text-white font-medium shadow-2xs';
+          row.innerHTML = html;
+        } else {
+          row.className = 'mr-auto max-w-[92%] p-3 rounded-2xl rounded-tl-xs bg-white border border-stone-200 text-stone-800 leading-relaxed shadow-2xs space-y-2';
+          row.innerHTML = html;
+        }
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendHumanChatMsg() {
+        const inp = document.getElementById('humanChatInput');
+        const txt = (inp.value || '').trim();
+        if (!txt) return;
+        inp.value = '';
+        addChatBubble('user', esc(txt));
+
+        db = loadDB();
+        const sp = db.storeProfile;
+        const c = db.pricingCfg;
+        const low = txt.toLowerCase();
+        const refMatch = txt.toUpperCase().match(/(REF-PAY-\d{4,10})/);
+
+        if (refMatch || currentChatAgent === 'support') {
+          if (refMatch) {
+            switchChatAgent('support', true);
+            const code = refMatch[1];
+            const ord = db.orders.find(o => (o.paymentRef || '').toUpperCase() === code);
+            if (!ord) {
+              addChatBubble('ai', `Revisé en el sistema y no encontré ningún pedido con el código único de pago <b>${esc(code)}</b>. Verifica los dígitos de tu comprobante <span class="code-font">REF-PAY-...</span>.`);
+              return;
+            }
+            if (/(cambio|talla|garantia|devolu)/i.test(low)) {
+              const nowObj = new Date();
+              const tId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
+              ord.status = 'Solicitud Cambio';
+              db.tickets.push({
+                ticketId: tId, paymentRef: ord.paymentRef, orderId: ord.orderId,
+                type: 'Cambio de Talla / Atención en Tienda', reason: txt, status: 'Abierto',
+                createdAt: formatNowStamp(nowObj), createdTs: nowObj.getTime()
+              });
+              saveDB();
+              if (window.__currentlyViewedRef === ord.paymentRef) lookupOrderByRef(ord.paymentRef);
+              addChatBubble('ai', `¡Listo! Registramos tu solicitud <b>${tId}</b> con tu código <b>${esc(ord.paymentRef)}</b>. Puedes acercarte a nuestro local en <b>${esc(sp.physicalAddress)}</b> o nuestro equipo te contactará por WhatsApp.`);
+              return;
+            }
+            addChatBubble('ai', `Estado de tu compra (<b class="code-font">${esc(ord.paymentRef)}</b>): <b>${esc(ord.status)}</b>.<br>• <b>Entrega:</b> ${esc(ord.shippingCity)} (${esc(ord.shippingAddress)})${ord.trackingGuide ? `<br>• <b>Guía:</b> ${esc(ord.carrier)} <span class="code-font font-bold">${esc(ord.trackingGuide)}</span>` : ''}`);
+            return;
+          }
+          if (/(politica|15 dias|como funciona|talla)/i.test(low)) {
+            addChatBubble('ai', `Tienes <b>15 días calendario</b> para cambios de talla en nuestra tienda física (${esc(sp.physicalAddress)}) o por envío nacional con prendas sin uso y etiquetas originales. Cuando quieras iniciar el cambio, escríbeme aquí tu código único <span class="code-font font-bold">REF-PAY-...</span>.`);
+            return;
+          }
+          addChatBubble('ai', `Por privacidad, indícame tu <b>código único de pago</b> en formato <span class="code-font font-bold">REF-PAY-...</span> para consultar el estado de tu pedido o radicar un cambio.`);
+          return;
+        }
+
+        const activeProds = db.products.filter(p => p.active !== false);
+
+        if (/(donde queda|direccion|ubicacion|tienda fisica|recoger|horario)/i.test(low)) {
+          addChatBubble('ai', `¡Te esperamos en nuestro punto físico! 🏬<br>• <b>Dirección:</b> ${esc(sp.physicalAddress)}, ${esc(sp.cityBase)}<br>• <b>Horario:</b> ${esc(sp.storeHours)}<br>• Si compras aquí en la web y eliges <b>Recoger Local</b>, te alistamos tu bolsa sin costo de envío en menos de 2 horas.`);
+          return;
+        }
+
+        if (/(personaliz|regalo|grabad|iniciales)/i.test(low)) {
+          const customItems = activeProds.filter(p => p.allowCustomText);
+          const cards = customItems.map(p => `<div onclick="openProductQuickView('${p.id}')" class="cursor-pointer p-2 rounded-xl bg-stone-50 border border-stone-200 flex justify-between items-center my-1"><span class="font-bold">${esc(p.name)}</span><span class="code-font font-bold accent-text">${formatCOP(computePrice(p).unitSale)}</span></div>`).join('');
+          addChatBubble('ai', `¡Nos encanta preparar regalos únicos! 🎀 Estas piezas incluyen <b>grabado de iniciales o etiqueta personalizada sin costo extra</b>:${cards}Además, en tu bolsa puedes activar el empaque de regalo con tarjeta impresa.`);
+          return;
+        }
+
+        const num = txt.replace(/[.,]/g, '').match(/(\d{4,7})/);
+        if (num) {
+          const b = parseInt(num[1], 10);
+          const fits = activeProds.filter(p => computePrice(p).unitSale <= b && (p.stock || 0) > 0).slice(0, 3);
+          if (fits.length) {
+            const cards = fits.map(p => `<div onclick="openProductQuickView('${p.id}')" class="cursor-pointer p-2 rounded-xl bg-stone-50 border border-stone-200 flex justify-between items-center my-1"><span class="font-bold">${esc(p.name)}</span><span class="code-font font-bold accent-text">${formatCOP(computePrice(p).unitSale)}</span></div>`).join('');
+            addChatBubble('ai', `Por menos de <b>${formatCOP(b)}</b> tenemos estas piezas disponibles hoy en tienda:${cards}`);
+            return;
+          }
+        }
+
+        const hits = activeProds.filter(p => low.split(' ').some(w => w.length >= 4 && `${p.name} ${p.category} ${p.specs}`.toLowerCase().includes(w))).slice(0, 3);
+        if (hits.length) {
+          const cards = hits.map(p => `<div onclick="openProductQuickView('${p.id}')" class="cursor-pointer p-2 rounded-xl bg-stone-50 border border-stone-200 flex justify-between items-center my-1"><span class="font-bold">${esc(p.name)}</span><span class="code-font font-bold accent-text">${formatCOP(computePrice(p).unitSale)}</span></div>`).join('');
+          addChatBubble('ai', `Mira estas piezas de nuestra colección actual:${cards}Toca cualquiera para ver sus colores reales, guía de medidas en cm y existencias.`);
+          return;
+        }
+
+        addChatBubble('ai', `Con gusto te ayudo a elegir 😊. Cuéntame si buscas <b>Ropa</b>, <b>Calzado & Cuero</b>, <b>Hogar & Cerámica</b>, <b>Velas & Cuidado Facial</b> o un <b>Regalo Personalizado</b>, o dime tu presupuesto en COP.`);
+      }
+
+      // Init
+      applyStorePersonalization();
+      renderCategories();
+      renderCatalog();
+      renderUserWidgets();
+      renderCart();
+      drawRouletteWheel();
+      renderEmptyOrderLookupPrompt();
+
+      Object.assign(window, {
+        switchView, changeLanguage, selectCategory,
+        onConsumerSearchFocus, clearConsumerSearch, onConsumerSearchInput,
+        pickCardSwatch, openProductQuickView, selectQvPrimary, selectQvSwatch, toggleQvSizeChart, closeProductQuickView,
+        addToCart, changeCartQty, setDeliveryMode, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder, closeOrderConfirmedAndTrack,
+        toggleAuthModal, socialSignIn, signOutCustomer, spinRoulette,
+        lookupOrderByRef, clearOrderLookup, cancelPendingOrder,
+        openSuggestionModal, closeSuggestionModal, quickVoteTrend, submitConsumerSuggestion,
+        toggleHumanChat, openHumanChat, switchChatAgent, useChip, requestExchangeViaChat, sendHumanChatMsg
+      });
+    })();
+  </script>
+</body>
+</html>
