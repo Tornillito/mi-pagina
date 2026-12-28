@@ -1287,6 +1287,7 @@
         try {
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           if (syncChannel) syncChannel.postMessage({ type: 'STAFF_UPDATED' });
+          if (window.CloudSync) window.CloudSync.pushAllFromLocal(db);
         } catch (e) {}
       }
 
@@ -1304,7 +1305,10 @@
       }
 
       function saveStaff() {
-        try { localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(staffAccounts)); } catch (e) {}
+        try {
+          localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(staffAccounts));
+          if (window.CloudSync) window.CloudSync.pushStaff(staffAccounts);
+        } catch (e) {}
       }
 
       let db = loadDB();
