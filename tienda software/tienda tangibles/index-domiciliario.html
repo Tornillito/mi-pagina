@@ -839,10 +839,11 @@
         }
       }
 
-      function saveDB() {
+function saveDB() {
         try {
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           if (syncChannel) syncChannel.postMessage({ type: 'COURIER_UPDATED' });
+          if (window.CloudSync) window.CloudSync.pushAllFromLocal(db);
         } catch (e) {}
       }
 
