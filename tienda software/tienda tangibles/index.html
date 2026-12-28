@@ -1097,10 +1097,11 @@
         }
       }
 
-      function saveDB() {
+      function saveDB(skipCloud) {
         try {
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           if (syncChannel) syncChannel.postMessage({ type: 'STORE_UPDATED' });
+          if (!skipCloud && window.CloudSync) window.CloudSync.pushAllFromLocal(db);
         } catch (e) {}
       }
 
