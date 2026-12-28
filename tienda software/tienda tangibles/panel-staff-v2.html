@@ -2794,7 +2794,12 @@
           return r ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_TALENT)), JSON.parse(r)) : JSON.parse(JSON.stringify(DEFAULT_TALENT));
         } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_TALENT)); }
       }
-      function saveTalent() { try { localStorage.setItem(TALENT_KEY, JSON.stringify(talentOrg)); } catch (e) {} }
+      function saveTalent() {
+        try {
+          localStorage.setItem(TALENT_KEY, JSON.stringify(talentOrg));
+          if (window.CloudSync) window.CloudSync.pushTalent(talentOrg);
+        } catch (e) {}
+      }
       let talentOrg = loadTalent();
 
       function ensureProf(m) {
