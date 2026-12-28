@@ -1999,7 +1999,14 @@
 
         db.orders.push(newOrder);
         if (u && u.activeDiscountPct > 0) u.activeDiscountPct = 0;
-        saveDB();
+        saveDB(true);
+        if (window.CloudSync) {
+          window.CloudSync.pushSingleOrder(newOrder);
+          fin.items.forEach(it => {
+            const lp = db.products.find(x => x.id === it.product.id);
+            if (lp) window.CloudSync.pushProductStock(lp);
+          });
+        }
 
         session.cart = [];
         saveSession();
