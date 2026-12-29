@@ -10,6 +10,7 @@
   <title>Millon Shopping | App Domiciliario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="sync-nube.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -61,7 +62,7 @@
   <div id="toastContainer" class="fixed top-3 left-0 right-0 mx-auto z-[90] w-[92%] max-w-[440px] space-y-2 pointer-events-none"></div>
 
   <div class="mobile-shell">
-    <!-- SCREEN 1: LOGIN -->
+    <!-- SCREEN 1: LOGIN (FIREBASE AUTH) -->
     <div id="loginScreen" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-white via-[#f8f7fb] to-violet-50/70">
       <div class="pt-4 space-y-5">
         <div class="flex items-center gap-3 min-w-0">
@@ -70,7 +71,7 @@
             <div style="display:none" class="w-full h-full brand-bg text-white items-center justify-center text-xl font-extrabold"><i class="fa-solid fa-motorcycle"></i></div>
           </div>
           <div class="min-w-0 flex-1">
-            <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold block">Modo Celular • Ruta & Calle</span>
+            <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold block">Modo Celular • Ruta Segura</span>
             <h1 id="loginStoreTitle" class="text-xl font-extrabold text-stone-900 leading-tight break-words">Millon Shopping • Domicilios</h1>
           </div>
         </div>
@@ -81,31 +82,22 @@
 
         <div class="bg-white border border-stone-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
           <div>
-            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Usuario Domiciliario</label>
-            <input id="loginUser" onkeydown="if(event.key==='Enter')loginCourier()" type="text" autocomplete="username" placeholder="Ej: domi1" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
+            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Usuario o Correo</label>
+            <input id="loginUser" onkeydown="if(event.key==='Enter')loginCourier()" type="text" autocomplete="username" placeholder="Ej: domi1 o correo@dominio.com" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
           </div>
           <div>
-            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">PIN Rápido</label>
-            <input id="loginPin" onkeydown="if(event.key==='Enter')loginCourier()" type="password" autocomplete="current-password" placeholder="••••••" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
+            <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Contraseña</label>
+            <input id="loginPin" onkeydown="if(event.key==='Enter')loginCourier()" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
           </div>
-          <button onclick="loginCourier()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+          <button id="btnLoginCourier" onclick="loginCourier()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
             <i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular
           </button>
           <p id="loginError" class="text-xs text-rose-600 font-bold text-center hidden"></p>
         </div>
 
-        <div class="space-y-2">
-          <span class="text-xs text-stone-500 font-bold block">Ingreso rápido de prueba (1 toque):</span>
-          <div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5">
-            <button onclick="quickCourierLogin('domi1','ruta1')" class="touch-btn p-3 rounded-2xl bg-white border border-stone-200 shadow-2xs text-left min-w-0">
-              <div class="font-extrabold text-sm text-stone-900 truncate"><i class="fa-solid fa-helmet-safety brand-text mr-1"></i> Carlos Moto</div>
-              <div class="text-[11px] text-stone-500 code-font mt-0.5 truncate">domi1 / ruta1</div>
-            </button>
-            <button onclick="quickCourierLogin('domi2','ruta2')" class="touch-btn p-3 rounded-2xl bg-white border border-stone-200 shadow-2xs text-left min-w-0">
-              <div class="font-extrabold text-sm text-stone-900 truncate"><i class="fa-solid fa-bicycle text-emerald-700 mr-1"></i> Andrés Express</div>
-              <div class="text-[11px] text-stone-500 code-font mt-0.5 truncate">domi2 / ruta2</div>
-            </button>
-          </div>
+        <div class="p-3.5 rounded-2xl bg-white/80 border border-stone-200 text-[11px] text-stone-500 space-y-1">
+          <div class="font-bold text-stone-700"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Acceso protegido con Firebase Auth</div>
+          <p>Las cuentas de domiciliarios se crean desde <b>Panel Staff → Finanzas, Envíos & Accesos</b>. Si escribes solo tu usuario (sin <code>@</code>), usa <code>usuario@millonshopping.local</code>.</p>
         </div>
       </div>
 
@@ -298,12 +290,9 @@
   <script>
     (function () {
       const DB_KEY = 'tienda_fisica_shared_db_v3';
-      const STAFF_AUTH_KEY = 'tienda_fisica_staff_v3';
       const TALENT_KEY = 'tienda_fisica_talent_v3';
-      const COURIER_SESSION_KEY = 'tienda_fisica_courier_sess_v3';
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
 
-      // Dynamic PWA Manifest for Couriers
       try {
         const mf = { name:'Millon Shopping Ruta', short_name:'M-Shop Ruta', start_url:'./index-domiciliario.html', display:'standalone', background_color:'#f8f7fb', theme_color:'#6d28d9', icons:[{src:'logo-mshop.png', sizes:'192x192', type:'image/png'}] };
         const link = document.createElement('link'); link.rel = 'manifest';
@@ -343,7 +332,7 @@
           taxPct: 5.0, paymentGatewayPct: 2.5, packagingCop: 2500, giftWrapFeeCop: 4000,
           shipLocalCop: 7000, shipNationalCop: 13500, shipRemoteCop: 19500,
           freeShippingThresholdCop: 160000, codFeeCop: 5000,
-          whatsappNumber: '573052746651', whatsappWebhookUrl: '', geminiApiKey: '', seasonMode: 'auto'
+          whatsappNumber: '573052746651', whatsappWebhookUrl: '', aiProxyUrl: '', seasonMode: 'auto'
         },
         products: [],
         users: {},
@@ -351,16 +340,6 @@
         tickets: [],
         demandTrends: []
       };
-
-      const DEFAULT_STAFF = [
-        { user: 'admin', pin: 'tienda2026', name: 'Gerencia Tienda', role: 'ADMIN', active: true },
-        { user: 'ventas1', pin: 'mostrador1', name: 'Asesora Laura (Mostrador & Vitrina)', role: 'AUX', active: true },
-        { user: 'bodega1', pin: 'despachos1', name: 'Auxiliar Julián (Empaque & Envíos)', role: 'AUX', active: true }
-      ];
-      const DEFAULT_COURIERS = [
-        { user: 'domi1', pin: 'ruta1', name: 'Carlos Moto (Domiciliario)', role: 'DOMI', active: true },
-        { user: 'domi2', pin: 'ruta2', name: 'Andrés Express (Domiciliario)', role: 'DOMI', active: true }
-      ];
 
       function cleanPaymentAccountsText(raw, wa) {
         let s = String(raw || '').trim();
@@ -392,36 +371,25 @@
         } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)); }
       }
 
-      function saveDB(skipCloud) {
+      function saveDB() {
         try {
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           if (syncChannel) syncChannel.postMessage({ type: 'COURIER_UPDATED' });
-          if (!skipCloud && window.CloudSync) window.CloudSync.pushAllFromLocal(db);
         } catch (e) {}
       }
 
+      function cloudErr(err, label) {
+        console.warn(label || 'Cloud error:', err);
+        showToast(`${label || 'Error en la nube'}: ${err?.message || 'Revisa permisos'}`, 'error');
+      }
+
       function saveOrderFast(order) {
-        saveDB(true);
-        if (window.CloudSync && order) window.CloudSync.pushSingleOrder(order);
+        saveDB();
+        if (window.CloudSync?.pushOrderFromStaff && order) {
+          window.CloudSync.pushOrderFromStaff(order).catch(err => cloudErr(err, 'Error guardando pedido'));
+        }
       }
 
-      function loadStaffAccounts() {
-        try {
-          const raw = localStorage.getItem(STAFF_AUTH_KEY);
-          let list = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STAFF));
-          let changed = !raw;
-          DEFAULT_COURIERS.forEach(dc => {
-            if (!list.some(x => x.user.toLowerCase() === dc.user.toLowerCase())) {
-              list.push(JSON.parse(JSON.stringify(dc)));
-              changed = true;
-            }
-          });
-          if (changed) localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(list));
-          return list;
-        } catch (e) { return [...DEFAULT_STAFF, ...DEFAULT_COURIERS]; }
-      }
-
-      // VARIANT STOCK RESTOCK HELPER
       function adjustProductVariantStock(p, variantStr, delta) {
         if (!p) return;
         if (p.variantStock && typeof p.variantStock === 'object' && Object.keys(p.variantStock).length > 0) {
@@ -437,7 +405,6 @@
       }
 
       let db = loadDB();
-      let staffAccounts = loadStaffAccounts();
       let activeCourier = null;
       let currentTab = 'pickup_store';
       let storePickupScope = 'local';
@@ -447,6 +414,8 @@
       let selectedCodCollectionMode = 'Efectivo Recibido';
       let activeIncidentOrderId = null;
       let selectedIncidentText = 'Cliente ausente / No responden en la dirección';
+
+      function courierKey() { return activeCourier ? (activeCourier.user || activeCourier.uid || '') : ''; }
 
       function formatNowStamp(d = new Date()) {
         const pad = n => String(n).padStart(2, '0');
@@ -488,47 +457,77 @@
       }
 
       window.addEventListener('storage', (e) => {
-        if (e.key === DB_KEY || e.key === STAFF_AUTH_KEY) {
-          db = loadDB(); staffAccounts = loadStaffAccounts(); applyBrandTheme();
+        if (e.key === DB_KEY) {
+          db = loadDB(); applyBrandTheme();
           if (activeCourier) renderApp();
         }
       });
       if (syncChannel) syncChannel.onmessage = () => {
-        db = loadDB(); staffAccounts = loadStaffAccounts(); applyBrandTheme();
+        db = loadDB(); applyBrandTheme();
         if (activeCourier) renderApp();
       };
 
-      // AUTH
-      function quickCourierLogin(u, p) {
-        document.getElementById('loginUser').value = u;
-        document.getElementById('loginPin').value = p;
-        loginCourier();
-      }
-      function loginCourier() {
-        staffAccounts = loadStaffAccounts();
-        const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
-        const p = (document.getElementById('loginPin').value || '').trim();
-        const err = document.getElementById('loginError');
-        const found = staffAccounts.find(s => s.user.toLowerCase() === u && s.pin === p && s.active);
-        if (!found) { err.textContent = 'Usuario o PIN inválido (o cuenta desactivada).'; err.classList.remove('hidden'); return; }
-        err.classList.add('hidden');
-        activeCourier = found;
-        try { sessionStorage.setItem(COURIER_SESSION_KEY, JSON.stringify({ user: found.user })); } catch (e) {}
-        document.getElementById('loginPin').value = '';
+      // FIREBASE AUTH LISTENER (sync-nube.js)
+      window.addEventListener('cloudsync:staffAuth', (e) => {
+        const d = e.detail || {};
+        if (!d.user) {
+          activeCourier = null;
+          document.getElementById('appScreen').classList.add('hidden');
+          document.getElementById('loginScreen').classList.remove('hidden');
+          if (d.error) {
+            const err = document.getElementById('loginError');
+            err.textContent = d.error;
+            err.classList.remove('hidden');
+          }
+          return;
+        }
+        const wasOut = !activeCourier || activeCourier.uid !== d.user.uid;
+        activeCourier = d.user;
+        db = loadDB();
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
-        syncCourierPulseToTalent();
-        autoSelectBestInitialTab();
+        if (wasOut) autoSelectBestInitialTab();
         renderApp();
-        window.scrollTo(0, 0);
-        showToast(`¡Buena ruta, ${found.name.split('(')[0].trim()}!`, 'success');
+      });
+
+      // AUTH (FIREBASE AUTH)
+      async function loginCourier() {
+        const u = (document.getElementById('loginUser').value || '').trim();
+        const p = (document.getElementById('loginPin').value || '').trim();
+        const err = document.getElementById('loginError');
+        const btn = document.getElementById('btnLoginCourier');
+        if (!u || !p) { err.textContent = 'Ingresa tu usuario/correo y contraseña.'; err.classList.remove('hidden'); return; }
+        if (!window.CloudSync?.signInStaff) { err.textContent = 'Error cargando sync-nube.js / Firebase Auth.'; err.classList.remove('hidden'); return; }
+
+        err.classList.add('hidden');
+        btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+        try {
+          const res = await window.CloudSync.signInStaff(u, p);
+          if (!res.ok) {
+            err.textContent = res.error || 'Usuario o contraseña inválidos (o cuenta desactivada).';
+            err.classList.remove('hidden');
+            return;
+          }
+          activeCourier = res.staff;
+          document.getElementById('loginPin').value = '';
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('appScreen').classList.remove('hidden');
+          autoSelectBestInitialTab();
+          renderApp();
+          window.scrollTo(0, 0);
+          showToast(`¡Buena ruta, ${activeCourier.name.split('(')[0].trim()}!`, 'success');
+        } finally {
+          btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular';
+        }
       }
-      function logoutCourier() {
+      async function logoutCourier() {
         activeCourier = null;
-        try { sessionStorage.removeItem(COURIER_SESSION_KEY); } catch (e) {}
         document.getElementById('appScreen').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
         window.scrollTo(0, 0);
+        if (window.CloudSync?.signOutStaff) {
+          try { await window.CloudSync.signOutStaff(); } catch (e) {}
+        }
       }
       function toggleCourierShiftState() {
         shiftAvailable = !shiftAvailable;
@@ -542,15 +541,17 @@
           btn.innerHTML = '<span>☕</span><span id="lblShiftState">En Pausa</span>';
           showToast('En Pausa / Almuerzo', 'warn');
         }
-        syncCourierPulseToTalent();
+        syncCourierPulseToTalent(true);
       }
-      function syncCourierPulseToTalent() {
+      function syncCourierPulseToTalent(forcePush) {
         if (!activeCourier) return;
         try {
           const raw = localStorage.getItem(TALENT_KEY);
+          if (!raw && !forcePush) return;
           const tOrg = raw ? JSON.parse(raw) : { profiles: {}, okrs: [], kudos: [] };
           if (!tOrg.profiles) tOrg.profiles = {};
-          tOrg.profiles[activeCourier.user] = {
+          const k = courierKey();
+          tOrg.profiles[k] = {
             role: 'Domiciliario & Logística Última Milla',
             strengths: ['Puntualidad', 'Trato Amable', 'Cuidado del Paquete'],
             pdi: 'Entregas seguras y recaudo exacto',
@@ -558,26 +559,27 @@
             note: shiftAvailable ? 'Activo en celular • Entregas y recogidas' : 'En pausa activa / almuerzo'
           };
           localStorage.setItem(TALENT_KEY, JSON.stringify(tOrg));
-          if (window.CloudSync) window.CloudSync.pushTalent(tOrg);
+          if (window.CloudSync?.pushTalent) window.CloudSync.pushTalent(tOrg).catch(() => {});
         } catch (e) {}
       }
 
       // COURIER OWNERSHIP & QUEUES
       function isMyOrder(o) {
         if (!o || !activeCourier) return false;
-        if (o.deliveredByUser) return o.deliveredByUser === activeCourier.user;
-        if (o.assignedCourierUser) return o.assignedCourierUser === activeCourier.user;
+        const k = courierKey();
+        if (o.deliveredByUser) return o.deliveredByUser === k;
+        if (o.assignedCourierUser) return o.assignedCourierUser === k;
         return o.deliveredBy === activeCourier.name;
       }
       function isTakenByOtherCourier(o) {
-        return !!(o && activeCourier && o.assignedCourierUser && o.assignedCourierUser !== activeCourier.user);
+        return !!(o && activeCourier && o.assignedCourierUser && o.assignedCourierUser !== courierKey());
       }
       function claimOrderByCourier(orderId) {
         db = loadDB();
         const o = db.orders.find(x => x.orderId === orderId);
         if (!o || !activeCourier) return;
         if (isTakenByOtherCourier(o)) { showToast(`🔒 Ya lo tomó ${o.assignedCourierName || 'otro compañero'}`, 'warn'); renderApp(); return; }
-        o.assignedCourierUser = activeCourier.user;
+        o.assignedCourierUser = courierKey();
         o.assignedCourierName = activeCourier.name;
         o.assignedAt = formatNowStamp();
         o.handledBy = activeCourier.name;
@@ -589,7 +591,7 @@
       function releaseOrderByCourier(orderId) {
         db = loadDB();
         const o = db.orders.find(x => x.orderId === orderId);
-        if (!o || !activeCourier || o.assignedCourierUser !== activeCourier.user) return;
+        if (!o || !activeCourier || o.assignedCourierUser !== courierKey()) return;
         delete o.assignedCourierUser; delete o.assignedCourierName; delete o.assignedAt;
         o.handledBy = 'Liberado por domiciliario';
         saveOrderFast(o);
@@ -597,10 +599,11 @@
         showToast(`Pedido ${o.orderId} liberado.`, 'info');
       }
       function getStorePickupQueue(scope = 'all_deliverable') {
+        const myK = courierKey();
         return sortOldestFirst(db.orders.filter(o => {
           if (!(o.status === 'Pendiente' || o.status === 'En Preparación')) return false;
           if (o.deliveryType === 'pos' || o.deliveryType === 'pickup') return false;
-          if (scope === 'mine') return o.assignedCourierUser === activeCourier?.user;
+          if (scope === 'mine') return o.assignedCourierUser === myK;
           if (scope === 'local') return (o.deliveryType || 'local') === 'local';
           if (scope === 'national') return o.deliveryType === 'national';
           return true;
@@ -692,7 +695,7 @@
         (o.items || []).forEach(it => { it.picked = true; });
         if (!o.carrier || o.deliveryType === 'local') o.carrier = o.deliveryType === 'local' ? 'Domiciliario Propio Tienda' : (o.carrier || 'Coordinadora');
         if (!o.trackingGuide) o.trackingGuide = `${o.deliveryType === 'local' ? 'DOMI' : 'GUIA'}-${Math.floor(100000 + Math.random() * 899999)}`;
-        o.assignedCourierUser = activeCourier.user;
+        o.assignedCourierUser = courierKey();
         o.assignedCourierName = activeCourier.name;
         o.assignedAt = o.assignedAt || formatNowStamp();
         o.status = 'Listo / Despachado';
@@ -721,10 +724,11 @@
           box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check"></i></div><div class="font-extrabold text-sm text-stone-900">Sin bolsas pendientes aquí</div><p class="text-xs text-stone-500">Revisa "Entregar" o cambia el filtro superior.</p></div>`;
           return;
         }
+        const myK = courierKey();
         box.innerHTML = list.map((o, idx) => {
           const cod = isCodOrder(o);
           const takenByOther = isTakenByOtherCourier(o);
-          const takenByMe = o.assignedCourierUser === activeCourier?.user;
+          const takenByMe = o.assignedCourierUser === myK;
           const totalItems = (o.items || []).length;
           const checkedCnt = (o.items || []).filter(i => i.picked).length;
           const payLocked = !cod && o.paymentStatus !== 'Confirmado';
@@ -881,13 +885,14 @@
         const extraNote = (document.getElementById('delSheetNoteInp').value || '').trim();
         const stamp = formatNowStamp();
         const cod = isCodOrder(o);
+        const myK = courierKey();
         o.status = 'Entregado';
         o.handledBy = activeCourier.name;
-        o.assignedCourierUser = o.assignedCourierUser || activeCourier.user;
+        o.assignedCourierUser = o.assignedCourierUser || myK;
         o.assignedCourierName = o.assignedCourierName || activeCourier.name;
         o.deliveredAt = stamp;
         o.deliveredBy = activeCourier.name;
-        o.deliveredByUser = activeCourier.user;
+        o.deliveredByUser = myK;
         o.receivedByRole = selectedRecipientRole;
         o.paymentStatus = 'Confirmado';
         o.paymentVerifiedBy = activeCourier.name;
@@ -896,13 +901,16 @@
         else o.codCashInPocketCop = 0;
         const proofLine = `✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole}${cod ? ` [${selectedCodCollectionMode}: ${formatCOP(o.totalCop)}]` : ''}${extraNote ? ` - ${extraNote}` : ''}`;
         o.notes = o.notes ? `${o.notes} | ${proofLine}` : proofLine;
+        let rewardUserKey = null;
         if (o.userEmail && !o.rewardGranted && db.users?.[o.userEmail]) {
           db.users[o.userEmail].completedPurchases = (db.users[o.userEmail].completedPurchases || 0) + 1;
           db.users[o.userEmail].spinsAvailable = (db.users[o.userEmail].spinsAvailable || 0) + 1;
           o.rewardGranted = true;
-          saveDB();
-        } else {
-          saveOrderFast(o);
+          rewardUserKey = o.userEmail;
+        }
+        saveOrderFast(o);
+        if (rewardUserKey && window.CloudSync?.pushClubUser) {
+          window.CloudSync.pushClubUser(rewardUserKey, db.users[rewardUserKey]).catch(() => {});
         }
         closeDeliverSheet();
         renderApp();
@@ -939,15 +947,17 @@
         o.notes = `${o.notes ? o.notes + ' | ' : ''}⚠️ Novedad (${stamp}): ${selectedIncidentText}${custom ? ` - ${custom}` : ''}`;
         o.handledBy = activeCourier.name;
         if (returnToStore) {
+          const affectedProds = [];
           if (o.stockDeducted && Array.isArray(o.items)) {
             o.items.forEach(it => {
               const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
-              if (p) adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1));
+              if (p) { adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1)); if (!affectedProds.some(a => a.id === p.id)) affectedProds.push(p); }
             });
             o.stockDeducted = false;
           }
           o.status = 'Devuelto';
-          saveDB();
+          saveOrderFast(o);
+          affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
           showToast(`Devuelto a tienda (stock reintegrado)`, 'warn');
         } else {
           saveOrderFast(o);
@@ -985,15 +995,21 @@
         const linkedOrd = db.orders.find(o => (o.paymentRef || '').toUpperCase() === ref);
         const nowObj = new Date();
         const tId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
-        db.tickets.push({ ticketId: tId, paymentRef: ref, orderId: linkedOrd ? linkedOrd.orderId : 'RECO-DIRECTA', type: 'Recogida a Domicilio (Cambio / Garantía)', reason: `${reason} — ${name} (${phone}) • ${addr}`, pickupCustomerName: name, pickupPhone: phone, pickupAddress: addr, pickupStage: 'pending_pickup', status: 'Abierto', createdAt: formatNowStamp(nowObj), createdTs: nowObj.getTime() });
+        const newTicket = { ticketId: tId, paymentRef: ref, orderId: linkedOrd ? linkedOrd.orderId : 'RECO-DIRECTA', type: 'Recogida a Domicilio (Cambio / Garantía)', reason: `${reason} — ${name} (${phone}) • ${addr}`, pickupCustomerName: name, pickupPhone: phone, pickupAddress: addr, pickupStage: 'pending_pickup', status: 'Abierto', createdAt: formatNowStamp(nowObj), createdTs: nowObj.getTime() };
+        db.tickets.push(newTicket);
         if (linkedOrd && linkedOrd.status !== 'Devuelto') linkedOrd.status = 'Solicitud Cambio';
-        saveDB(); closeNewReturnPickupSheet(); renderApp(); showToast(`Recogida ${tId} creada`, 'success');
+        saveDB();
+        window.CloudSync?.pushTicket(newTicket).catch(err => cloudErr(err, 'Error guardando recogida'));
+        if (linkedOrd) window.CloudSync?.pushOrderFromStaff(linkedOrd).catch(() => {});
+        closeNewReturnPickupSheet(); renderApp(); showToast(`Recogida ${tId} creada`, 'success');
       }
       function markReturnPickedFromCustomer(ticketId) {
         db = loadDB();
         const t = db.tickets.find(x => x.ticketId === ticketId); if (!t || !activeCourier) return;
         t.pickupStage = 'in_bag'; t.pickedUpBy = activeCourier.name; t.pickedUpAt = formatNowStamp();
-        saveDB(); renderApp(); showToast(`Recogido. Llévalo a la tienda.`, 'info');
+        saveDB();
+        window.CloudSync?.pushTicket(t).catch(err => cloudErr(err, 'Error actualizando recogida'));
+        renderApp(); showToast(`Recogido. Llévalo a la tienda.`, 'info');
       }
       function completeReturnDropAtStore(ticketId, restockOrder) {
         db = loadDB();
@@ -1001,17 +1017,24 @@
         const stamp = formatNowStamp();
         t.status = 'Resuelto'; t.pickupStage = 'dropped_at_store'; t.returnedToStoreAt = stamp; t.returnedBy = activeCourier.name;
         const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
+        const affectedProds = [];
         if (ord && restockOrder) {
           if (ord.stockDeducted && Array.isArray(ord.items)) {
             ord.items.forEach(it => {
               const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
-              if (p) adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1));
+              if (p) { adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1)); if (!affectedProds.some(a => a.id === p.id)) affectedProds.push(p); }
             });
             ord.stockDeducted = false;
           }
           ord.status = 'Devuelto';
         }
-        saveDB(); renderApp(); showToast(restockOrder ? 'Devolución sumada al stock' : 'Entregado en mostrador para cambio', 'success');
+        saveDB();
+        window.CloudSync?.pushTicket(t).catch(err => cloudErr(err, 'Error cerrando recogida'));
+        if (ord && restockOrder) {
+          window.CloudSync?.pushOrderFromStaff(ord).catch(() => {});
+          affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
+        }
+        renderApp(); showToast(restockOrder ? 'Devolución sumada al stock' : 'Entregado en mostrador para cambio', 'success');
       }
       function renderReturnsTab(q) {
         const list = getReturnPickupsQueue().filter(t => !q || `${t.ticketId} ${t.paymentRef} ${t.orderId} ${t.reason} ${t.pickupCustomerName || ''}`.toLowerCase().includes(q));
@@ -1043,20 +1066,23 @@
         const stamp = formatNowStamp();
         let settledTotal = 0;
         const settledOrders = [];
+        const myK = courierKey();
         db.orders.forEach(o => {
           if (o.status === 'Entregado' && isMyOrder(o) && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore) {
             settledTotal += o.codCashInPocketCop;
             o.codSettledToStore = true;
             o.codSettledAt = stamp;
-            o.codSettledByUser = activeCourier.user;
+            o.codSettledByUser = myK;
             o.codSettledByName = activeCourier.name;
             o.notes = `${o.notes ? o.notes + ' | ' : ''}🏦 Cuadre (${formatCOP(o.codCashInPocketCop)}) entregado en caja por ${activeCourier.name} (${stamp})`;
             settledOrders.push(o);
           }
         });
         if (settledTotal <= 0) { showToast('No tienes efectivo pendiente por entregar.', 'info'); return; }
-        saveDB(true);
-        settledOrders.forEach(o => { if (window.CloudSync) window.CloudSync.pushSingleOrder(o); });
+        saveDB();
+        settledOrders.forEach(o => {
+          window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error guardando cuadre'));
+        });
         renderApp();
         showToast(`¡Tu cuadre fue entregado en caja por ${formatCOP(settledTotal)}!`, 'success');
       }
@@ -1099,16 +1125,8 @@
       }
 
       applyBrandTheme();
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(COURIER_SESSION_KEY) || 'null');
-        if (saved?.user) {
-          const found = staffAccounts.find(s => s.user === saved.user && s.active);
-          if (found) { activeCourier = found; document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden'); renderApp(); }
-        }
-      } catch (e) {}
-
       Object.assign(window, {
-        quickCourierLogin, loginCourier, logoutCourier, toggleCourierShiftState,
+        loginCourier, logoutCourier, toggleCourierShiftState,
         claimOrderByCourier, releaseOrderByCourier,
         switchTab, setStorePickupScope, renderActiveTab, clearMobileSearch,
         toggleCourierCheckItem, markOrderPickedUpFromStore,
