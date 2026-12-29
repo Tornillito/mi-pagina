@@ -8,6 +8,7 @@
   <title>Millon Shopping | Panel de Tienda & Staff</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="sync-nube.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -43,7 +44,7 @@
 
   <div id="toastContainer" class="fixed top-4 right-4 z-[80] space-y-2 pointer-events-none"></div>
 
-  <!-- SCREEN 1: LOGIN -->
+  <!-- SCREEN 1: LOGIN (FIREBASE AUTH) -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-50 via-white to-amber-50/60">
     <div class="w-full max-w-md bg-white border border-stone-200 rounded-3xl p-7 sm:p-8 shadow-xl space-y-6">
       <div class="flex items-center gap-3.5">
@@ -52,40 +53,31 @@
           <div style="display:none" class="w-full h-full brand-bg text-white items-center justify-center text-xl font-extrabold"><i class="fa-solid fa-store"></i></div>
         </div>
         <div>
-          <span class="text-[11px] uppercase tracking-wider brand-text font-bold">Administración de Tienda</span>
+          <span class="text-[11px] uppercase tracking-wider brand-text font-bold">Administración Segura</span>
           <h1 id="loginStoreTitle" class="text-xl font-extrabold text-stone-900">Millon Shopping • Staff</h1>
         </div>
       </div>
 
       <p class="text-xs text-stone-500 leading-relaxed">
-        Acceso exclusivo del equipo para confirmar pagos, alistar pedidos, asignar domiciliarios, ventas en mostrador, inventario y personalización.
+        Inicia sesión con tu usuario o correo autorizado en Firebase Authentication para confirmar pagos, alistar pedidos, manejar inventario y personalizar la tienda.
       </p>
 
       <div class="space-y-3.5">
         <div>
-          <label class="text-xs text-stone-700 font-bold block mb-1">Usuario Colaborador</label>
-          <input id="loginUser" onkeydown="if(event.key==='Enter')loginStaff()" type="text" placeholder="Ej: admin o ventas1" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
+          <label class="text-xs text-stone-700 font-bold block mb-1">Usuario o Correo</label>
+          <input id="loginUser" onkeydown="if(event.key==='Enter')loginStaff()" type="text" autocomplete="username" placeholder="Ej: admin o correo@dominio.com" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
         </div>
         <div>
-          <label class="text-xs text-stone-700 font-bold block mb-1">PIN de Acceso</label>
-          <input id="loginPin" onkeydown="if(event.key==='Enter')loginStaff()" type="password" placeholder="••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
+          <label class="text-xs text-stone-700 font-bold block mb-1">Contraseña</label>
+          <input id="loginPin" onkeydown="if(event.key==='Enter')loginStaff()" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
         </div>
-        <button onclick="loginStaff()" class="w-full py-3 rounded-xl brand-bg text-white font-extrabold text-sm shadow-md transition">Entrar al Panel de la Tienda</button>
+        <button id="btnLoginStaff" onclick="loginStaff()" class="w-full py-3 rounded-xl brand-bg text-white font-extrabold text-sm shadow-md transition">Entrar al Panel de la Tienda</button>
         <p id="loginError" class="text-xs text-rose-600 font-semibold text-center hidden"></p>
       </div>
 
-      <div class="pt-4 border-t border-stone-200 space-y-2">
-        <span class="text-[11px] text-stone-500 block font-medium">Acceso rápido de prueba por rol:</span>
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <button onclick="quickLogin('admin','tienda2026')" class="p-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-left transition">
-            <div class="font-bold text-stone-900"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Gerencia / Admin</div>
-            <div class="text-[11px] text-stone-500 code-font mt-0.5">admin / tienda2026</div>
-          </button>
-          <button onclick="quickLogin('ventas1','mostrador1')" class="p-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-left transition">
-            <div class="font-bold text-stone-900"><i class="fa-solid fa-bag-shopping brand-text mr-1"></i> Asesor Tienda</div>
-            <div class="text-[11px] text-stone-500 code-font mt-0.5">ventas1 / mostrador1</div>
-          </button>
-        </div>
+      <div class="pt-4 border-t border-stone-200 text-[11px] text-stone-500 space-y-1">
+        <div class="font-bold text-stone-700"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Acceso protegido con Firebase Auth</div>
+        <p>Si escribes solo tu usuario (sin <code>@</code>), el sistema busca <code>usuario@millonshopping.local</code>. Si te registraste con correo real, escríbelo completo.</p>
       </div>
     </div>
   </div>
@@ -101,7 +93,7 @@
           </div>
           <div class="min-w-0">
             <div class="font-extrabold text-sm text-stone-900 truncate"><span id="sideStoreName">Millon Shopping</span> <span class="brand-text text-xs">Staff</span></div>
-            <div class="flex items-center gap-1.5 text-[10px] text-emerald-700 font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Vitrina Sincronizada</span></div>
+            <div class="flex items-center gap-1.5 text-[10px] text-emerald-700 font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Nube Segura Conectada</span></div>
           </div>
         </div>
 
@@ -391,12 +383,18 @@
       <!-- SECTION 9: ADMIN -->
       <section id="sec-admin" class="hidden space-y-6">
         <div class="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div><h3 class="text-base font-extrabold text-stone-900"><i class="fa-solid fa-id-badge text-sky-600 mr-1"></i> Cuentas de Personal y Domiciliarios</h3><p class="text-xs text-stone-500">Crea cuentas para asesores, bodega o nuevos domiciliarios (cada uno entra con su usuario/PIN).</p></div>
-          <div class="grid sm:grid-cols-4 gap-2.5 text-xs">
-            <input id="newAuxName" type="text" placeholder="Nombre (ej: Luis Domiciliario)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+          <div><h3 class="text-base font-extrabold text-stone-900"><i class="fa-solid fa-id-badge text-sky-600 mr-1"></i> Cuentas de Personal y Domiciliarios (Firebase Auth)</h3><p class="text-xs text-stone-500">Crea cuentas reales para asesores, bodega o domiciliarios (contraseña mín. 6 caracteres). Si no indicas correo, se usa <code>usuario@millonshopping.local</code>.</p></div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+            <input id="newAuxName" type="text" placeholder="Nombre (ej: Luis Moto)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
             <input id="newAuxUser" type="text" placeholder="Usuario (ej: domi3)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font" />
-            <input id="newAuxPin" type="text" placeholder="PIN acceso" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font" />
-            <button onclick="addAuxiliary()" class="py-2 px-4 rounded-xl brand-bg text-white font-extrabold">+ Crear Cuenta</button>
+            <input id="newAuxEmail" type="email" placeholder="Correo (opcional)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2" />
+            <input id="newAuxPin" type="password" placeholder="Contraseña (6+)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font" />
+            <select id="newAuxRole" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 font-semibold">
+              <option value="AUX">Asesor / Bodega (AUX)</option>
+              <option value="DOMI">Domiciliario (DOMI)</option>
+              <option value="ADMIN">Gerencia (ADMIN)</option>
+            </select>
+            <button id="btnAddAux" onclick="addAuxiliary()" class="py-2 px-4 rounded-xl brand-bg text-white font-extrabold">+ Crear Cuenta</button>
           </div>
           <div id="auxListContainer" class="space-y-2"></div>
         </div>
@@ -419,8 +417,8 @@
             </div>
             <div class="grid sm:grid-cols-3 gap-3 text-xs">
               <div class="p-3.5 rounded-2xl bg-stone-50 border"><label class="font-bold block">WhatsApp Principal</label><input id="cfgWa" type="text" class="w-full bg-white border rounded-xl px-3 py-2 code-font font-bold text-emerald-700" /></div>
-              <div class="p-3.5 rounded-2xl bg-stone-50 border"><label class="font-bold block">Webhook OTP WhatsApp (Futuro)</label><input id="cfgWaWebhook" type="url" placeholder="https://hook.make.com/..." class="w-full bg-white border rounded-xl px-3 py-2 code-font" /></div>
-              <div class="p-3.5 rounded-2xl bg-stone-50 border"><label class="font-bold block">API Key Gemini (Opcional)</label><input id="cfgGemini" type="password" placeholder="AIza..." class="w-full bg-white border rounded-xl px-3 py-2 code-font" /></div>
+              <div class="p-3.5 rounded-2xl bg-stone-50 border"><label class="font-bold block">Webhook OTP WhatsApp (Privado)</label><input id="cfgWaWebhook" type="url" placeholder="https://hook.make.com/..." class="w-full bg-white border rounded-xl px-3 py-2 code-font" /></div>
+              <div class="p-3.5 rounded-2xl bg-stone-50 border"><label class="font-bold block">URL Proxy IA (Opcional y Segura)</label><input id="cfgAiProxy" type="url" placeholder="https://tu-worker.workers.dev/chat" class="w-full bg-white border rounded-xl px-3 py-2 code-font" /></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-stone-100 border border-stone-200 text-xs text-stone-600 flex flex-wrap items-center justify-between gap-2">
               <span><b>💳 Pasarelas Online (Wompi / MercadoPago):</b> <span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-800 font-bold text-[10px]">Desactivado temporalmente (Sin comisiones)</span></span>
@@ -468,7 +466,6 @@
             <div><label id="lblVarSecondary" class="font-bold block mb-1">Colores (Nombre:#HEX) *</label><input id="pVariantsSecondary" oninput="if(document.getElementById('pUseVariantStock').checked)buildVariantMatrixUI()" type="text" class="w-full bg-white border rounded-xl px-3 py-2" /></div>
           </div>
 
-          <!-- VARIANT STOCK MATRIX -->
           <div class="pt-2 border-t border-stone-200 space-y-2">
             <label class="flex items-center gap-2 font-bold text-stone-800 cursor-pointer">
               <input id="pUseVariantStock" type="checkbox" onchange="toggleVariantStockMatrix()" class="rounded accent-violet-700" />
@@ -607,14 +604,9 @@
 
       const DEFAULT_SHARED_DB = {
         storeProfile: DEFAULT_STORE_PROFILE,
-        pricingCfg: { taxPct:5.0, paymentGatewayPct:2.5, packagingCop:2500, giftWrapFeeCop:4000, shipLocalCop:7000, shipNationalCop:13500, shipRemoteCop:19500, freeShippingThresholdCop:160000, codFeeCop:5000, whatsappNumber:'573052746651', whatsappWebhookUrl:'', geminiApiKey:'', seasonMode:'auto' },
+        pricingCfg: { taxPct:5.0, paymentGatewayPct:2.5, packagingCop:2500, giftWrapFeeCop:4000, shipLocalCop:7000, shipNationalCop:13500, shipRemoteCop:19500, freeShippingThresholdCop:160000, codFeeCop:5000, whatsappNumber:'573052746651', whatsappWebhookUrl:'', aiProxyUrl:'', seasonMode:'auto' },
         products: DEFAULT_PRODUCTS, users: {}, orders: [], tickets: [], demandTrends: []
       };
-      const DEFAULT_STAFF = [
-        { user:'admin', pin:'tienda2026', name:'Gerencia Tienda', role:'ADMIN', active:true },
-        { user:'ventas1', pin:'mostrador1', name:'Asesora Laura (Mostrador & Vitrina)', role:'AUX', active:true },
-        { user:'bodega1', pin:'despachos1', name:'Auxiliar Julián (Empaque & Envíos)', role:'AUX', active:true }
-      ];
 
       function cleanPaymentAccountsText(raw, wa) {
         let s = String(raw || '').trim();
@@ -645,13 +637,33 @@
         try {
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           if (syncChannel) syncChannel.postMessage({ type:'STAFF_UPDATED' });
-          if (window.CloudSync) window.CloudSync.pushAllFromLocal(db);
         } catch (e) {
           showToast('Espacio local lleno: reduce cantidad o peso de fotos.', 'error');
         }
       }
-      function loadStaff() { try { const r = localStorage.getItem(STAFF_AUTH_KEY); if (!r) { localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(DEFAULT_STAFF)); return JSON.parse(JSON.stringify(DEFAULT_STAFF)); } return JSON.parse(r); } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STAFF)); } }
-      function saveStaff() { try { localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(staffAccounts)); if (window.CloudSync) window.CloudSync.pushStaff(staffAccounts); } catch (e) {} }
+      function loadStaff() {
+        try { const r = localStorage.getItem(STAFF_AUTH_KEY); return r ? JSON.parse(r) : []; }
+        catch (e) { return []; }
+      }
+
+      function cloudErr(err, label) {
+        console.warn(label || 'Cloud error:', err);
+        showToast(`${label || 'Error en la nube'}: ${err?.message || 'Revisa permisos'}`, 'error');
+      }
+
+      function computePrice(prod) {
+        if (!prod.costCop && typeof prod.salePrice === 'number' && prod.salePrice > 0) {
+          const reg = typeof prod.regularSale === 'number' && prod.regularSale > 0 ? prod.regularSale : prod.salePrice;
+          return { unitCost: 0, regularSale: reg, unitSale: prod.salePrice, promoPct: Math.min(45, Math.max(0, parseFloat(prod.promoPct) || 0)) };
+        }
+        const c=db.pricingCfg, uc=Math.ceil((parseFloat(prod.costCop)||40000)*(1+((parseFloat(c.taxPct)||0)+(parseFloat(c.paymentGatewayPct)||0))/100)+(parseFloat(c.packagingCop)||0)), rate=TIER_RATES[prod.tier]||42, reg=Math.ceil((uc*(1+rate/100))/500)*500, pp=Math.min(45,Math.max(0,parseFloat(prod.promoPct)||0));
+        return { unitCost:uc, regularSale:reg, unitSale:pp>0?Math.ceil((reg*(1-pp/100))/500)*500:reg, promoPct:pp };
+      }
+
+      function withPublicPrices(prod) {
+        const pr = computePrice(prod);
+        return Object.assign({}, prod, { salePrice: pr.unitSale, regularSale: pr.regularSale });
+      }
 
       let db = loadDB(), staffAccounts = loadStaff(), activeStaff = null, currentSection = 'orders', confirmDeleteId = null, posCart = [], selectedThemeDraft = db.storeProfile.themeColor || 'mshop', activeTopTask = 'todo_prep';
       let modalPhotos = [], activeAdminPhotoIdx = 0, draftVariantStock = {};
@@ -661,7 +673,6 @@
       function sortOldestFirst(arr) { return [...arr].sort((a,b) => parseDateMs(a.createdAt||a.lastRequestedAt, a.createdTs) - parseDateMs(b.createdAt||b.lastRequestedAt, b.createdTs)); }
       function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
       function parseColorToken(raw) { const p = String(raw||'').split(':'); return { name:(p[0]||'').trim(), hex:(p[1]||'').trim() }; }
-      function computePrice(prod) { const c=db.pricingCfg, uc=Math.ceil((parseFloat(prod.costCop)||40000)*(1+((parseFloat(c.taxPct)||0)+(parseFloat(c.paymentGatewayPct)||0))/100)+(parseFloat(c.packagingCop)||0)), rate=TIER_RATES[prod.tier]||42, reg=Math.ceil((uc*(1+rate/100))/500)*500, pp=Math.min(45,Math.max(0,parseFloat(prod.promoPct)||0)); return { unitCost:uc, regularSale:reg, unitSale:pp>0?Math.ceil((reg*(1-pp/100))/500)*500:reg, promoPct:pp }; }
       function formatCOP(n) { return '$' + Math.round(n||0).toLocaleString('es-CO') + ' COP'; }
       function showToast(msg, type='success') { const box=document.getElementById('toastContainer'), el=document.createElement('div'); el.className=`pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-2 ${type==='info'?'bg-stone-900 text-white':(type==='warn'?'bg-amber-400 text-stone-950':(type==='error'?'bg-rose-600 text-white':'bg-emerald-700 text-white'))}`; el.innerHTML=`<i class="fa-solid fa-bell"></i><span>${msg}</span>`; box.appendChild(el); setTimeout(()=>el.remove(),3300); }
 
@@ -694,8 +705,41 @@
         }
       }
 
-      window.addEventListener('storage', (e) => { if (e.key === DB_KEY) { db = loadDB(); applyBrandTheme(); if (activeStaff) renderAll(); showToast('Datos sincronizados', 'info'); } });
-      if (syncChannel) syncChannel.onmessage = () => { db = loadDB(); applyBrandTheme(); if (activeStaff) renderAll(); };
+      window.addEventListener('storage', (e) => {
+        if (e.key === DB_KEY || e.key === STAFF_AUTH_KEY || e.key === TALENT_KEY) {
+          db = loadDB();
+          staffAccounts = loadStaff();
+          talentOrg = loadTalent();
+          applyBrandTheme();
+          if (activeStaff) renderAll();
+        }
+      });
+      if (syncChannel) syncChannel.onmessage = () => { db = loadDB(); staffAccounts = loadStaff(); applyBrandTheme(); if (activeStaff) renderAll(); };
+
+      // FIREBASE AUTH EVENT LISTENER (sync-nube.js)
+      window.addEventListener('cloudsync:staffAuth', (e) => {
+        const d = e.detail || {};
+        if (!d.user) {
+          activeStaff = null;
+          document.getElementById('workspaceScreen').classList.add('hidden');
+          document.getElementById('loginScreen').classList.remove('hidden');
+          if (d.error) {
+            const err = document.getElementById('loginError');
+            err.textContent = d.error;
+            err.classList.remove('hidden');
+          }
+          return;
+        }
+        const alreadySame = activeStaff && activeStaff.uid === d.user.uid;
+        activeStaff = d.user;
+        db = loadDB();
+        staffAccounts = loadStaff();
+        talentOrg = loadTalent();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('workspaceScreen').classList.remove('hidden');
+        if (!alreadySame) currentSection = 'orders';
+        renderAll();
+      });
 
       function applyBrandTheme() {
         const sp = db.storeProfile || DEFAULT_STORE_PROFILE, pal = THEME_PALETTES[sp.themeColor] || THEME_PALETTES.mshop;
@@ -730,9 +774,14 @@
         return getOrderPaymentStatus(o) !== 'Confirmado';
       }
       function requiresStorePaymentBeforeDelivery(o) { return !!(o && /en tienda/i.test(o.paymentMethod || '') && getOrderPaymentStatus(o) !== 'Confirmado'); }
-      function saveStorePaymentAccounts() {
+      async function saveStorePaymentAccounts() {
         db.storeProfile.paymentAccountsText = cleanPaymentAccountsText(document.getElementById('payAccountsConfigInp')?.value, db.pricingCfg.whatsappNumber);
-        saveDB(); showToast('Cuentas guardadas.', 'success');
+        saveDB();
+        if (window.CloudSync?.pushStoreProfile) {
+          try { await window.CloudSync.pushStoreProfile(db.storeProfile, db.pricingCfg.seasonMode); }
+          catch (err) { cloudErr(err, 'No se pudo guardar en nube'); return; }
+        }
+        showToast('Cuentas guardadas.', 'success');
       }
       function confirmOrderPayment(orderId, inpId) {
         const o = db.orders.find(x => x.orderId === orderId); if (!o || !activeStaff) return;
@@ -740,26 +789,63 @@
         o.paymentStatus = 'Confirmado'; o.paymentVerifiedBy = activeStaff.name; o.paymentVerifiedAt = stamp;
         if (refVal) o.paymentAdminRef = refVal;
         o.notes = `${o.notes ? o.notes + ' | ' : ''}💳 Pago confirmado (${stamp}) por ${activeStaff.name}${refVal ? ` [Ref: ${refVal}]` : ''}`;
-        saveDB(); renderAll(); showToast(`¡Pago de ${orderId} CONFIRMADO!`, 'success');
+        saveDB();
+        window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error actualizando pago'));
+        renderAll(); showToast(`¡Pago de ${orderId} CONFIRMADO!`, 'success');
       }
       function rejectOrderPayment(orderId) {
         const o = db.orders.find(x => x.orderId === orderId); if (!o || !activeStaff) return;
         const stamp = formatNowStamp(); o.paymentStatus = 'Rechazado'; o.paymentVerifiedBy = activeStaff.name; o.paymentVerifiedAt = stamp;
         o.notes = `${o.notes ? o.notes + ' | ' : ''}❌ Pago NO recibido (${stamp}) por ${activeStaff.name}`;
-        saveDB(); renderAll(); showToast(`Pago marcado como no recibido.`, 'warn');
+        saveDB();
+        window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error actualizando pago'));
+        renderAll(); showToast(`Pago marcado como no recibido.`, 'warn');
       }
 
-      // AUTH
-      function quickLogin(u, p) { document.getElementById('loginUser').value = u; document.getElementById('loginPin').value = p; loginStaff(); }
-      function loginStaff() {
-        const u = (document.getElementById('loginUser').value||'').trim().toLowerCase(), p = (document.getElementById('loginPin').value||'').trim(), err = document.getElementById('loginError');
-        const found = staffAccounts.find(s => s.user.toLowerCase() === u && s.pin === p && s.active);
-        if (!found) { err.textContent = 'Usuario o PIN incorrecto.'; err.classList.remove('hidden'); return; }
-        err.classList.add('hidden'); activeStaff = found; currentSection = 'orders'; document.getElementById('loginPin').value = '';
-        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('workspaceScreen').classList.remove('hidden');
-        renderAll(); showToast(`Hola, ${found.name}`, 'success');
+      // AUTH (FIREBASE AUTH)
+      async function loginStaff() {
+        const u = (document.getElementById('loginUser').value||'').trim();
+        const p = (document.getElementById('loginPin').value||'').trim();
+        const err = document.getElementById('loginError');
+        const btn = document.getElementById('btnLoginStaff');
+        if (!u || !p) { err.textContent = 'Ingresa tu usuario/correo y contraseña.'; err.classList.remove('hidden'); return; }
+        if (!window.CloudSync?.signInStaff) { err.textContent = 'Error cargando sync-nube.js / Firebase Auth.'; err.classList.remove('hidden'); return; }
+
+        err.classList.add('hidden');
+        btn.disabled = true; btn.textContent = 'Verificando...';
+        try {
+          const res = await window.CloudSync.signInStaff(u, p);
+          if (!res.ok) {
+            err.textContent = res.error || 'Usuario o contraseña incorrectos.';
+            err.classList.remove('hidden');
+            return;
+          }
+          activeStaff = res.staff;
+          currentSection = 'orders';
+          document.getElementById('loginPin').value = '';
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('workspaceScreen').classList.remove('hidden');
+          if (activeStaff.role === 'ADMIN' && window.CloudSync.seedInitialCatalogIfEmpty) {
+            const seedCopy = JSON.parse(JSON.stringify(db));
+            seedCopy.products = (seedCopy.products || []).map(withPublicPrices);
+            window.CloudSync.seedInitialCatalogIfEmpty(seedCopy).catch(() => {});
+          }
+          renderAll();
+          showToast(`Hola, ${activeStaff.name}`, 'success');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Entrar al Panel de la Tienda';
+        }
       }
-      function logoutStaff() { activeStaff = null; document.getElementById('vaultContent')?.classList.add('hidden'); document.getElementById('workspaceScreen').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
+
+      async function logoutStaff() {
+        activeStaff = null;
+        document.getElementById('vaultContent')?.classList.add('hidden');
+        document.getElementById('workspaceScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        if (window.CloudSync?.signOutStaff) {
+          try { await window.CloudSync.signOutStaff(); } catch (e) {}
+        }
+      }
 
       const SECTION_META = {
         orders: { title:'Pedidos, Pagos, Domicilios y Recogidas', sub:'Confirma el pago como tarea obligatoria antes de despachar, alista por estante y envía guías por WhatsApp' },
@@ -792,8 +878,9 @@
         const isAdmin = activeStaff.role === 'ADMIN';
         document.getElementById('sideStaffName').textContent = activeStaff.name;
         const rBadge = document.getElementById('sideStaffRole');
-        rBadge.textContent = isAdmin ? 'GERENCIA / ADMIN' : 'ASESOR DE TIENDA';
-        rBadge.className = isAdmin ? 'inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold' : 'inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold';
+        if (isAdmin) { rBadge.textContent = 'GERENCIA / ADMIN'; rBadge.className = 'inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold'; }
+        else if (activeStaff.role === 'DOMI') { rBadge.textContent = 'DOMICILIARIO'; rBadge.className = 'inline-block text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold'; }
+        else { rBadge.textContent = 'ASESOR DE TIENDA'; rBadge.className = 'inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold'; }
         document.getElementById('menu-admin').classList.toggle('hidden', !isAdmin);
         if (!isAdmin && currentSection === 'admin') currentSection = 'orders';
         const meta = SECTION_META[currentSection] || SECTION_META.orders;
@@ -862,7 +949,15 @@
         return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${m.c}">${m.t}</span>`;
       }
       function isTodoOrderStatus(st) { return ['Pendiente','En Preparación','Solicitud Cambio','Listo / Despachado'].includes(st); }
-      function toggleItemPicked(orderId, idx) { const o = db.orders.find(x => x.orderId === orderId); if (o?.items?.[idx]) { o.items[idx].picked = !o.items[idx].picked; saveDB(); renderOrders(); } }
+      function toggleItemPicked(orderId, idx) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (o?.items?.[idx]) {
+          o.items[idx].picked = !o.items[idx].picked;
+          saveDB();
+          window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error guardando ítem'));
+          renderOrders();
+        }
+      }
       function advanceOrderTask(orderId) {
         const o = db.orders.find(x => x.orderId === orderId); if (!o || !activeStaff) return;
         if (o.status === 'Pendiente' || o.status === 'Solicitud Cambio') setOrderStatus(orderId, 'En Preparación');
@@ -958,23 +1053,35 @@
         o.carrier=document.getElementById(`carrier-${oid}`)?.value||'Servientrega'; o.trackingGuide=g; setOrderStatus(oid,'Listo / Despachado');
       }
       function adjustStockForOrder(order, restore) {
-        if(!order||!Array.isArray(order.items)) return;
+        const affected = [];
+        if(!order||!Array.isArray(order.items)) return affected;
         if(restore&&order.stockDeducted){
-          order.items.forEach(it=>{ const p=db.products.find(x=>x.id===it.productId||x.sku===it.sku); if(p) adjustProductVariantStock(p, it.variant, +(parseInt(it.qty,10)||1)); });
+          order.items.forEach(it=>{ const p=db.products.find(x=>x.id===it.productId||x.sku===it.sku); if(p){ adjustProductVariantStock(p, it.variant, +(parseInt(it.qty,10)||1)); if(!affected.some(a=>a.id===p.id)) affected.push(p); } });
           order.stockDeducted=false;
         } else if(!restore&&!order.stockDeducted){
-          order.items.forEach(it=>{ const p=db.products.find(x=>x.id===it.productId||x.sku===it.sku); if(p) adjustProductVariantStock(p, it.variant, -(parseInt(it.qty,10)||1)); });
+          order.items.forEach(it=>{ const p=db.products.find(x=>x.id===it.productId||x.sku===it.sku); if(p){ adjustProductVariantStock(p, it.variant, -(parseInt(it.qty,10)||1)); if(!affected.some(a=>a.id===p.id)) affected.push(p); } });
           order.stockDeducted=true;
         }
+        return affected;
       }
       function setOrderStatus(oid, st) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o||!activeStaff) return;
         if(st==='Listo / Despachado'&&requiresPrepaidVerification(o)){ showToast('🔒 Confirma primero el pago antes de despachar.','warn'); return; }
         if(st==='Entregado'&&(requiresPrepaidVerification(o)||requiresStorePaymentBeforeDelivery(o))){ showToast('🔒 Confirma el pago antes de marcar Entregado.','warn'); return; }
-        if(st==='Cancelado'||st==='Devuelto') adjustStockForOrder(o,true); else adjustStockForOrder(o,false);
+        const affectedProds = (st==='Cancelado'||st==='Devuelto') ? adjustStockForOrder(o,true) : adjustStockForOrder(o,false);
         o.status=st; o.handledBy=activeStaff.name;
-        if(st==='Entregado'&&o.userEmail&&!o.rewardGranted&&db.users[o.userEmail]){ db.users[o.userEmail].completedPurchases=(db.users[o.userEmail].completedPurchases||0)+1; db.users[o.userEmail].spinsAvailable=(db.users[o.userEmail].spinsAvailable||0)+1; o.rewardGranted=true; }
-        saveDB(); renderAll(); showToast(`Pedido ${oid}: ${st}`,'success');
+        let updatedUserKey = null;
+        if(st==='Entregado'&&o.userEmail&&!o.rewardGranted&&db.users[o.userEmail]){
+          db.users[o.userEmail].completedPurchases=(db.users[o.userEmail].completedPurchases||0)+1;
+          db.users[o.userEmail].spinsAvailable=(db.users[o.userEmail].spinsAvailable||0)+1;
+          o.rewardGranted=true;
+          updatedUserKey = o.userEmail;
+        }
+        saveDB();
+        window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error actualizando pedido'));
+        affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
+        if (updatedUserKey) window.CloudSync?.pushClubUser(updatedUserKey, db.users[updatedUserKey]).catch(() => {});
+        renderAll(); showToast(`Pedido ${oid}: ${st}`,'success');
       }
       function openPrintableSlip(oid) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o) return; const sp=db.storeProfile;
@@ -1021,9 +1128,14 @@
         if(!posCart.length){ showToast('Agrega al menos 1 producto.','warn'); return; }
         const s=window.__posSummary||{sub:0,discCop:0,total:0,cost:0}, now=new Date(), stamp=formatNowStamp(now);
         const orderId=`POS-${now.toISOString().slice(0,10).replace(/-/g,'')}-${Math.floor(100+Math.random()*900)}`, paymentRef=`REF-PAY-${Math.floor(100000+Math.random()*899999)}`;
-        const items=posCart.map(ci=>{const p=db.products.find(x=>x.id===ci.productId), pr=computePrice(p); adjustProductVariantStock(p, ci.variant, -ci.qty); return {productId:p.id,sku:p.sku,shelf:p.shelf||'Mostrador',name:p.name,variant:ci.variant,customText:'',qty:ci.qty,weightKg:p.weightKg||0.4,unitPrice:pr.unitSale,unitCost:pr.unitCost};});
-        db.orders.push({ orderId, paymentRef, createdAt:stamp, createdTs:now.getTime(), customerName:(document.getElementById('posClientName').value||'').trim()||'Cliente Mostrador', customerContact:(document.getElementById('posClientPhone').value||'').trim()||'Mostrador', deliveryType:'pos', shippingCity:db.storeProfile.cityBase, shippingAddress:'Mostrador Físico', paymentMethod:document.getElementById('posPayMethod').value, paymentStatus:'Confirmado', paymentVerifiedBy:activeStaff?.name||'Mostrador', paymentVerifiedAt:stamp, carrier:'Mostrador', trackingGuide:'', userEmail:null, isGuest:true, isGift:false, status:'Entregado', stockDeducted:true, items, subtotal:s.sub, discountCop:s.discCop, shippingCop:0, codFeeCop:0, giftFeeCop:0, totalCop:s.total, totalCostCop:s.cost, netProfitCop:Math.max(0,s.total-s.cost), rewardGranted:false, handledBy:activeStaff?.name||'Caja', notes:'Venta mostrador.' });
-        saveDB(); posCart=[]; document.getElementById('posClientName').value=''; document.getElementById('posClientPhone').value=''; document.getElementById('posManualDiscPct').value=''; renderAll(); openPrintableSlip(orderId); showToast('¡Venta registrada!','success');
+        const affectedProds = [];
+        const items=posCart.map(ci=>{const p=db.products.find(x=>x.id===ci.productId), pr=computePrice(p); adjustProductVariantStock(p, ci.variant, -ci.qty); if(!affectedProds.some(a=>a.id===p.id)) affectedProds.push(p); return {productId:p.id,sku:p.sku,shelf:p.shelf||'Mostrador',name:p.name,variant:ci.variant,customText:'',qty:ci.qty,weightKg:p.weightKg||0.4,unitPrice:pr.unitSale,unitCost:pr.unitCost};});
+        const newOrder = { orderId, paymentRef, ownerUid: activeStaff?.uid || '', createdAt:stamp, createdTs:now.getTime(), customerName:(document.getElementById('posClientName').value||'').trim()||'Cliente Mostrador', customerContact:(document.getElementById('posClientPhone').value||'').trim()||'Mostrador', deliveryType:'pos', shippingCity:db.storeProfile.cityBase, shippingAddress:'Mostrador Físico', paymentMethod:document.getElementById('posPayMethod').value, paymentStatus:'Confirmado', paymentVerifiedBy:activeStaff?.name||'Mostrador', paymentVerifiedAt:stamp, carrier:'Mostrador', trackingGuide:'', userEmail:null, isGuest:true, isGift:false, status:'Entregado', stockDeducted:true, items, subtotal:s.sub, discountCop:s.discCop, shippingCop:0, codFeeCop:0, giftFeeCop:0, totalCop:s.total, totalCostCop:s.cost, netProfitCop:Math.max(0,s.total-s.cost), rewardGranted:false, handledBy:activeStaff?.name||'Caja', notes:'Venta mostrador.' };
+        db.orders.push(newOrder);
+        saveDB();
+        window.CloudSync?.pushOrderFromStaff(newOrder).catch(err => cloudErr(err, 'Error guardando venta POS'));
+        affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
+        posCart=[]; document.getElementById('posClientName').value=''; document.getElementById('posClientPhone').value=''; document.getElementById('posManualDiscPct').value=''; renderAll(); openPrintableSlip(orderId); showToast('¡Venta registrada!','success');
       }
 
       // MULTI-PHOTO WEBP SMART OPTIMIZER
@@ -1207,7 +1319,9 @@
         } else {
           p.stock=Math.max(0,(parseInt(p.stock,10)||0)+d);
         }
-        saveDB(); renderAll();
+        saveDB();
+        window.CloudSync?.pushProductStockOnly(p).catch(err => cloudErr(err, 'Error actualizando stock'));
+        renderAll();
       }
       function renderProducts() {
         const q=(document.getElementById('prodSearchInp')?.value||'').trim().toLowerCase(), cat=document.getElementById('prodCatFilter')?.value||'all', vis=document.getElementById('prodVisFilter')?.value||'all';
@@ -1246,7 +1360,7 @@
         document.getElementById('pImageFit').value = p?.imageFit || 'cover';
         renderAdminGallery('');
 
-        document.getElementById('pCostCop').value=p?p.costCop:''; document.getElementById('pTier').value=p?.tier||'estandar'; document.getElementById('pPromoPct').value=p?(p.promoPct||0):0; previewModalPrice(); document.getElementById('productModal').classList.remove('hidden');
+        document.getElementById('pCostCop').value=p?(p.costCop||''):''; document.getElementById('pTier').value=p?.tier||'estandar'; document.getElementById('pPromoPct').value=p?(p.promoPct||0):0; previewModalPrice(); document.getElementById('productModal').classList.remove('hidden');
       }
       function closeProductModal() { window.__convertingTrendId=null; document.getElementById('productModal').classList.add('hidden'); }
       function previewModalPrice() { const c=parseFloat(document.getElementById('pCostCop').value); const o=document.getElementById('pPreviewCop'); if(isNaN(c)||c<=0){o.textContent='$0 COP';return;} o.textContent=formatCOP(computePrice({costCop:c,tier:document.getElementById('pTier').value,promoPct:parseFloat(document.getElementById('pPromoPct').value)||0}).unitSale); }
@@ -1263,12 +1377,41 @@
           finalStock = Object.values(finalVariantStock).reduce((a, n) => a + Math.max(0, parseInt(n, 10) || 0), 0);
         }
         const data={ name, category:document.getElementById('pCat').value, archetype:document.getElementById('pArchetype').value, sku:(document.getElementById('pSku').value||'MS-01').trim().toUpperCase(), stock:finalStock, variantStock:finalVariantStock, shelf:(document.getElementById('pShelf').value||'').trim()||'Bodega', brand:(document.getElementById('pBrand').value||'').trim()||db.storeProfile.storeName, weightKg:Math.max(0.05,parseFloat(document.getElementById('pWeight').value)||0.4), variantsPrimary:(document.getElementById('pVariantsPrimary').value||'Única').split(',').map(s=>s.trim()).filter(Boolean), variantsSecondary:(document.getElementById('pVariantsSecondary').value||'Clásico:#D4CFE6').split(',').map(s=>s.trim()).filter(Boolean), allowCustomText:document.getElementById('pAllowCustomText').checked, customPrompt:(document.getElementById('pCustomPrompt').value||'').trim(), customSpecs:{s1:document.getElementById('pSpec1').value,s2:document.getElementById('pSpec2').value,s3:document.getElementById('pSpec3').value,s4:document.getElementById('pSpec4').value}, specs, badge:(document.getElementById('pBadge').value||'').trim()||'En Tienda', image:finalImg, extraImages:finalExtra, imageFit:finalFit, costCop, tier:document.getElementById('pTier').value, promoPct:Math.min(45,Math.max(0,parseFloat(document.getElementById('pPromoPct').value)||0)), icon:'fa-solid fa-bag-shopping' };
-        if(id){ const ex=db.products.find(x=>x.id===id); if(ex) Object.assign(ex,data); showToast('Producto actualizado.','success'); }
-        else { const nid='art-'+Date.now().toString(36); db.products.unshift(Object.assign({id:nid,active:true},data)); if(window.__convertingTrendId){const tr=db.demandTrends.find(t=>t.id===window.__convertingTrendId); if(tr){tr.status='Publicado';tr.linkedProductId=nid;tr.linkedPriceCop=computePrice(data).unitSale;}} showToast('Producto publicado.','success'); }
-        saveDB(); closeProductModal(); renderAll();
+        let savedProd = null, updatedTrend = null;
+        if(id){
+          const ex=db.products.find(x=>x.id===id);
+          if(ex){ Object.assign(ex,data); savedProd = ex; }
+          showToast('Producto actualizado.','success');
+        } else {
+          const nid='art-'+Date.now().toString(36);
+          savedProd = Object.assign({id:nid,active:true},data);
+          db.products.unshift(savedProd);
+          if(window.__convertingTrendId){
+            const tr=db.demandTrends.find(t=>t.id===window.__convertingTrendId);
+            if(tr){ tr.status='Publicado'; tr.linkedProductId=nid; tr.linkedPriceCop=computePrice(data).unitSale; updatedTrend = tr; }
+          }
+          showToast('Producto publicado.','success');
+        }
+        saveDB();
+        if (savedProd) window.CloudSync?.pushProduct(withPublicPrices(savedProd)).catch(err => cloudErr(err, 'Error guardando producto'));
+        if (updatedTrend) window.CloudSync?.pushTrendAndLead(updatedTrend, null).catch(() => {});
+        closeProductModal(); renderAll();
       }
-      function toggleProdVis(id) { const p=db.products.find(x=>x.id===id); if(p){ p.active=p.active===false?true:false; saveDB(); renderAll(); } }
-      function removeProduct(id) { if(confirmDeleteId!==id){ confirmDeleteId=id; renderProducts(); setTimeout(()=>{if(confirmDeleteId===id){confirmDeleteId=null;renderProducts();}},3500); return; } confirmDeleteId=null; db.products=db.products.filter(x=>x.id!==id); saveDB(); renderAll(); showToast('Eliminado.','info'); }
+      function toggleProdVis(id) {
+        const p=db.products.find(x=>x.id===id);
+        if(p){
+          p.active=p.active===false?true:false;
+          saveDB();
+          window.CloudSync?.pushProduct(withPublicPrices(p)).catch(err => cloudErr(err, 'Error cambiando visibilidad'));
+          renderAll();
+        }
+      }
+      function removeProduct(id) {
+        if(confirmDeleteId!==id){ confirmDeleteId=id; renderProducts(); setTimeout(()=>{if(confirmDeleteId===id){confirmDeleteId=null;renderProducts();}},3500); return; }
+        confirmDeleteId=null; db.products=db.products.filter(x=>x.id!==id); saveDB();
+        window.CloudSync?.deleteProduct(id).catch(err => cloudErr(err, 'Error eliminando producto'));
+        renderAll(); showToast('Eliminado.','info');
+      }
 
       // CUSTOMIZER
       function renderCustomizeSection() {
@@ -1282,13 +1425,24 @@
       function pickThemeColor(k) { selectedThemeDraft=k; renderThemePickerButtons(); }
       function saveStoreCustomization() {
         const sp=db.storeProfile; sp.storeName=(document.getElementById('custStoreName').value||'').trim()||'Millon Shopping'; sp.tagline=(document.getElementById('custTagline').value||'').trim(); sp.promoTopText=(document.getElementById('custPromoTop').value||'').trim(); sp.clubOtpMode=document.getElementById('custClubOtpMode').value||'instant'; sp.themeColor=selectedThemeDraft; sp.cityBase=(document.getElementById('custCityBase').value||'').trim(); sp.physicalAddress=(document.getElementById('custAddress').value||'').trim(); sp.storeHours=(document.getElementById('custHours').value||'').trim(); sp.allowPickup=document.getElementById('custAllowPickup').checked; sp.allowCOD=document.getElementById('custAllowCOD').checked; sp.allowGiftWrap=document.getElementById('custAllowGift').checked; db.pricingCfg.seasonMode=document.getElementById('custSeasonMode').value||'auto';
-        saveDB(); applyBrandTheme(); renderAll(); showToast('¡Identidad actualizada en todos los portales!','success');
+        saveDB();
+        window.CloudSync?.pushStoreProfile(sp, db.pricingCfg.seasonMode).catch(err => cloudErr(err, 'Error guardando identidad'));
+        applyBrandTheme(); renderAll(); showToast('¡Identidad actualizada en todos los portales!','success');
       }
 
       // TRENDS
       function trendScore(t) { return ((t.explicitVotes||0)*3)+(t.searchMisses||0); }
       function toggleManualTrendBox() { document.getElementById('manualTrendBox')?.classList.toggle('hidden'); }
-      function addManualTrend() { const title=(document.getElementById('manTrendTitle').value||'').trim(); if(!title) return; const now=new Date(), st=formatNowStamp(now); db.demandTrends.push({id:'trd-'+Date.now().toString(36),normKey:title.toLowerCase(),title,platform:document.getElementById('manTrendSpec').value||'Encargo',category:'ropa',explicitVotes:1,searchMisses:0,status:'Pendiente',linkedProductId:null,linkedPriceCop:0,createdAt:st,createdTs:now.getTime(),lastRequestedAt:st,leads:document.getElementById('manTrendLead').value?[{name:'Cliente',contact:document.getElementById('manTrendLead').value,budgetCop:0,note:'',date:st.slice(0,10)}]:[]}); saveDB(); document.getElementById('manualTrendBox').classList.add('hidden'); renderAll(); }
+      function addManualTrend() {
+        const title=(document.getElementById('manTrendTitle').value||'').trim(); if(!title) return;
+        const now=new Date(), st=formatNowStamp(now);
+        const leadPhone = (document.getElementById('manTrendLead').value||'').trim();
+        const leadObj = leadPhone ? {name:'Cliente',contact:leadPhone,budgetCop:0,note:'',date:st.slice(0,10)} : null;
+        const tr = {id:'trd-'+Date.now().toString(36),normKey:title.toLowerCase(),title,platform:document.getElementById('manTrendSpec').value||'Encargo',category:'ropa',explicitVotes:1,searchMisses:0,status:'Pendiente',linkedProductId:null,linkedPriceCop:0,createdAt:st,createdTs:now.getTime(),lastRequestedAt:st,leads:leadObj?[leadObj]:[]};
+        db.demandTrends.push(tr); saveDB();
+        window.CloudSync?.pushTrendAndLead(tr, leadObj).catch(err => cloudErr(err, 'Error guardando encargo'));
+        document.getElementById('manualTrendBox').classList.add('hidden'); renderAll();
+      }
       function convertTrendToProduct(id) { const tr=(db.demandTrends||[]).find(x=>x.id===id); if(!tr) return; openProductModal(null); window.__convertingTrendId=id; document.getElementById('pName').value=tr.title; autofillRetailProduct(); }
       function renderTrendsSection() {
         const all=(db.demandTrends||[]).filter(t=>t.status!=='Descartado'), pf=sortOldestFirst(all.filter(t=>t.status!=='Publicado'));
@@ -1304,44 +1458,60 @@
         const list=db.tickets.filter(t=>f==='OPEN'?t.status!=='Resuelto':(f==='Resuelto'?t.status==='Resuelto':true));
         document.getElementById('ticketsContainer').innerHTML=list.map(t=>`<div class="p-4 rounded-2xl bg-white border shadow-sm space-y-2 text-xs"><div class="flex justify-between"><span class="code-font font-bold text-amber-800">${esc(t.ticketId)} • ${esc(t.paymentRef)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status==='Resuelto'?'bg-emerald-100 text-emerald-800':'bg-orange-100 text-orange-800'}">${esc(t.status)}</span></div><div class="font-extrabold">${esc(t.type)}</div><div class="text-stone-600">${esc(t.reason)}</div>${t.status!=='Resuelto'?`<div class="flex justify-end gap-2 pt-2 border-t"><button onclick="approvePhysicalReturn('${t.ticketId}')" class="px-3 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 font-bold">Sumar Stock</button><button onclick="closeTicket('${t.ticketId}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Resolver</button></div>`:''}</div>`).join('')||`<div class="p-8 text-center text-xs text-stone-500 bg-white rounded-2xl border">Sin casos pendientes.</div>`;
       }
-      function closeTicket(id) { const t=db.tickets.find(x=>x.ticketId===id); if(t){t.status='Resuelto';saveDB();renderAll();} }
-      function approvePhysicalReturn(id) { const t=db.tickets.find(x=>x.ticketId===id); if(!t) return; t.status='Resuelto'; const o=db.orders.find(x=>x.paymentRef===t.paymentRef||x.orderId===t.orderId); if(o){adjustStockForOrder(o,true);o.status='Devuelto';} saveDB(); renderAll(); showToast('Devuelto al stock.','info'); }
+      function closeTicket(id) {
+        const t=db.tickets.find(x=>x.ticketId===id);
+        if(t){ t.status='Resuelto'; saveDB(); window.CloudSync?.pushTicket(t).catch(err => cloudErr(err, 'Error guardando caso')); renderAll(); }
+      }
+      function approvePhysicalReturn(id) {
+        const t=db.tickets.find(x=>x.ticketId===id); if(!t) return;
+        t.status='Resuelto';
+        const o=db.orders.find(x=>x.paymentRef===t.paymentRef||x.orderId===t.orderId);
+        let affectedProds = [];
+        if(o){ affectedProds = adjustStockForOrder(o,true); o.status='Devuelto'; }
+        saveDB();
+        window.CloudSync?.pushTicket(t).catch(() => {});
+        if (o) window.CloudSync?.pushOrderFromStaff(o).catch(() => {});
+        affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
+        renderAll(); showToast('Devuelto al stock.','info');
+      }
 
       // CUSTOMERS + 1-CLICK WHATSAPP OTP DISPATCH
       function activateClubUserManually(userKey) {
         const u = db.users?.[userKey]; if (!u) return;
         u.verified = true;
         if ((u.spinsAvailable||0) === 0 && (u.completedPurchases||0) === 0 && (u.spinsUsed||0) === 0) u.spinsAvailable = 1;
-        saveDB(); renderAll(); showToast(`Club VIP activado para ${u.name}`, 'success');
+        saveDB();
+        window.CloudSync?.pushClubUser(userKey, u).catch(err => cloudErr(err, 'Error activando cliente'));
+        renderAll(); showToast(`Club VIP activado para ${u.name}`, 'success');
       }
       function renderCustomers() {
-        const users=Object.values(db.users||{});
+        const entries=Object.entries(db.users||{});
         const sp=db.storeProfile;
-        document.getElementById('customersContainer').innerHTML=users.map(u=>{
-          const phone = String(u.phone || u.email || '').replace(/\D/g,'');
+        document.getElementById('customersContainer').innerHTML=entries.map(([key, u])=>{
+          const phone = String(u.phone || u.contactEmail || u.email || '').replace(/\D/g,'');
           const pending = u.verified === false;
           const waDigits = phone.length >= 10 ? (phone.startsWith('57') ? phone : '57' + phone) : '';
-          const otpTxt = `¡Hola *${u.name}*! 👋 Bienvenido/a al *Club VIP de ${sp.storeName}* ✨.\nTu código temporal de activación es: *${String(u.clubOtpCode||'').replace(/^VIP-/,'')}*\nInégrésalo en la tienda (válido 15 min) para desbloquear tu giro de descuento 🎁.`;
+          const otpTxt = `¡Hola *${u.name}*! 👋 Bienvenido/a al *Club VIP de ${sp.storeName}* ✨.\nTu código temporal de activación es: *${String(u.clubOtpCode||'').replace(/^VIP-/,'')}*\nIngrésalo en la tienda (válido 15 min) para desbloquear tu giro de descuento 🎁.`;
           const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(otpTxt)}` : '';
           return `<div class="p-4 rounded-2xl bg-white border ${pending?'border-amber-400 ring-1 ring-amber-200':'border-stone-200'} shadow-sm space-y-2.5 text-xs">
             <div class="flex justify-between items-start gap-2">
-              <div><b>${esc(u.name)}</b><div class="code-font text-[11px] text-stone-500">${esc(u.phone || u.email)}</div></div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${pending?'bg-amber-100 text-amber-900':'bg-emerald-100 text-emerald-800'}">${pending?'⏳ Por Verificar':'✓ Activo'}</span>
+              <div class="min-w-0"><b>${esc(u.name)}</b><div class="code-font text-[11px] text-stone-500 truncate">${esc(u.phone || u.contactEmail || key)}</div></div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${pending?'bg-amber-100 text-amber-900':'bg-emerald-100 text-emerald-800'}">${pending?'⏳ Por Verificar':'✓ Activo'}</span>
             </div>
             ${u.clubOtpCode ? `<div class="p-2 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between"><span class="text-[11px] text-stone-500">Código Temporal:</span><b class="code-font brand-text">${esc(u.clubOtpCode)}</b></div>` : ''}
             <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t"><div><div class="text-[10px] text-stone-500">Compras</div><b>${u.completedPurchases||0}</b></div><div><div class="text-[10px] text-amber-800">Giros</div><b>${u.spinsAvailable||0}</b></div><div><div class="text-[10px] text-emerald-800">Bono</div><b>${u.activeDiscountPct||0}%</b></div></div>
-            ${(pending || u.clubOtpCode) && waHref ? `<div class="flex gap-1.5 pt-1"><a href="${waHref}" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-center text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i> Enviar Código WA</a>${pending?`<button onclick="activateClubUserManually('${esc(u.email)}')" class="px-3 py-2 rounded-xl bg-stone-900 text-white font-bold text-[11px]">Activar</button>`:''}</div>` : ''}
+            ${(pending || u.clubOtpCode) && waHref ? `<div class="flex gap-1.5 pt-1"><a href="${waHref}" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-center text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i> Enviar Código WA</a>${pending?`<button onclick="activateClubUserManually('${esc(key)}')" class="px-3 py-2 rounded-xl bg-stone-900 text-white font-bold text-[11px]">Activar</button>`:''}</div>` : (pending ? `<button onclick="activateClubUserManually('${esc(key)}')" class="w-full py-2 rounded-xl bg-stone-900 text-white font-bold text-[11px]">Activar Club VIP</button>` : '')}
           </div>`;
         }).join('')||`<div class="col-span-full p-8 text-center text-xs text-stone-500 bg-white rounded-3xl border">Aún no hay miembros del Club.</div>`;
       }
 
       // TALENT
       const PULSE_OPTS=[{key:'flow',label:'🌟 Gran energía',cls:'bg-emerald-50 text-emerald-800 border-emerald-300'},{key:'balanced',label:'🌿 Enfocado',cls:'bg-sky-50 text-sky-800 border-sky-300'},{key:'intense',label:'⚡ Local lleno',cls:'bg-amber-50 text-amber-900 border-amber-300'},{key:'pause',label:'☕ En pausa',cls:'bg-rose-50 text-rose-800 border-rose-300'}];
-      const DEFAULT_TALENT={profiles:{admin:{role:'Gerencia',strengths:['Compras','Vitrina'],pdi:'Alianzas locales',pct:80,pulse:'flow',note:'Activo'}},okrs:[{id:'o1',title:'Entregas Rápidas y Seguras',kr:'100% pagos verificados antes de despachar',progress:90}],kudos:[]};
+      const DEFAULT_TALENT={profiles:{},okrs:[{id:'o1',title:'Entregas Rápidas y Seguras',kr:'100% pagos verificados antes de despachar',progress:90}],kudos:[]};
       function loadTalent(){try{const r=localStorage.getItem(TALENT_KEY);return r?Object.assign(JSON.parse(JSON.stringify(DEFAULT_TALENT)),JSON.parse(r)):JSON.parse(JSON.stringify(DEFAULT_TALENT));}catch(e){return JSON.parse(JSON.stringify(DEFAULT_TALENT));}}
-      function saveTalent(){try{localStorage.setItem(TALENT_KEY,JSON.stringify(talentOrg));if(window.CloudSync)window.CloudSync.pushTalent(talentOrg);}catch(e){}}
+      function saveTalent(){try{localStorage.setItem(TALENT_KEY,JSON.stringify(talentOrg));if(window.CloudSync?.pushTalent)window.CloudSync.pushTalent(talentOrg).catch(()=>{});}catch(e){}}
       let talentOrg=loadTalent();
-      function ensureProf(m){if(!talentOrg.profiles[m.user])talentOrg.profiles[m.user]={role:'Colaborador',strengths:['Servicio'],pdi:'Crecimiento',pct:50,pulse:'balanced',note:'Activo'};return talentOrg.profiles[m.user];}
+      function ensureProf(m){const k=m.user||m.uid;if(!talentOrg.profiles)talentOrg.profiles={};if(!talentOrg.profiles[k])talentOrg.profiles[k]={role:m.role||'Colaborador',strengths:['Servicio'],pdi:'Crecimiento',pct:50,pulse:'balanced',note:'Activo'};return talentOrg.profiles[k];}
       function setMyPulseState(k){if(!activeStaff)return;ensureProf(activeStaff).pulse=k;saveTalent();renderTalentSection();}
       function saveMyPulseNote(){if(!activeStaff)return;ensureProf(activeStaff).note=(document.getElementById('myPulseNoteInp').value||'').trim();saveTalent();renderTalentSection();}
       function toggleNewOkrForm(){document.getElementById('newOkrFormBox')?.classList.toggle('hidden');}
@@ -1349,36 +1519,108 @@
       function updateOkrProgress(id,d){const o=talentOrg.okrs.find(x=>x.id===id);if(o){o.progress=Math.min(100,Math.max(0,o.progress+d));saveTalent();renderTalentSection();}}
       function sendPeerKudos(){if(!activeStaff)return;const to=document.getElementById('kudosToSelect').value,badge=document.getElementById('kudosBadgeSelect').value,msg=(document.getElementById('kudosMsgInp').value||'').trim();if(!to||!msg)return;talentOrg.kudos.unshift({from:activeStaff.name,to,badge,msg,date:new Date().toISOString().slice(0,10)});document.getElementById('kudosMsgInp').value='';saveTalent();renderTalentSection();}
       function renderTalentSection(){
-        if(!activeStaff)return;const team=staffAccounts.filter(s=>s.active);team.forEach(ensureProf);
+        if(!activeStaff)return;
+        const activeTeam=staffAccounts.filter(s=>s.active);
+        const team=activeTeam.length?activeTeam:[activeStaff];
+        team.forEach(ensureProf);
         document.getElementById('btnAddOkrAdmin')?.classList.toggle('hidden',activeStaff.role!=='ADMIN');
-        document.getElementById('talentCultureSummaryBox').innerHTML=`<div class="flex justify-between"><span>Equipo:</span><b>${team.length}</b></div><div class="flex justify-between"><span>Kudos:</span><b class="text-amber-700">${talentOrg.kudos.length}</b></div>`;
+        document.getElementById('talentCultureSummaryBox').innerHTML=`<div class="flex justify-between"><span>Equipo:</span><b>${team.length}</b></div><div class="flex justify-between"><span>Kudos:</span><b class="text-amber-700">${(talentOrg.kudos||[]).length}</b></div>`;
         const my=ensureProf(activeStaff);document.getElementById('myPulseNoteInp').value=my.note||'';
         document.getElementById('myPulseButtons').innerHTML=PULSE_OPTS.map(o=>`<button type="button" onclick="setMyPulseState('${o.key}')" class="p-2.5 rounded-xl border text-left font-bold ${my.pulse===o.key?o.cls:'bg-stone-50 text-stone-600'}">${o.label}</button>`).join('');
-        document.getElementById('teamHarmonyList').innerHTML=team.map(m=>{const pf=talentOrg.profiles[m.user],po=PULSE_OPTS.find(x=>x.key===pf.pulse)||PULSE_OPTS[1];return `<div class="p-2.5 rounded-xl bg-stone-50 border flex justify-between items-center"><div><b>${esc(m.name)}</b><div class="text-[11px] text-stone-500">${esc(pf.note)}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${po.cls}">${po.label.split(' ')[0]}</span></div>`;}).join('');
-        document.getElementById('okrListContainer').innerHTML=talentOrg.okrs.map(o=>`<div class="p-3.5 rounded-2xl bg-stone-50 border space-y-2 text-xs"><div class="flex justify-between"><div><b>${esc(o.title)}</b><div class="text-[11px] text-stone-500">${esc(o.kr)}</div></div><div class="flex items-center gap-1"><button onclick="updateOkrProgress('${o.id}',-5)" class="w-6 h-6 rounded bg-white border font-bold">-</button><span class="w-9 text-center font-bold">${o.progress}%</span><button onclick="updateOkrProgress('${o.id}',5)" class="w-6 h-6 rounded bg-white border font-bold">+</button></div></div><div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full bg-emerald-600" style="width:${o.progress}%"></div></div></div>`).join('');
-        document.getElementById('talentProfilesGrid').innerHTML=team.map(m=>`<div class="p-4 rounded-2xl bg-stone-50 border text-xs space-y-1"><div class="font-extrabold">${esc(m.name)}</div><div class="brand-text font-semibold">${esc(talentOrg.profiles[m.user].role)}</div></div>`).join('');
+        document.getElementById('teamHarmonyList').innerHTML=team.map(m=>{const pf=ensureProf(m),po=PULSE_OPTS.find(x=>x.key===pf.pulse)||PULSE_OPTS[1];return `<div class="p-2.5 rounded-xl bg-stone-50 border flex justify-between items-center"><div><b>${esc(m.name)}</b><div class="text-[11px] text-stone-500">${esc(pf.note)}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${po.cls}">${po.label.split(' ')[0]}</span></div>`;}).join('');
+        document.getElementById('okrListContainer').innerHTML=(talentOrg.okrs||[]).map(o=>`<div class="p-3.5 rounded-2xl bg-stone-50 border space-y-2 text-xs"><div class="flex justify-between"><div><b>${esc(o.title)}</b><div class="text-[11px] text-stone-500">${esc(o.kr)}</div></div><div class="flex items-center gap-1"><button onclick="updateOkrProgress('${o.id}',-5)" class="w-6 h-6 rounded bg-white border font-bold">-</button><span class="w-9 text-center font-bold">${o.progress}%</span><button onclick="updateOkrProgress('${o.id}',5)" class="w-6 h-6 rounded bg-white border font-bold">+</button></div></div><div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full bg-emerald-600" style="width:${o.progress}%"></div></div></div>`).join('');
+        document.getElementById('talentProfilesGrid').innerHTML=team.map(m=>`<div class="p-4 rounded-2xl bg-stone-50 border text-xs space-y-1"><div class="font-extrabold">${esc(m.name)}</div><div class="brand-text font-semibold">${esc(ensureProf(m).role)}</div></div>`).join('');
         document.getElementById('kudosToSelect').innerHTML=team.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');
-        document.getElementById('kudosFeedContainer').innerHTML=talentOrg.kudos.map(k=>`<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs"><b>${esc(k.badge)}</b>: ${esc(k.from)} → ${esc(k.to)}: "${esc(k.msg)}"</div>`).join('');
+        document.getElementById('kudosFeedContainer').innerHTML=(talentOrg.kudos||[]).map(k=>`<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs"><b>${esc(k.badge)}</b>: ${esc(k.from)} → ${esc(k.to)}: "${esc(k.msg)}"</div>`).join('');
       }
 
-      // ADMIN
+      // ADMIN (FIREBASE AUTH STAFF DIRECTORY)
       function renderAdminSection(){
         if(!activeStaff||activeStaff.role!=='ADMIN')return;
-        document.getElementById('auxListContainer').innerHTML=staffAccounts.map((m,i)=>`<div class="p-3 rounded-xl bg-stone-50 border flex items-center justify-between text-xs"><div><b>${esc(m.name)}</b> <span class="code-font text-stone-500 ml-2">(${esc(m.user)} / ${esc(m.pin)})</span></div>${m.role!=='ADMIN'?`<button onclick="toggleAux(${i})" class="px-3 py-1 rounded-lg font-bold ${m.active?'bg-rose-100 text-rose-800':'bg-emerald-100 text-emerald-800'}">${m.active?'Desactivar':'Activar'}</button>`:'<span class="text-stone-400">Admin</span>'}</div>`).join('');
+        document.getElementById('auxListContainer').innerHTML=staffAccounts.map((m,i)=>{
+          const isSelf = m.uid && activeStaff.uid && m.uid === activeStaff.uid;
+          return `<div class="p-3 rounded-xl bg-stone-50 border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0"><b>${esc(m.name)}</b> <span class="px-1.5 py-0.5 rounded bg-stone-200 text-[10px] font-bold ml-1">${esc(m.role||'AUX')}</span><div class="code-font text-[11px] text-stone-500 mt-0.5">${esc(m.user||'')} • ${esc(m.email||'')}</div></div>
+            ${!isSelf && m.uid ? `<button onclick="toggleAux(${i})" class="px-3 py-1 rounded-lg font-bold ${m.active?'bg-rose-100 text-rose-800':'bg-emerald-100 text-emerald-800'}">${m.active?'Desactivar':'Activar'}</button>` : '<span class="text-stone-400 font-semibold">Tu cuenta</span>'}
+          </div>`;
+        }).join('') || `<div class="p-4 text-xs text-stone-400 text-center bg-stone-50 rounded-xl border border-dashed">Cargando staffDirectory desde Firebase...</div>`;
+
         const c=db.pricingCfg;
-        document.getElementById('cfgTax').value=c.taxPct; document.getElementById('cfgGateway').value=c.paymentGatewayPct||2.5; document.getElementById('cfgPackCop').value=c.packagingCop||2500; document.getElementById('cfgGiftFee').value=c.giftWrapFeeCop??4000; document.getElementById('cfgShipLocal').value=c.shipLocalCop||7000; document.getElementById('cfgShipNational').value=c.shipNationalCop||13500; document.getElementById('cfgFreeShip').value=c.freeShippingThresholdCop||160000; document.getElementById('cfgCodFee').value=c.codFeeCop||5000; document.getElementById('cfgWa').value=c.whatsappNumber; document.getElementById('cfgWaWebhook').value=c.whatsappWebhookUrl||''; document.getElementById('cfgGemini').value=c.geminiApiKey||'';
+        document.getElementById('cfgTax').value=c.taxPct; document.getElementById('cfgGateway').value=c.paymentGatewayPct||2.5; document.getElementById('cfgPackCop').value=c.packagingCop||2500; document.getElementById('cfgGiftFee').value=c.giftWrapFeeCop??4000; document.getElementById('cfgShipLocal').value=c.shipLocalCop||7000; document.getElementById('cfgShipNational').value=c.shipNationalCop||13500; document.getElementById('cfgFreeShip').value=c.freeShippingThresholdCop||160000; document.getElementById('cfgCodFee').value=c.codFeeCop||5000; document.getElementById('cfgWa').value=c.whatsappNumber; document.getElementById('cfgWaWebhook').value=c.whatsappWebhookUrl||''; document.getElementById('cfgAiProxy').value=c.aiProxyUrl||'';
         document.getElementById('netProfitReadout').textContent=`Utilidad Neta Activa: ${formatCOP(db.orders.filter(o=>o.status==='Entregado'||o.status==='Listo / Despachado').reduce((a,o)=>a+(o.netProfitCop||0),0))}`;
       }
-      function addAuxiliary(){const n=(document.getElementById('newAuxName').value||'').trim(),u=(document.getElementById('newAuxUser').value||'').trim().toLowerCase(),p=(document.getElementById('newAuxPin').value||'').trim();if(!n||!u||!p)return;if(staffAccounts.some(s=>s.user===u)){showToast('Usuario ya existe','error');return;}staffAccounts.push({user:u,pin:p,name:n,role:'AUX',active:true});saveStaff();document.getElementById('newAuxName').value='';document.getElementById('newAuxUser').value='';document.getElementById('newAuxPin').value='';renderAdminSection();showToast('Cuenta creada.','success');}
-      function toggleAux(i){const m=staffAccounts[i];if(m&&m.role!=='ADMIN'){m.active=!m.active;saveStaff();renderAdminSection();}}
+      async function addAuxiliary(){
+        const name=(document.getElementById('newAuxName').value||'').trim();
+        const user=(document.getElementById('newAuxUser').value||'').trim().toLowerCase();
+        const email=(document.getElementById('newAuxEmail').value||'').trim().toLowerCase();
+        const password=(document.getElementById('newAuxPin').value||'').trim();
+        const role=document.getElementById('newAuxRole').value||'AUX';
+        if(!name||!user||password.length<6){ showToast('Completa nombre, usuario y contraseña (mín. 6 caracteres).','warn'); return; }
+        if(!window.CloudSync?.createStaffAuthAccount){ showToast('Firebase Auth no disponible.','error'); return; }
+        const btn=document.getElementById('btnAddAux');
+        btn.disabled=true; btn.textContent='Creando...';
+        try {
+          const res=await window.CloudSync.createStaffAuthAccount({ name, user, email, password, role });
+          if(!res.ok){ showToast(res.error||'No se pudo crear la cuenta.','error'); return; }
+          document.getElementById('newAuxName').value=''; document.getElementById('newAuxUser').value=''; document.getElementById('newAuxEmail').value=''; document.getElementById('newAuxPin').value='';
+          showToast(`Cuenta creada: ${res.email}`,'success');
+        } finally {
+          btn.disabled=false; btn.textContent='+ Crear Cuenta';
+        }
+      }
+      async function toggleAux(i){
+        const m=staffAccounts[i];
+        if(!m||!m.uid||(activeStaff&&m.uid===activeStaff.uid)) return;
+        const nextActive=!m.active;
+        try {
+          if(window.CloudSync?.toggleStaffActive) await window.CloudSync.toggleStaffActive(m.uid, nextActive);
+          m.active=nextActive; renderAdminSection();
+          showToast(`${m.name}: ${nextActive?'Activado':'Desactivado'}`,'info');
+        } catch(err){ cloudErr(err,'Error cambiando estado'); }
+      }
       function toggleVault(){document.getElementById('vaultContent').classList.toggle('hidden');}
-      function saveFinancialConfig(){const c=db.pricingCfg;c.taxPct=Math.max(0,parseFloat(document.getElementById('cfgTax').value)||0);c.paymentGatewayPct=Math.max(0,parseFloat(document.getElementById('cfgGateway').value)||0);c.packagingCop=Math.max(0,parseFloat(document.getElementById('cfgPackCop').value)||0);c.giftWrapFeeCop=Math.max(0,parseFloat(document.getElementById('cfgGiftFee').value)||0);c.shipLocalCop=Math.max(0,parseFloat(document.getElementById('cfgShipLocal').value)||7000);c.shipNationalCop=Math.max(0,parseFloat(document.getElementById('cfgShipNational').value)||13500);c.freeShippingThresholdCop=Math.max(0,parseFloat(document.getElementById('cfgFreeShip').value)||160000);c.codFeeCop=Math.max(0,parseFloat(document.getElementById('cfgCodFee').value)||0);c.whatsappNumber=(document.getElementById('cfgWa').value||'573052746651').trim();c.whatsappWebhookUrl=(document.getElementById('cfgWaWebhook').value||'').trim();c.geminiApiKey=(document.getElementById('cfgGemini').value||'').trim();saveDB();renderAll();showToast('Parámetros guardados.','success');}
+      function saveFinancialConfig(){
+        const c=db.pricingCfg;
+        c.taxPct=Math.max(0,parseFloat(document.getElementById('cfgTax').value)||0);
+        c.paymentGatewayPct=Math.max(0,parseFloat(document.getElementById('cfgGateway').value)||0);
+        c.packagingCop=Math.max(0,parseFloat(document.getElementById('cfgPackCop').value)||0);
+        c.giftWrapFeeCop=Math.max(0,parseFloat(document.getElementById('cfgGiftFee').value)||0);
+        c.shipLocalCop=Math.max(0,parseFloat(document.getElementById('cfgShipLocal').value)||7000);
+        c.shipNationalCop=Math.max(0,parseFloat(document.getElementById('cfgShipNational').value)||13500);
+        c.freeShippingThresholdCop=Math.max(0,parseFloat(document.getElementById('cfgFreeShip').value)||160000);
+        c.codFeeCop=Math.max(0,parseFloat(document.getElementById('cfgCodFee').value)||0);
+        c.whatsappNumber=(document.getElementById('cfgWa').value||'573052746651').trim();
+        c.whatsappWebhookUrl=(document.getElementById('cfgWaWebhook').value||'').trim();
+        c.aiProxyUrl=(document.getElementById('cfgAiProxy').value||'').trim();
+        saveDB();
+        const pricedProducts = (db.products || []).map(withPublicPrices);
+        window.CloudSync?.pushPricingConfig(c, pricedProducts).catch(err => cloudErr(err, 'Error guardando parámetros'));
+        renderAll(); showToast('Parámetros guardados y precios actualizados.','success');
+      }
       function exportBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download=`millon-shopping-respaldo-${new Date().toISOString().slice(0,10)}.json`;a.click();}
-      function importBackup(ev){const f=ev.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(p.products&&p.orders){db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)),p);saveDB();renderAll();showToast('Respaldo restaurado.','success');}}catch(e){showToast('Inválido','error');}};r.readAsText(f);}
+      function importBackup(ev){
+        const f=ev.target.files?.[0]; if(!f) return;
+        const r=new FileReader();
+        r.onload=async()=>{
+          try{
+            const p=JSON.parse(r.result);
+            if(p.products&&p.orders){
+              db=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)),p);
+              saveDB();
+              if(activeStaff?.role==='ADMIN'&&window.CloudSync?.pushProduct){
+                for(const pr of db.products){ await window.CloudSync.pushProduct(withPublicPrices(pr)).catch(()=>{}); }
+                await window.CloudSync.pushStoreProfile(db.storeProfile, db.pricingCfg?.seasonMode).catch(()=>{});
+              }
+              renderAll(); showToast('Respaldo restaurado.','success');
+            }
+          }catch(e){showToast('Inválido','error');}
+        };
+        r.readAsText(f);
+      }
 
       applyBrandTheme();
       Object.assign(window, {
-        quickLogin, loginStaff, logoutStaff, switchSection,
+        loginStaff, logoutStaff, switchSection,
         getOrderPaymentStatus, getPaymentStatusBadge, saveStorePaymentAccounts, confirmOrderPayment, rejectOrderPayment,
         activateTopTask, onOrderStatusSelectChange, setOrderSubQueue, toggleItemPicked, advanceOrderTask, renderOrders, autoGenGuide, dispatchWithGuide, setOrderStatus, openPrintableSlip,
         renderPosCatalog, addPosItem, changePosQty, clearPosTicket, renderPosTicket, completePosSale,
