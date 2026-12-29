@@ -1281,8 +1281,8 @@ function saveDB() {
                   <div class="text-[11px] text-stone-500">Destino: <b class="text-stone-800">${esc(o.shippingCity)}</b></div>
                   <div class="text-xs font-bold text-stone-900 mt-0.5">${esc(o.shippingAddress)}</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] shrink-0 ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
-                  ${cod ? `💵 Cobrar ${formatCOP(o.totalCop)}` : '✅ Pagado'}
+                <span class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] shrink-0 ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : (o.paymentStatus === 'Confirmado' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200')}">
+                  ${cod ? `💵 Cobrar ${formatCOP(o.totalCop)}` : (o.paymentStatus === 'Confirmado' ? '✅ Pago Confirmado' : '⏳ Verificar Pago en Tienda')}
                 </span>
               </div>
 
@@ -1512,6 +1512,9 @@ function saveDB() {
         o.deliveredAt = stamp;
         o.deliveredBy = activeCourier.name;
         o.receivedByRole = selectedRecipientRole;
+        o.paymentStatus = 'Confirmado';
+        o.paymentVerifiedBy = activeCourier.name;
+        o.paymentVerifiedAt = stamp;
 
         if (cod && selectedCodCollectionMode === 'Efectivo Recibido') {
           o.codCashInPocketCop = o.totalCop;
