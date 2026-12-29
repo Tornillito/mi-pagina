@@ -1479,6 +1479,7 @@
 
       const SECTION_META = {
         orders: { title: 'Pedidos, Domicilios y Recogidas en Tienda', sub: 'Alista productos por estante, imprime rótulos de empaque y envía guías o avisos de recogida por WhatsApp' },
+        payments: { title: 'Confirmación y Verificación de Pagos', sub: 'Revisa comprobantes de Nequi, Bancolombia o PSE y confirma el ingreso del dinero antes de despachar' },
         pos: { title: 'Venta Rápida en Mostrador (Punto Físico)', sub: 'Registra compras presenciales en segundos y descuenta el inventario de la tienda en tiempo real' },
         products: { title: 'Inventario Físico, Tallas y Colores', sub: 'Administra existencias por SKU, ubicación en estante y fichas adaptadas a cada tipo de producto' },
         customize: { title: 'Personalizar Identidad y Vitrina de la Tienda', sub: 'Ajusta nombre comercial, paleta de colores, dirección del local y modalidades de entrega' },
@@ -1564,7 +1565,7 @@
         document.getElementById('sectionTitle').textContent = meta.title;
         document.getElementById('sectionSubtitle').textContent = meta.sub;
 
-        ['orders', 'pos', 'products', 'customize', 'trends', 'tickets', 'customers', 'talent', 'admin'].forEach(k => {
+        ['orders', 'payments', 'pos', 'products', 'customize', 'trends', 'tickets', 'customers', 'talent', 'admin'].forEach(k => {
           const secEl = document.getElementById(`sec-${k}`);
           const btnEl = document.getElementById(`menu-${k}`);
           if (secEl) secEl.classList.toggle('hidden', currentSection !== k);
@@ -1595,6 +1596,12 @@
         const oldestTicket = openTicketsList[0];
 
         document.getElementById('badgePendingOrders').textContent = String(prepQueue.length);
+        const payVerifyCount = db.orders.filter(o => {
+          const ps = getOrderPaymentStatus(o);
+          return (ps === 'Por Verificar' || ps === 'Por Pagar en Tienda') && o.status !== 'Cancelado' && o.status !== 'Devuelto';
+        }).length;
+        const pBadge = document.getElementById('badgePendingPayments');
+        if (pBadge) pBadge.textContent = String(payVerifyCount);
         document.getElementById('badgeTotalProducts').textContent = String(activeProds.length);
         document.getElementById('badgeOpenTickets').textContent = String(openTicketsList.length);
         document.getElementById('badgePendingTrends').textContent = String((db.demandTrends || []).filter(t => t.status !== 'Publicado' && t.status !== 'Descartado').length);
@@ -1701,6 +1708,7 @@
         `;
 
         renderOrders();
+        renderPaymentsSection();
         renderPosCatalog();
         renderPosTicket();
         renderProducts();
@@ -1870,6 +1878,7 @@
                   <span class="code-font font-extrabold text-sm text-stone-900">${esc(o.orderId)}</span>
                   <span class="code-font px-2 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold">${esc(o.paymentRef)}</span>
                   ${statusBadge(o.status)}
+                  ${getPaymentStatusBadge(o)}
                   ${deliveryPill(o.deliveryType)}
                 </div>
                 <div class="text-right">
@@ -3022,8 +3031,148 @@
 
       applyBrandTheme();
 
+     function getOrderPaymentStatus(o) {
+        if (!o) return 'Por Verificar';
+        if (o.paymentStatus) return o.paymentStatus;
+        if (o.status === 'Entregado' || o.deliveryType === 'pos' || o.status === 'Listo / Despachado') return 'Confirmado';
+        if (/contra\s*entrega/i.test(o.paymentMethod || '')) return 'Contra Entrega';
+        if (/en tienda/i.test(o.paymentMethod || '')) return 'Por Pagar en Tienda';
+        return 'Por Verificar';
+      }
+
+      function getPaymentStatusBadge(o) {
+        const ps = getOrderPaymentStatus(o);
+        const map = {
+          'Confirmado': 'bg-emerald-100 text-emerald-900 border-emerald-300',
+          'Por Verificar': 'bg-rose-100 text-rose-900 border-rose-300',
+          'Por Pagar en Tienda': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Contra Entrega': 'bg-sky-100 text-sky-900 border-sky-300',
+          'Rechazado': 'bg-stone-200 text-rose-700 border-rose-300'
+        };
+        const icons = {
+          'Confirmado': '✅ Pago Confirmado',
+          'Por Verificar': '⏳ Pago Por Verificar',
+          'Por Pagar en Tienda': '🏬 Paga en Tienda',
+          'Contra Entrega': '💵 Contra Entrega',
+          'Rechazado': '❌ Pago No Recibido'
+        };
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${map[ps] || 'bg-stone-100 text-stone-700'}">${icons[ps] || esc(ps)}</span>`;
+      }
+
+      function saveStorePaymentAccounts() {
+        const txt = (document.getElementById('payAccountsConfigInp')?.value || '').trim();
+        db.storeProfile.paymentAccountsText = txt;
+        saveDB();
+        showToast('Cuentas de pago actualizadas en la tienda.', 'success');
+      }
+
+      function confirmOrderPayment(orderId, inpId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o || !activeStaff) return;
+        const refVal = inpId ? (document.getElementById(inpId)?.value || '').trim() : '';
+        const stamp = formatNowStamp();
+        o.paymentStatus = 'Confirmado';
+        o.paymentVerifiedBy = activeStaff.name;
+        o.paymentVerifiedAt = stamp;
+        if (refVal) o.paymentAdminRef = refVal;
+        o.notes = `${o.notes ? o.notes + ' | ' : ''}💳 Pago confirmado (${stamp}) por ${activeStaff.name}${refVal ? ` [Ref: ${refVal}]` : ''}`;
+        saveDB();
+        renderAll();
+        showToast(`¡Pago de ${orderId} CONFIRMADO!`, 'success');
+      }
+
+      function rejectOrderPayment(orderId) {
+        const o = db.orders.find(x => x.orderId === orderId);
+        if (!o || !activeStaff) return;
+        const stamp = formatNowStamp();
+        o.paymentStatus = 'Rechazado';
+        o.paymentVerifiedBy = activeStaff.name;
+        o.paymentVerifiedAt = stamp;
+        o.notes = `${o.notes ? o.notes + ' | ' : ''}❌ Pago marcado como NO recibido (${stamp}) por ${activeStaff.name}`;
+        saveDB();
+        renderAll();
+        showToast(`Pago de ${orderId} marcado como no recibido.`, 'warn');
+      }
+
+      function renderPaymentsSection() {
+        const cfgInp = document.getElementById('payAccountsConfigInp');
+        if (cfgInp && document.activeElement !== cfgInp) {
+          cfgInp.value = db.storeProfile.paymentAccountsText || `Nequi / Daviplata: ${(db.pricingCfg.whatsappNumber || '').replace(/^57/, '')} • Bancolombia: (Editar aquí)`;
+        }
+
+        const activeOrders = db.orders.filter(o => o.status !== 'Cancelado' && o.status !== 'Devuelto');
+        const toVerify = activeOrders.filter(o => { const s = getOrderPaymentStatus(o); return s === 'Por Verificar' || s === 'Por Pagar en Tienda'; });
+        const codList = activeOrders.filter(o => getOrderPaymentStatus(o) === 'Contra Entrega');
+        const confirmed = activeOrders.filter(o => getOrderPaymentStatus(o) === 'Confirmado');
+        const totalConfirmedCop = confirmed.reduce((a, o) => a + (o.totalCop || 0), 0);
+
+        const kpiEl = document.getElementById('paymentsKpiStrip');
+        if (kpiEl) {
+          kpiEl.innerHTML = `
+            <div class="p-4 rounded-2xl bg-white border border-rose-200 shadow-sm"><div class="text-xs font-bold text-rose-700">⏳ Por Verificar</div><div class="text-2xl font-extrabold text-stone-900 mt-1">${toVerify.length}</div><div class="text-[11px] text-stone-500">Revisar antes de despachar</div></div>
+            <div class="p-4 rounded-2xl bg-white border border-sky-200 shadow-sm"><div class="text-xs font-bold text-sky-700">💵 Contra Entrega</div><div class="text-2xl font-extrabold text-stone-900 mt-1">${codList.length}</div><div class="text-[11px] text-stone-500">Cobra el mensajero al entregar</div></div>
+            <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm"><div class="text-xs font-bold text-emerald-700">✅ Recaudo Confirmado</div><div class="text-xl font-extrabold text-emerald-800 code-font mt-1">${formatCOP(totalConfirmedCop)}</div><div class="text-[11px] text-stone-500">${confirmed.length} pedidos verificados</div></div>
+          `;
+        }
+
+        const f = document.getElementById('paymentFilterSel')?.value || 'PENDING_VERIFY';
+        let list = sortOldestFirst(db.orders.filter(o => {
+          if (o.status === 'Cancelado' || o.status === 'Devuelto') return f === 'ALL';
+          const ps = getOrderPaymentStatus(o);
+          if (f === 'PENDING_VERIFY') return ps === 'Por Verificar' || ps === 'Por Pagar en Tienda';
+          if (f === 'COD') return ps === 'Contra Entrega';
+          if (f === 'ALL') return true;
+          return ps === f;
+        }));
+
+        const box = document.getElementById('paymentsListContainer');
+        if (!box) return;
+        box.innerHTML = list.map(o => {
+          const ps = getOrderPaymentStatus(o);
+          const isConf = ps === 'Confirmado';
+          const digits = (o.customerContact || '').replace(/\D/g, '');
+          const waHref = digits.length >= 10
+            ? `https://wa.me/${digits.startsWith('57') ? digits : '57' + digits}?text=${encodeURIComponent(`¡Hola ${o.customerName}! De *${db.storeProfile.storeName}* confirmamos que tu pago del pedido *${o.orderId}* (${o.paymentRef}) por ${formatCOP(o.totalCop)} fue recibido con éxito ✅.`)}`
+            : null;
+
+          return `
+            <div class="p-5 rounded-3xl bg-white border ${!isConf ? 'border-amber-300' : 'border-stone-200'} shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="code-font font-extrabold text-sm text-stone-900">${esc(o.orderId)}</span>
+                  <span class="code-font px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold">${esc(o.paymentRef)}</span>
+                  ${getPaymentStatusBadge(o)}
+                  ${statusBadge(o.status)}
+                </div>
+                <span class="code-font font-extrabold text-lg text-stone-900">${formatCOP(o.totalCop)}</span>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+                <div><span class="text-[10px] uppercase font-bold text-stone-400 block">Cliente</span><b class="text-stone-900">${esc(o.customerName)}</b><div class="code-font text-stone-600">${esc(o.customerContact)}</div></div>
+                <div><span class="text-[10px] uppercase font-bold text-stone-400 block">Método Elegido</span><b class="text-stone-900">${esc(o.paymentMethod)}</b><div class="text-stone-500">Fecha: ${esc(o.createdAt)}</div></div>
+                <div><span class="text-[10px] uppercase font-bold text-stone-400 block">Comprobante del Cliente</span>${o.paymentProof?.text ? `<b class="text-indigo-700">📩 ${esc(o.paymentProof.text)}</b><div class="text-[10px] text-stone-500">${esc(o.paymentProof.reportedAt || '')}</div>` : '<span class="text-stone-400">Sin comprobante reportado aún</span>'}</div>
+              </div>
+
+              ${isConf ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 font-bold">
+                  <span>✅ Confirmado por ${esc(o.paymentVerifiedBy || o.handledBy)} ${o.paymentVerifiedAt ? `(${esc(o.paymentVerifiedAt)})` : ''} ${o.paymentAdminRef ? `• Ref: ${esc(o.paymentAdminRef)}` : ''}</span>
+                  ${waHref ? `<a href="${waHref}" target="_blank" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Enviar Recibo Confirmado</a>` : ''}
+                </div>
+              ` : `
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <input id="payref-${o.orderId}" type="text" value="${esc(o.paymentProof?.text || '')}" placeholder="Nro. aprobación / comprobante Nequi o Bancolombia (opcional)" class="flex-1 min-w-[220px] bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900" />
+                  <button type="button" onclick="confirmOrderPayment('${o.orderId}','payref-${o.orderId}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs">✅ Confirmar Pago Recibido</button>
+                  <button type="button" onclick="rejectOrderPayment('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">❌ No Recibido</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('') || `<div class="p-8 text-center text-xs text-stone-500 bg-white rounded-3xl border border-stone-200">No hay pagos en este filtro.</div>`;
+      }
+
       Object.assign(window, {
         quickLogin, loginStaff, logoutStaff, switchSection,
+        getOrderPaymentStatus, getPaymentStatusBadge, saveStorePaymentAccounts, confirmOrderPayment, rejectOrderPayment, renderPaymentsSection,
         activateTopTask, onOrderStatusSelectChange, setOrderSubQueue, toggleItemPicked, advanceOrderTask, renderOrders, autoGenGuide, dispatchWithGuide, setOrderStatus, openPrintableSlip,
         renderPosCatalog, addPosItem, changePosQty, clearPosTicket, renderPosTicket, completePosSale,
         adjustProductStock, renderProducts, syncArchetypeFromCategory, updateModalAdaptiveLabels,
