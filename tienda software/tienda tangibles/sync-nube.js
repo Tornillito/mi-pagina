@@ -1,4 +1,4 @@
-// sync-nube.js (Versión Segura: Firebase Auth + Google Sign-In + Public/Private)
+// sync-nube.js
 (function () {
   const firebaseConfig = {
     apiKey: "AIzaSyDh0IJDAdZf3a3rg0afiuQzIrO40ez7fuI",
@@ -242,7 +242,6 @@
 
     activeUid = user.uid;
 
-    // En la vitrina (index.html), tanto visitantes anónimos como Google Sign-In son clientes
     if (!isStaffApp) {
       attachCustomerUserListener(user.uid);
       window.dispatchEvent(new CustomEvent('cloudsync:customerAuth', {
@@ -251,7 +250,6 @@
       return;
     }
 
-    // En panel-staff o domiciliario se exige usuario real de Correo/Contraseña (no anónimo)
     if (user.isAnonymous) {
       try { await auth.signOut(); } catch (e) {}
       return;
@@ -453,7 +451,7 @@
     pushProductStockOnly: async function (prod) {
       if (!prod || !prod.id) return;
       const updates = {};
-      updates['public/products/' + encodeKey(prod.id)] = prod.stock;
+      updates['public/products/' + encodeKey(prod.id) + '/stock'] = prod.stock;
       if (prod.variantStock && typeof prod.variantStock === 'object') {
         Object.entries(prod.variantStock).forEach(([vk, qty]) => {
           updates['public/products/' + encodeKey(prod.id) + '/variantStock/' + encodeKey(vk)] = qty;
