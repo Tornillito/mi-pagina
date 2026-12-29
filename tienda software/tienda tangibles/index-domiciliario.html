@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="M-Shop Ruta" />
+  <link rel="icon" type="image/png" href="logo-mshop.png" />
   <title>Millon Shopping | App Domiciliario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -110,7 +114,7 @@
       </div>
     </div>
 
-    <!-- SCREEN 2: WORKSPACE (SIN BARRA FIJA INFERIOR QUE TAPE BOTONES) -->
+    <!-- SCREEN 2: WORKSPACE -->
     <div id="appScreen" class="hidden w-full">
       <header class="bg-white border-b border-stone-200 px-3 pt-3 pb-2.5 space-y-2.5 w-full">
         <div class="flex items-center justify-between gap-2 min-w-0">
@@ -139,7 +143,6 @@
           </div>
         </div>
 
-        <!-- ÚNICA BARRA DE 4 PESTAÑAS ARRIBA (NADA FLOTANDO ABAJO) -->
         <div id="topTaskSummary" class="grid grid-cols-4 gap-1.5 w-full"></div>
       </header>
 
@@ -300,6 +303,14 @@
       const COURIER_SESSION_KEY = 'tienda_fisica_courier_sess_v3';
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
 
+      // Dynamic PWA Manifest for Couriers
+      try {
+        const mf = { name:'Millon Shopping Ruta', short_name:'M-Shop Ruta', start_url:'./index-domiciliario.html', display:'standalone', background_color:'#f8f7fb', theme_color:'#6d28d9', icons:[{src:'logo-mshop.png', sizes:'192x192', type:'image/png'}] };
+        const link = document.createElement('link'); link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type:'application/json' }));
+        document.head.appendChild(link);
+      } catch (e) {}
+
       const THEME_PALETTES = {
         mshop: { name: 'Violeta & Dorado (M-Shop)', hex: '#6d28d9', hover: '#5b21b6', soft: '#f5f3ff', border: '#ddd6fe' },
         indigo: { name: 'Azul Editorial', hex: '#3730a3', hover: '#312e81', soft: '#eef2ff', border: '#c7d2fe' },
@@ -321,8 +332,9 @@
         allowPickup: true,
         allowCOD: true,
         allowGiftWrap: true,
+        clubOtpMode: 'instant',
         promoTopText: '🏬 Recoge gratis en nuestra tienda o pide envío asegurado a toda Colombia',
-        paymentAccountsText: 'Nequi / Daviplata: 305 274 6651 • Bancolombia Ahorros: (Configurar en Panel)'
+        paymentAccountsText: 'Nequi / Daviplata: 305 274 6651'
       };
 
       const DEFAULT_SHARED_DB = {
@@ -331,7 +343,7 @@
           taxPct: 5.0, paymentGatewayPct: 2.5, packagingCop: 2500, giftWrapFeeCop: 4000,
           shipLocalCop: 7000, shipNationalCop: 13500, shipRemoteCop: 19500,
           freeShippingThresholdCop: 160000, codFeeCop: 5000,
-          whatsappNumber: '573052746651', geminiApiKey: '', seasonMode: 'auto'
+          whatsappNumber: '573052746651', whatsappWebhookUrl: '', geminiApiKey: '', seasonMode: 'auto'
         },
         products: [],
         users: {},
@@ -350,6 +362,19 @@
         { user: 'domi2', pin: 'ruta2', name: 'Andrés Express (Domiciliario)', role: 'DOMI', active: true }
       ];
 
+      function cleanPaymentAccountsText(raw, wa) {
+        let s = String(raw || '').trim();
+        s = s.replace(/\s*•?\s*Bancolombia\s*Ahorros\s*:\s*\((?:Configurar|Edite)[^)]*\)/gi, '')
+             .replace(/\((?:Configurar|Edite)[^)]*\)/gi, '')
+             .replace(/edite\s*aqu[ií]/gi, '')
+             .replace(/\s*•\s*$/,'').trim();
+        if (!s) {
+          const cleanPhone = String(wa || '573052746651').replace(/\D/g,'').replace(/^57/,'');
+          s = `Nequi / Daviplata: ${cleanPhone}`;
+        }
+        return s;
+      }
+
       function loadDB() {
         try {
           const raw = localStorage.getItem(DB_KEY);
@@ -362,6 +387,7 @@
           const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)), parsed);
           merged.storeProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE_PROFILE)), parsed.storeProfile || {});
           merged.pricingCfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB.pricingCfg)), parsed.pricingCfg || {});
+          merged.storeProfile.paymentAccountsText = cleanPaymentAccountsText(merged.storeProfile.paymentAccountsText, merged.pricingCfg.whatsappNumber);
           return merged;
         } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)); }
       }
@@ -393,6 +419,21 @@
           if (changed) localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(list));
           return list;
         } catch (e) { return [...DEFAULT_STAFF, ...DEFAULT_COURIERS]; }
+      }
+
+      // VARIANT STOCK RESTOCK HELPER
+      function adjustProductVariantStock(p, variantStr, delta) {
+        if (!p) return;
+        if (p.variantStock && typeof p.variantStock === 'object' && Object.keys(p.variantStock).length > 0) {
+          const parts = String(variantStr || '').split('•').map(s => s.trim());
+          const key = `${parts[0] || ''}|${parts[1] || ''}`;
+          if (typeof p.variantStock[key] === 'number') {
+            p.variantStock[key] = Math.max(0, p.variantStock[key] + delta);
+          }
+          p.stock = Object.values(p.variantStock).reduce((a, n) => a + Math.max(0, parseInt(n, 10) || 0), 0);
+        } else {
+          p.stock = Math.max(0, (parseInt(p.stock, 10) || 0) + delta);
+        }
       }
 
       let db = loadDB();
@@ -899,7 +940,10 @@
         o.handledBy = activeCourier.name;
         if (returnToStore) {
           if (o.stockDeducted && Array.isArray(o.items)) {
-            o.items.forEach(it => { const p = db.products.find(x => x.id === it.productId || x.sku === it.sku); if (p) p.stock = (parseInt(p.stock, 10) || 0) + (parseInt(it.qty, 10) || 1); });
+            o.items.forEach(it => {
+              const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
+              if (p) adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1));
+            });
             o.stockDeducted = false;
           }
           o.status = 'Devuelto';
@@ -959,7 +1003,10 @@
         const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
         if (ord && restockOrder) {
           if (ord.stockDeducted && Array.isArray(ord.items)) {
-            ord.items.forEach(it => { const p = db.products.find(x => x.id === it.productId || x.sku === it.sku); if (p) p.stock = (parseInt(p.stock, 10) || 0) + (parseInt(it.qty, 10) || 1); });
+            ord.items.forEach(it => {
+              const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
+              if (p) adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1));
+            });
             ord.stockDeducted = false;
           }
           ord.status = 'Devuelto';
