@@ -123,14 +123,9 @@
 
         <!-- Navigation Menu -->
         <nav class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
-          <button onclick="switchSection('orders')" id="menu-orders" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
+         <button onclick="switchSection('orders')" id="menu-orders" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
             <span class="flex items-center gap-2.5"><i class="fa-solid fa-truck-fast w-4"></i> Pedidos & Recogidas</span>
             <span id="badgePendingOrders" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span>
-          </button>
-
-          <button onclick="switchSection('payments')" id="menu-payments" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
-            <span class="flex items-center gap-2.5"><i class="fa-solid fa-money-check-dollar w-4 text-emerald-600"></i> Confirmar Pagos</span>
-            <span id="badgePendingPayments" class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-800">0</span>
           </button>
 
           <button onclick="switchSection('pos')" id="menu-pos" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
@@ -199,11 +194,22 @@
         </div>
       </div>
 
-      <!-- KPI Strip -->
-      <div id="kpiGrid" class="grid grid-cols-2 xl:grid-cols-4 gap-4"></div>
+     <!-- KPI Strip (5 Task Cards including Confirmar Pagos) -->
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5"></div>
 
       <!-- ==================== SECTION 1: TASK-DRIVEN ORDERS, DELIVERY & STORE PICKUP (FIFO OLDEST FIRST) ==================== -->
       <section id="sec-orders" class="space-y-4">
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-stone-700"><i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Cuentas de Pago visibles al Cliente (Nequi / Bancolombia):</span>
+            <button type="button" onclick="document.getElementById('payAccountsEditRow').classList.toggle('hidden')" class="px-3 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-stone-800">Editar Cuentas</button>
+          </div>
+          <div id="payAccountsEditRow" class="hidden flex flex-wrap gap-2 pt-1">
+            <input id="payAccountsConfigInp" type="text" placeholder="Ej: Nequi: 300 000 0000 • Bancolombia Ahorros: 000-000000-00" class="flex-1 min-w-[220px] bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 font-semibold" />
+            <button type="button" onclick="saveStorePaymentAccounts()" class="px-4 py-2 rounded-xl brand-bg text-white font-extrabold">Guardar</button>
+          </div>
+        </div>
+
         <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-3">
           <!-- Task Sub-Queues Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
@@ -226,6 +232,7 @@
               <option value="pos">🧾 Venta Directa en Mostrador</option>
             </select>
             <select id="orderStatusFilter" onchange="onOrderStatusSelectChange(this.value)" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-800 font-bold">
+              <option value="TODO_PAY_VERIFY">💳 Tarea 1: Por Confirmar Pago (Obligatorio)</option>
               <option value="TODO_PREP" selected>📋 Tareas Por Preparar / Empacar (Antiguos → Nuevos)</option>
               <option value="TODO_DELIVER">🚚 En Ruta / Listos en Local por Entregar (Antiguos → Nuevos)</option>
               <option value="Entregado">✅ Tareas Completadas: Pedidos Entregados</option>
@@ -241,37 +248,6 @@
         </div>
 
         <div id="ordersContainer" class="space-y-3.5"></div>
-      </section>
-
-      <!-- ==================== SECTION 1B: PAYMENT CONFIRMATION ==================== -->
-      <section id="sec-payments" class="hidden space-y-5">
-        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm space-y-3 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-extrabold text-sm text-stone-900"><i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Cuentas de Pago que ve el Cliente</h3>
-              <p class="text-[11px] text-stone-500">Escribe aquí tu Nequi, Bancolombia o Llave Bre-B para que el cliente sepa a dónde transferir.</p>
-            </div>
-            <button type="button" onclick="saveStorePaymentAccounts()" class="px-4 py-2 rounded-xl brand-bg text-white font-extrabold">Guardar Cuentas</button>
-          </div>
-          <input id="payAccountsConfigInp" type="text" placeholder="Ej: Nequi: 300 000 0000 • Bancolombia Ahorros: 000-000000-00 • Llave: @millonshopping" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-stone-900 font-semibold" />
-        </div>
-
-        <div id="paymentsKpiStrip" class="grid sm:grid-cols-3 gap-4"></div>
-
-        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="paymentFilterSel" onchange="renderPaymentsSection()" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 font-bold text-stone-800">
-              <option value="PENDING_VERIFY" selected>🟡 Por Verificar (Transferencias / Tienda)</option>
-              <option value="COD">💵 Contra Entrega (Por Cobrar al Entregar)</option>
-              <option value="Confirmado">✅ Pagos Confirmados</option>
-              <option value="Rechazado">❌ Pagos Rechazados / No Recibidos</option>
-              <option value="ALL">🗂️ Todos los pagos</option>
-            </select>
-          </div>
-          <span class="text-[11px] text-stone-500 font-semibold">Ordenados del más antiguo al más nuevo</span>
-        </div>
-
-        <div id="paymentsListContainer" class="space-y-3.5"></div>
       </section>
 
       <!-- ==================== SECTION 2: WALK-IN PHYSICAL COUNTER POS ==================== -->
@@ -1477,9 +1453,8 @@
         document.getElementById('loginScreen').classList.remove('hidden');
       }
 
-      const SECTION_META = {
-        orders: { title: 'Pedidos, Domicilios y Recogidas en Tienda', sub: 'Alista productos por estante, imprime rótulos de empaque y envía guías o avisos de recogida por WhatsApp' },
-        payments: { title: 'Confirmación y Verificación de Pagos', sub: 'Revisa comprobantes de Nequi, Bancolombia o PSE y confirma el ingreso del dinero antes de despachar' },
+     const SECTION_META = {
+        orders: { title: 'Pedidos, Pagos, Domicilios y Recogidas', sub: 'Confirma el pago como tarea obligatoria antes de despachar, alista por estante y envía guías por WhatsApp' },
         pos: { title: 'Venta Rápida en Mostrador (Punto Físico)', sub: 'Registra compras presenciales en segundos y descuenta el inventario de la tienda en tiempo real' },
         products: { title: 'Inventario Físico, Tallas y Colores', sub: 'Administra existencias por SKU, ubicación en estante y fichas adaptadas a cada tipo de producto' },
         customize: { title: 'Personalizar Identidad y Vitrina de la Tienda', sub: 'Ajusta nombre comercial, paleta de colores, dirección del local y modalidades de entrega' },
@@ -1493,7 +1468,13 @@
       function activateTopTask(taskKey) {
         if (!activeStaff) return;
         activeTopTask = taskKey;
-        if (taskKey === 'todo_prep') {
+        if (taskKey === 'todo_pay') {
+          currentSection = 'orders';
+          const sel = document.getElementById('orderStatusFilter');
+          if (sel) sel.value = 'TODO_PAY_VERIFY';
+          const dSel = document.getElementById('orderDeliveryFilter');
+          if (dSel) dSel.value = 'ALL';
+        } else if (taskKey === 'todo_prep') {
           currentSection = 'orders';
           const sel = document.getElementById('orderStatusFilter');
           if (sel) sel.value = 'TODO_PREP';
@@ -1517,7 +1498,8 @@
       }
 
       function onOrderStatusSelectChange(val) {
-        if (val === 'TODO_PREP' || val === 'Pendiente' || val === 'En Preparación') activeTopTask = 'todo_prep';
+        if (val === 'TODO_PAY_VERIFY') activeTopTask = 'todo_pay';
+        else if (val === 'TODO_PREP' || val === 'Pendiente' || val === 'En Preparación') activeTopTask = 'todo_prep';
         else if (val === 'TODO_DELIVER' || val === 'Entregado' || val === 'Listo / Despachado') activeTopTask = 'done_orders';
         renderAll();
       }
@@ -1565,7 +1547,7 @@
         document.getElementById('sectionTitle').textContent = meta.title;
         document.getElementById('sectionSubtitle').textContent = meta.sub;
 
-        ['orders', 'payments', 'pos', 'products', 'customize', 'trends', 'tickets', 'customers', 'talent', 'admin'].forEach(k => {
+       ['orders', 'pos', 'products', 'customize', 'trends', 'tickets', 'customers', 'talent', 'admin'].forEach(k => {
           const secEl = document.getElementById(`sec-${k}`);
           const btnEl = document.getElementById(`menu-${k}`);
           if (secEl) secEl.classList.toggle('hidden', currentSection !== k);
@@ -1595,13 +1577,14 @@
         const resolvedTicketsCount = db.tickets.filter(t => t.status === 'Resuelto').length;
         const oldestTicket = openTicketsList[0];
 
-        document.getElementById('badgePendingOrders').textContent = String(prepQueue.length);
-        const payVerifyCount = db.orders.filter(o => {
+        const payVerifyQueue = sortOldestFirst(db.orders.filter(o => {
+          if (o.status === 'Cancelado' || o.status === 'Devuelto') return false;
           const ps = getOrderPaymentStatus(o);
-          return (ps === 'Por Verificar' || ps === 'Por Pagar en Tienda') && o.status !== 'Cancelado' && o.status !== 'Devuelto';
-        }).length;
-        const pBadge = document.getElementById('badgePendingPayments');
-        if (pBadge) pBadge.textContent = String(payVerifyCount);
+          return ps === 'Por Verificar' || ps === 'Por Pagar en Tienda' || ps === 'Rechazado';
+        }));
+        const payVerifyCount = payVerifyQueue.length;
+        const oldestPay = payVerifyQueue[0];
+        document.getElementById('badgePendingOrders').textContent = String(prepQueue.length + payVerifyCount);
         document.getElementById('badgeTotalProducts').textContent = String(activeProds.length);
         document.getElementById('badgeOpenTickets').textContent = String(openTicketsList.length);
         document.getElementById('badgePendingTrends').textContent = String((db.demandTrends || []).filter(t => t.status !== 'Publicado' && t.status !== 'Descartado').length);
@@ -1612,6 +1595,26 @@
 
         // Interactive Top Task Cards
         document.getElementById('kpiGrid').innerHTML = `
+        <button type="button" onclick="activateTopTask('todo_pay')" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between space-y-2.5 ${cardRing('todo_pay')}">
+            <div class="w-full space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold ${payVerifyCount > 0 ? 'text-rose-700' : 'text-emerald-800'} flex items-center gap-1.5">
+                  <i class="fa-solid fa-money-check-dollar"></i> Tarea 1: Confirmar Pago
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${payVerifyCount > 0 ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-emerald-800'}">
+                  ${payVerifyCount > 0 ? `${payVerifyCount} oblig.` : '✓ Al día'}
+                </span>
+              </div>
+              <div class="text-2xl font-extrabold text-stone-900">${payVerifyCount} <span class="text-xs font-medium text-stone-400">por validar</span></div>
+              <div class="text-[11px] ${oldestPay ? 'text-rose-700 font-semibold' : 'text-emerald-700 font-medium'} truncate">
+                ${oldestPay ? `🔒 Bloquea despacho: ${esc(oldestPay.orderId)}` : 'Todos los pagos verificados'}
+              </div>
+            </div>
+            <div class="w-full pt-1.5 border-t border-stone-100 flex items-center justify-between text-[10px] font-bold text-stone-600">
+              <span>Obligatorio antes de enviar</span>
+              <span class="text-rose-700">Validar →</span>
+            </div>
+          </button>
           <button type="button" onclick="activateTopTask('todo_prep')" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between space-y-2.5 ${cardRing('todo_prep')}">
             <div class="w-full space-y-1">
               <div class="flex items-center justify-between gap-1">
@@ -1708,7 +1711,6 @@
         `;
 
         renderOrders();
-        renderPaymentsSection();
         renderPosCatalog();
         renderPosTicket();
         renderProducts();
@@ -1756,12 +1758,28 @@
         renderOrders();
       }
 
+      function requiresPrepaidVerification(o) {
+        if (!o || o.deliveryType === 'pos') return false;
+        if (/contra\s*entrega/i.test(o.paymentMethod || '')) return false;
+        if (/en tienda/i.test(o.paymentMethod || '')) return false;
+        return getOrderPaymentStatus(o) !== 'Confirmado';
+      }
+
+      function requiresStorePaymentBeforeDelivery(o) {
+        if (!o) return false;
+        return /en tienda/i.test(o.paymentMethod || '') && getOrderPaymentStatus(o) !== 'Confirmado';
+      }
+
       function advanceOrderTask(orderId) {
         const o = db.orders.find(x => x.orderId === orderId);
         if (!o || !activeStaff) return;
         if (o.status === 'Pendiente' || o.status === 'Solicitud Cambio') {
           setOrderStatus(orderId, 'En Preparación');
         } else if (o.status === 'En Preparación') {
+          if (requiresPrepaidVerification(o)) {
+            showToast('🔒 Obligatorio: Confirma el pago de este pedido antes de despachar.', 'warn');
+            return;
+          }
           (o.items || []).forEach(it => { it.picked = true; });
           if (o.deliveryType === 'pickup' || o.deliveryType === 'pos') {
             setOrderStatus(orderId, 'Listo / Despachado');
@@ -1781,6 +1799,16 @@
         const stF = document.getElementById('orderStatusFilter')?.value || 'TODO_PREP';
         const delF = document.getElementById('orderDeliveryFilter')?.value || 'ALL';
 
+        const cfgInp = document.getElementById('payAccountsConfigInp');
+        if (cfgInp && document.activeElement !== cfgInp) {
+          cfgInp.value = db.storeProfile.paymentAccountsText || `Nequi / Daviplata: ${(db.pricingCfg.whatsappNumber || '').replace(/^57/, '')} • Bancolombia: (Editar aquí)`;
+        }
+
+        const payVerifyCount = db.orders.filter(o => {
+          if (o.status === 'Cancelado' || o.status === 'Devuelto') return false;
+          const ps = getOrderPaymentStatus(o);
+          return ps === 'Por Verificar' || ps === 'Por Pagar en Tienda' || ps === 'Rechazado';
+        }).length;
         const prepCount = db.orders.filter(o => o.status === 'Pendiente' || o.status === 'En Preparación' || o.status === 'Solicitud Cambio').length;
         const deliverCount = db.orders.filter(o => o.status === 'Listo / Despachado').length;
         const doneCount = db.orders.filter(o => o.status === 'Entregado').length;
@@ -1794,6 +1822,7 @@
             }"><span>${lbl}</span><span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-800'}">${cnt}</span></button>`;
           };
           subTabsEl.innerHTML =
+            mkTab('TODO_PAY_VERIFY', 'todo_pay', '💳 Por Confirmar Pago', payVerifyCount) +
             mkTab('TODO_PREP', 'todo_prep', '📋 Por Preparar', prepCount) +
             mkTab('TODO_DELIVER', 'done_orders', '🚚 En Ruta / Local por Entregar', deliverCount) +
             mkTab('Entregado', 'done_orders', '✅ Entregados', doneCount) +
@@ -1801,7 +1830,11 @@
         }
 
         let list = db.orders.filter(o => {
-          if (stF === 'TODO_PREP') {
+          if (stF === 'TODO_PAY_VERIFY') {
+            if (o.status === 'Cancelado' || o.status === 'Devuelto') return false;
+            const ps = getOrderPaymentStatus(o);
+            if (!(ps === 'Por Verificar' || ps === 'Por Pagar en Tienda' || ps === 'Rechazado')) return false;
+          } else if (stF === 'TODO_PREP') {
             if (!(o.status === 'Pendiente' || o.status === 'En Preparación' || o.status === 'Solicitud Cambio')) return false;
           } else if (stF === 'TODO_DELIVER') {
             if (o.status !== 'Listo / Despachado') return false;
@@ -1836,13 +1869,22 @@
           const totalItems = (o.items || []).length;
           const pickedItems = (o.items || []).filter(it => it.picked || o.status === 'Entregado' || o.status === 'Listo / Despachado').length;
 
+          const payLockedDispatch = requiresPrepaidVerification(o);
+          const payLockedDelivery = payLockedDispatch || requiresStorePaymentBeforeDelivery(o);
+          const payStatus = getOrderPaymentStatus(o);
+          const needsPayConfirmBox = (payStatus === 'Por Verificar' || payStatus === 'Por Pagar en Tienda' || payStatus === 'Rechazado') && o.status !== 'Cancelado' && o.status !== 'Devuelto';
+
           let nextStepBtnHtml = '';
           if (o.status === 'Pendiente' || o.status === 'Solicitud Cambio') {
             nextStepBtnHtml = `<button type="button" onclick="advanceOrderTask('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-play text-[10px]"></i> Iniciar Alistamiento</button>`;
           } else if (o.status === 'En Preparación') {
-            nextStepBtnHtml = `<button type="button" onclick="advanceOrderTask('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-check"></i> ${isPickup ? 'Marcar Listo en Tienda' : 'Completar y Despachar'}</button>`;
+            nextStepBtnHtml = payLockedDispatch
+              ? `<button type="button" disabled class="px-3.5 py-2 rounded-xl bg-stone-200 text-stone-500 font-extrabold text-xs cursor-not-allowed flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Confirma Pago para Despachar</button>`
+              : `<button type="button" onclick="advanceOrderTask('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-check"></i> ${isPickup ? 'Marcar Listo en Tienda' : 'Completar y Despachar'}</button>`;
           } else if (o.status === 'Listo / Despachado') {
-            nextStepBtnHtml = `<button type="button" onclick="advanceOrderTask('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Confirmar Entregado</button>`;
+            nextStepBtnHtml = payLockedDelivery
+              ? `<button type="button" disabled class="px-3.5 py-2 rounded-xl bg-stone-200 text-stone-500 font-extrabold text-xs cursor-not-allowed flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Confirma Pago para Entregar</button>`
+              : `<button type="button" onclick="advanceOrderTask('${o.orderId}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Confirmar Entregado</button>`;
           }
 
           const digits = (o.customerContact || '').replace(/\D/g, '');
@@ -1887,9 +1929,25 @@
                 </div>
               </div>
 
+              <!-- MANDATORY PAYMENT CONFIRMATION TASK INSIDE ORDER -->
+              ${needsPayConfirmBox ? `
+                <div class="p-3.5 rounded-2xl bg-rose-50/90 border-2 border-rose-300 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-rose-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-lock"></i> TAREA OBLIGATORIA ANTES DE DESPACHAR: Confirmar Pago (${formatCOP(o.totalCop)})
+                    </span>
+                    ${o.paymentProof?.text ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[11px]">📩 Comprobante cliente: ${esc(o.paymentProof.text)}</span>` : '<span class="text-[11px] text-rose-700 font-semibold">Cliente aún no envía comprobante</span>'}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="ord-payref-${o.orderId}" type="text" value="${esc(o.paymentProof?.text || '')}" placeholder="Nro. aprobación Nequi / Bancolombia (opcional)..." class="flex-1 min-w-[200px] bg-white border border-rose-200 rounded-xl px-3 py-2 text-stone-900" />
+                    <button type="button" onclick="confirmOrderPayment('${o.orderId}','ord-payref-${o.orderId}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs">✅ Confirmar Pago Recibido</button>
+                    <button type="button" onclick="rejectOrderPayment('${o.orderId}')" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold">❌ No Recibido</button>
+                  </div>
+                </div>
+              ` : ''}
+
               <!-- Customer & Destination -->
-              <div class="grid sm:grid-cols-3 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80">
-                <div>
+              <div class="grid sm:grid-cols-3 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80">                <div>
                   <span class="text-[10px] uppercase font-bold text-stone-400 block">Cliente</span>
                   <b class="text-stone-900">${esc(o.customerName)}</b>
                   <div class="code-font text-[11px] text-stone-600">${esc(o.customerContact || 'Mostrador')}</div>
@@ -1948,8 +2006,8 @@
                     <button type="button" onclick="autoGenGuide('${o.orderId}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 text-[11px] font-bold">Auto</button>
                   </div>
                   <div class="sm:col-span-3">
-                    <button type="button" onclick="dispatchWithGuide('${o.orderId}')" class="w-full py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">
-                      Guardar Guía y Despachar
+                    <button type="button" ${payLockedDispatch ? 'disabled' : ''} onclick="dispatchWithGuide('${o.orderId}')" class="w-full py-1.5 px-3 rounded-xl font-extrabold text-xs ${payLockedDispatch ? 'bg-stone-300 text-stone-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                      ${payLockedDispatch ? '🔒 Confirma Pago Primero' : 'Guardar Guía y Despachar'}
                     </button>
                   </div>
                 </div>
@@ -1989,6 +2047,10 @@
       function dispatchWithGuide(orderId) {
         const o = db.orders.find(x => x.orderId === orderId);
         if (!o || !activeStaff) return;
+        if (requiresPrepaidVerification(o)) {
+          showToast('🔒 Obligatorio: Confirma primero el pago antes de despachar.', 'warn');
+          return;
+        }
         const carrier = document.getElementById(`carrier-${orderId}`)?.value || 'Servientrega';
         const guide = (document.getElementById(`guide-${orderId}`)?.value || '').trim();
         if (!guide) { showToast('Ingresa el número de guía o remisión.', 'warn'); return; }
@@ -2017,6 +2079,14 @@
       function setOrderStatus(orderId, st) {
         const o = db.orders.find(x => x.orderId === orderId);
         if (!o || !activeStaff) return;
+        if (st === 'Listo / Despachado' && requiresPrepaidVerification(o)) {
+          showToast('🔒 No puedes despachar sin confirmar primero el pago del cliente.', 'warn');
+          return;
+        }
+        if (st === 'Entregado' && (requiresPrepaidVerification(o) || requiresStorePaymentBeforeDelivery(o))) {
+          showToast('🔒 Confirma el pago recibido antes de marcar como Entregado.', 'warn');
+          return;
+        }
         if (st === 'Cancelado' || st === 'Devuelto') adjustStockForOrder(o, true);
         else adjustStockForOrder(o, false);
 
