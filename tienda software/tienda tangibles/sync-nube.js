@@ -21,6 +21,12 @@
   const DB_KEY = 'tienda_fisica_shared_db_v3';
   const STAFF_KEY = 'tienda_fisica_staff_v3';
   const TALENT_KEY = 'tienda_fisica_talent_v3';
+  const TICKET_REQS_KEY = 'tienda_fisica_ticket_reqs_v3';
+  const CREDITS_KEY = 'tienda_fisica_credits_v3';
+  const EVIDENCE_IDX_KEY = 'tienda_fisica_evidence_idx_v3';
+
+  const EVIDENCE_RETENTION_DAYS = 30;
+  const CREDIT_VALID_DAYS = 360;
 
   const isStaffApp = /panel-staff|domiciliario/i.test(location.pathname);
   let activeUid = null;
@@ -88,6 +94,13 @@
     if (localStorage.getItem(DB_KEY) !== json) {
       localStorage.setItem(DB_KEY, json);
       notifyLocalStorageUpdate(DB_KEY);
+    }
+  }
+  function writeLocalAux(key, value) {
+    const json = JSON.stringify(value);
+    if (localStorage.getItem(key) !== json) {
+      localStorage.setItem(key, json);
+      notifyLocalStorageUpdate(key);
     }
   }
 
@@ -182,13 +195,24 @@
     });
     listen(rootRef.child('private/talentOrg'), (snap) => {
       const val = snap.val();
-      if (val) {
-        localStorage.setItem(TALENT_KEY, JSON.stringify(val));
-        notifyLocalStorageUpdate(TALENT_KEY);
-      }
+      if (val) writeLocalAux(TALENT_KEY, val);
     });
 
     if (role === 'ADMIN' || role === 'AUX') {
+      listen(rootRef.child('ticketRequests'), (snap) => {
+        const val = snap.val();
+        writeLocalAux(TICKET_REQS_KEY, val ? Object.values(val) : []);
+      });
+      listen(rootRef.child('private/storeCredits'), (snap) => {
+        const val = snap.val();
+        const list = val ? Object.values(val) : [];
+        writeLocalAux(CREDITS_KEY, list);
+      });
+      listen(rootRef.child('private/evidenceIndex'), (snap) => {
+        const val = snap.val();
+        const list = val ? Object.entries(val).map(([photoKey, item]) => Object.assign({ photoKey: decodeKey(photoKey) }, item)) : [];
+        writeLocalAux(EVIDENCE_IDX_KEY, list);
+      });
       listen(rootRef.child('private/productCosts'), (snap) => {
         const costsRaw = snap.val() || {};
         const costs = {};
@@ -219,8 +243,7 @@
         const val = snap.val();
         if (val) {
           const list = Object.entries(val).map(([uid, item]) => Object.assign({ uid }, item));
-          localStorage.setItem(STAFF_KEY, JSON.stringify(list));
-          notifyLocalStorageUpdate(STAFF_KEY);
+          writeLocalAux(STAFF_KEY, list);
         }
       });
     }
@@ -272,13 +295,24 @@
     }
   });
 
+  async function ensureAuthUid() {
+    if (auth.currentUser && auth.currentUser.uid) {
+      activeUid = auth.currentUser.uid;
+      return activeUid;
+    }
+    const c = await auth.signInAnonymously();
+    activeUid = c.user.uid;
+    return activeUid;
+  }
+
   function sanitizeOrderForPublicTrack(o, ownerUid) {
     return cleanForFirebase({
       orderId: o.orderId,
       paymentRef: o.paymentRef,
       ownerUid: ownerUid || o.ownerUid || '',
       createdAt: o.createdAt,
-      customerFirstName: String(o.customerName || 'Cliente').split(' ')[0],
+      deliveredAt: o.deliveredAt || '',
+      customerFirstName: String(o.customerName || o.customerFirstName || 'Cliente').split(' ')[0],
       deliveryType: o.deliveryType,
       shippingCity: o.shippingCity || '',
       paymentMethod: o.paymentMethod || '',
@@ -289,11 +323,89 @@
       trackingGuide: o.trackingGuide || '',
       status: o.status || 'Pendiente',
       totalCop: o.totalCop || 0,
-      items: (o.items || []).map(i => ({ name: i.name, variant: i.variant || '', qty: i.qty, unitPrice: i.unitPrice }))
+      discountCop: o.discountCop || 0,
+      creditCode: o.creditCode || '',
+      creditAmountCop: o.creditAmountCop || 0,
+      exchangeCount: o.exchangeCount || 0,
+      hasDeliveryPhoto: !!o.deliveryPhotoKey,
+      latestTicket: o.latestTicket || null,
+      items: (o.items || []).map(i => ({
+        productId: i.productId || '',
+        sku: i.sku || '',
+        name: i.name,
+        variant: i.variant || '',
+        qty: i.qty,
+        unitPrice: i.unitPrice
+      }))
     });
   }
 
+  // Shared WebP/JPEG multi-step optimizer (catalog + warranties + delivery proofs)
+  async function optimizeImageFile(file, opts = {}) {
+    if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Archivo de imagen no válido');
+    const maxEdge = opts.maxEdge || 640;
+    const targetBytes = opts.targetBytes || (34 * 1024);
+    const qualities = opts.qualities || [0.78, 0.68, 0.58, 0.50, 0.42];
+    const origBytes = file.size;
+
+    let bitmap = null, imgEl = null;
+    if (typeof createImageBitmap === 'function') { try { bitmap = await createImageBitmap(file); } catch (e) {} }
+    if (!bitmap) {
+      imgEl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = r.result; };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+    }
+    const src = bitmap || imgEl;
+    const sw = bitmap ? bitmap.width : imgEl.naturalWidth;
+    const sh = bitmap ? bitmap.height : imgEl.naturalHeight;
+
+    const encodeEdge = (edge, qList) => {
+      const scale = Math.min(1, edge / Math.max(sw, sh));
+      const tw = Math.max(1, Math.round(sw * scale)), th = Math.max(1, Math.round(sh * scale));
+      let cur = document.createElement('canvas'), cw = sw, ch = sh;
+      cur.width = cw; cur.height = ch;
+      const cctx = cur.getContext('2d'); cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = 'high';
+      cctx.drawImage(src, 0, 0);
+      while (cw * 0.5 > tw * 1.15 && ch * 0.5 > th * 1.15) {
+        const nw = Math.round(cw * 0.5), nh = Math.round(ch * 0.5);
+        const nxt = document.createElement('canvas'); nxt.width = nw; nxt.height = nh;
+        const nctx = nxt.getContext('2d'); nctx.imageSmoothingEnabled = true; nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(cur, 0, 0, nw, nh);
+        cur = nxt; cw = nw; ch = nh;
+      }
+      const out = document.createElement('canvas'); out.width = tw; out.height = th;
+      const octx = out.getContext('2d'); octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = 'high';
+      octx.drawImage(cur, 0, 0, tw, th);
+
+      const webpOk = out.toDataURL('image/webp', 0.8).startsWith('data:image/webp');
+      const mime = webpOk ? 'image/webp' : 'image/jpeg';
+      let bestUrl = out.toDataURL(mime, qList[0]);
+      for (const q of qList) {
+        const cand = out.toDataURL(mime, q);
+        bestUrl = cand;
+        if (Math.round(cand.length * 0.75) <= targetBytes) break;
+      }
+      return { dataUrl: bestUrl, width: tw, height: th, bytes: Math.round(bestUrl.length * 0.75), mime };
+    };
+
+    let res = encodeEdge(maxEdge, qualities);
+    if (res.bytes > targetBytes * 1.5) res = encodeEdge(Math.min(500, maxEdge), [0.64, 0.54, 0.44]);
+    if (bitmap && bitmap.close) bitmap.close();
+    const savingPct = origBytes > 0 ? Math.max(0, Math.round((1 - res.bytes / origBytes) * 100)) : 0;
+    return Object.assign(res, { origBytes, savingPct });
+  }
+
+  function formatNowStamp(d = new Date()) {
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
   window.CloudSync = {
+    EVIDENCE_RETENTION_DAYS,
+    CREDIT_VALID_DAYS,
+    optimizeImageFile,
     getUid: () => activeUid,
     getAuthUser: () => auth.currentUser,
     getStaffProfile: () => activeStaffProfile,
@@ -345,6 +457,9 @@
         localStorage.removeItem(DB_KEY);
         localStorage.removeItem(STAFF_KEY);
         localStorage.removeItem(TALENT_KEY);
+        localStorage.removeItem(TICKET_REQS_KEY);
+        localStorage.removeItem(CREDITS_KEY);
+        localStorage.removeItem(EVIDENCE_IDX_KEY);
       } catch (e) {}
       await auth.signOut();
       attachPublicListeners();
@@ -384,19 +499,41 @@
     fetchOrderTrack: async function (paymentRef) {
       const cleanRef = String(paymentRef || '').trim().toUpperCase();
       if (!/^REF-PAY-\d{4,10}$/.test(cleanRef)) return null;
+      await ensureAuthUid();
       try {
         const snap = await rootRef.child('orderTrack/' + encodeKey(cleanRef)).once('value');
         return snap.val() || null;
       } catch (e) { return null; }
     },
 
-    pushOrderFromCustomer: async function (fullOrder, updatedProducts) {
-      let uid = activeUid || (auth.currentUser && auth.currentUser.uid) || '';
-      if (!uid) {
-        const c = await auth.signInAnonymously();
-        uid = c.user.uid;
-        activeUid = uid;
-      }
+    fetchStoreCredit: async function (code) {
+      const clean = String(code || '').trim().toUpperCase();
+      if (!/^BONO-[A-Z0-9]{4,10}$/.test(clean)) return null;
+      await ensureAuthUid();
+      try {
+        const snap = await rootRef.child('creditLookup/' + encodeKey(clean)).once('value');
+        return snap.val() || null;
+      } catch (e) { return null; }
+    },
+
+    pushStoreCredit: async function (creditObj) {
+      if (!creditObj || !creditObj.code) return;
+      const codeKey = encodeKey(String(creditObj.code).toUpperCase());
+      const updates = {};
+      updates['private/storeCredits/' + codeKey] = cleanForFirebase(creditObj);
+      updates['creditLookup/' + codeKey] = cleanForFirebase({
+        code: creditObj.code,
+        amountCop: creditObj.amountCop || 0,
+        expiresAt: creditObj.expiresAt || 0,
+        status: creditObj.status || 'active',
+        usedOrderId: creditObj.usedOrderId || '',
+        usedAt: creditObj.usedAt || ''
+      });
+      await rootRef.update(updates);
+    },
+
+    pushOrderFromCustomer: async function (fullOrder, updatedProducts, redeemedCreditCode) {
+      const uid = await ensureAuthUid();
       fullOrder.ownerUid = uid;
       const updates = {};
       updates['orders/' + encodeKey(fullOrder.orderId)] = cleanForFirebase(fullOrder);
@@ -409,6 +546,12 @@
           });
         }
       });
+      if (redeemedCreditCode) {
+        const cKey = encodeKey(String(redeemedCreditCode).toUpperCase());
+        updates['creditLookup/' + cKey + '/status'] = 'used';
+        updates['creditLookup/' + cKey + '/usedOrderId'] = fullOrder.orderId;
+        updates['creditLookup/' + cKey + '/usedAt'] = fullOrder.createdAt;
+      }
       await rootRef.update(updates);
     },
 
@@ -433,6 +576,131 @@
       updates['orders/' + encodeKey(order.orderId)] = cleanForFirebase(order);
       if (order.paymentRef) {
         updates['orderTrack/' + encodeKey(order.paymentRef)] = sanitizeOrderForPublicTrack(order, order.ownerUid || '');
+      }
+      await rootRef.update(updates);
+    },
+
+    // EVIDENCE PHOTOS (SEPARATE NODE — LAZY LOADED, 30-DAY RETENTION)
+    uploadEvidencePhoto: async function ({ photoKey, kind, refId, orderId, paymentRef, label, dataUrl, mime, bytes, width, height, expiresAt, uploadedByName }) {
+      const uid = await ensureAuthUid();
+      const uploadedAt = formatNowStamp();
+      const cleanKey = encodeKey(photoKey);
+      const exp = typeof expiresAt === 'number' ? expiresAt : 0;
+      const updates = {};
+      updates['private/evidencePhotos/' + cleanKey] = cleanForFirebase({
+        photoKey, kind, refId: refId || '', orderId: orderId || '', paymentRef: paymentRef || '',
+        uploadedByUid: uid, uploadedByName: uploadedByName || '', uploadedAt,
+        expiresAt: exp, mime: mime || 'image/webp', bytes: bytes || 0, width: width || 0, height: height || 0,
+        dataUrl
+      });
+      updates['private/evidenceIndex/' + cleanKey] = cleanForFirebase({
+        photoKey, kind, refId: refId || '', orderId: orderId || '', paymentRef: paymentRef || '',
+        label: label || '', uploadedByUid: uid, uploadedByName: uploadedByName || '', uploadedAt,
+        expiresAt: exp, mime: mime || 'image/webp', bytes: bytes || 0, width: width || 0, height: height || 0,
+        deletedAt: ''
+      });
+      await rootRef.update(updates);
+      return { photoKey, uploadedAt, expiresAt: exp, bytes: bytes || 0, mime: mime || 'image/webp' };
+    },
+
+    fetchEvidencePhoto: async function (photoKey) {
+      if (!photoKey) return null;
+      const snap = await rootRef.child('private/evidencePhotos/' + encodeKey(photoKey)).once('value');
+      return snap.val() || null;
+    },
+
+    setEvidenceExpiry: async function (photoKey, expiresAt) {
+      if (!photoKey) return;
+      const k = encodeKey(photoKey);
+      await rootRef.child('private/evidenceIndex/' + k + '/expiresAt').set(expiresAt || 0);
+    },
+
+    deleteEvidencePhoto: async function (photoKey, deletedReason = 'Eliminada por Admin') {
+      if (!photoKey || !activeStaffProfile || activeStaffProfile.role !== 'ADMIN') return;
+      const k = encodeKey(photoKey);
+      const stamp = formatNowStamp();
+      const updates = {};
+      updates['private/evidencePhotos/' + k] = null;
+      updates['private/evidenceIndex/' + k + '/deletedAt'] = stamp;
+      updates['private/evidenceIndex/' + k + '/deletedReason'] = deletedReason;
+      updates['private/evidenceIndex/' + k + '/bytes'] = 0;
+      await rootRef.update(updates);
+    },
+
+    purgeExpiredEvidencePhotos: async function (indexList) {
+      if (!activeStaffProfile || activeStaffProfile.role !== 'ADMIN') return { count: 0, freedBytes: 0 };
+      const now = Date.now();
+      const expired = (indexList || []).filter(item => item && !item.deletedAt && item.expiresAt > 0 && now > item.expiresAt);
+      let count = 0, freedBytes = 0;
+      for (const item of expired) {
+        try {
+          freedBytes += item.bytes || 0;
+          await window.CloudSync.deleteEvidencePhoto(item.photoKey, 'Auto-eliminada (30 días cumplidos)');
+          count += 1;
+        } catch (e) { console.warn('Purge warn:', item.photoKey, e.message); }
+      }
+      return { count, freedBytes };
+    },
+
+    // CUSTOMER EXCHANGE / WARRANTY / REFUND REQUESTS
+    submitTicketRequest: async function (reqObj, evidenceOpt) {
+      const uid = await ensureAuthUid();
+      reqObj.ownerUid = uid;
+      if (evidenceOpt && evidenceOpt.dataUrl) {
+        const photoKey = `ticket_${reqObj.ticketId}`;
+        await window.CloudSync.uploadEvidencePhoto({
+          photoKey,
+          kind: 'ticket',
+          refId: reqObj.ticketId,
+          orderId: reqObj.orderId || '',
+          paymentRef: reqObj.paymentRef || '',
+          label: `${reqObj.ticketId} • ${reqObj.itemName || 'Garantía/Cambio'}`,
+          dataUrl: evidenceOpt.dataUrl,
+          mime: evidenceOpt.mime,
+          bytes: evidenceOpt.bytes,
+          width: evidenceOpt.width,
+          height: evidenceOpt.height,
+          expiresAt: 0, // Starts 30-day countdown ONLY after Staff closes the ticket
+          uploadedByName: reqObj.pickupCustomerName || 'Cliente'
+        });
+        reqObj.evidencePhotoKey = photoKey;
+        reqObj.evidencePhotoUploadedAt = formatNowStamp();
+      }
+      const updates = {};
+      updates['ticketRequests/' + encodeKey(reqObj.ticketId)] = cleanForFirebase(reqObj);
+      if (reqObj.paymentRef) {
+        updates['orderTrack/' + encodeKey(reqObj.paymentRef) + '/latestTicket'] = cleanForFirebase({
+          ticketId: reqObj.ticketId,
+          status: reqObj.status || 'Solicitado',
+          resolutionType: reqObj.resolutionType || 'cambio',
+          shippingNote: reqObj.shippingResponsibilityLabel || '',
+          bonoCode: '',
+          createdAt: reqObj.createdAt,
+          updatedAt: reqObj.createdAt
+        });
+      }
+      await rootRef.update(updates);
+    },
+
+    pushTicket: async function (ticket, removeFromRequests = false) {
+      if (!ticket || !ticket.ticketId) return;
+      const updates = {};
+      updates['private/tickets/' + encodeKey(ticket.ticketId)] = cleanForFirebase(ticket);
+      if (removeFromRequests) {
+        updates['ticketRequests/' + encodeKey(ticket.ticketId)] = null;
+      }
+      if (ticket.paymentRef) {
+        updates['orderTrack/' + encodeKey(ticket.paymentRef) + '/latestTicket'] = cleanForFirebase({
+          ticketId: ticket.ticketId,
+          status: ticket.status || 'En Revisión',
+          resolutionType: ticket.resolutionType || 'cambio',
+          shippingNote: ticket.shippingResponsibilityLabel || '',
+          bonoCode: ticket.bonoCode || '',
+          rejectionReason: ticket.rejectionReason || '',
+          refundRef: ticket.refundRef || '',
+          createdAt: ticket.createdAt || '',
+          updatedAt: ticket.updatedAt || formatNowStamp()
+        });
       }
       await rootRef.update(updates);
     },
@@ -498,11 +766,6 @@
       const targetUid = uidOrKey || activeUid;
       if (!targetUid || !userObj) return;
       await rootRef.child('clubUsers/' + encodeKey(targetUid)).set(cleanForFirebase(userObj));
-    },
-
-    pushTicket: async function (ticket) {
-      if (!ticket || !ticket.ticketId) return;
-      await rootRef.child('private/tickets/' + encodeKey(ticket.ticketId)).set(cleanForFirebase(ticket));
     },
 
     pushTrendAndLead: async function (trendPublic, newLead) {
