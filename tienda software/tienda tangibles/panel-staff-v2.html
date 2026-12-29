@@ -128,6 +128,11 @@
             <span id="badgePendingOrders" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800">0</span>
           </button>
 
+          <button onclick="switchSection('payments')" id="menu-payments" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-money-check-dollar w-4 text-emerald-600"></i> Confirmar Pagos</span>
+            <span id="badgePendingPayments" class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-800">0</span>
+          </button>
+
           <button onclick="switchSection('pos')" id="menu-pos" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition">
             <span class="flex items-center gap-2.5"><i class="fa-solid fa-cash-register w-4"></i> Venta en Mostrador</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800">POS</span>
@@ -238,9 +243,39 @@
         <div id="ordersContainer" class="space-y-3.5"></div>
       </section>
 
+      <!-- ==================== SECTION 1B: PAYMENT CONFIRMATION ==================== -->
+      <section id="sec-payments" class="hidden space-y-5">
+        <div class="bg-white border border-stone-200 rounded-3xl p-5 shadow-sm space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-stone-900"><i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Cuentas de Pago que ve el Cliente</h3>
+              <p class="text-[11px] text-stone-500">Escribe aquí tu Nequi, Bancolombia o Llave Bre-B para que el cliente sepa a dónde transferir.</p>
+            </div>
+            <button type="button" onclick="saveStorePaymentAccounts()" class="px-4 py-2 rounded-xl brand-bg text-white font-extrabold">Guardar Cuentas</button>
+          </div>
+          <input id="payAccountsConfigInp" type="text" placeholder="Ej: Nequi: 300 000 0000 • Bancolombia Ahorros: 000-000000-00 • Llave: @millonshopping" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-stone-900 font-semibold" />
+        </div>
+
+        <div id="paymentsKpiStrip" class="grid sm:grid-cols-3 gap-4"></div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="paymentFilterSel" onchange="renderPaymentsSection()" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 font-bold text-stone-800">
+              <option value="PENDING_VERIFY" selected>🟡 Por Verificar (Transferencias / Tienda)</option>
+              <option value="COD">💵 Contra Entrega (Por Cobrar al Entregar)</option>
+              <option value="Confirmado">✅ Pagos Confirmados</option>
+              <option value="Rechazado">❌ Pagos Rechazados / No Recibidos</option>
+              <option value="ALL">🗂️ Todos los pagos</option>
+            </select>
+          </div>
+          <span class="text-[11px] text-stone-500 font-semibold">Ordenados del más antiguo al más nuevo</span>
+        </div>
+
+        <div id="paymentsListContainer" class="space-y-3.5"></div>
+      </section>
+
       <!-- ==================== SECTION 2: WALK-IN PHYSICAL COUNTER POS ==================== -->
       <section id="sec-pos" class="hidden space-y-5">
-        <div class="grid lg:grid-cols-12 gap-5">
           <!-- Left: Quick Product Grid for Counter -->
           <div class="lg:col-span-7 bg-white border border-stone-200 rounded-3xl p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
