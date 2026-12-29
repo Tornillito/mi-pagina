@@ -23,14 +23,16 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      overflow-x: clip;
+      height: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #efedf5;
       color: #1c1917;
-      overscroll-behavior-y: contain;
       -webkit-text-size-adjust: 100%;
+      overflow-wrap: break-word;
     }
     .code-font { font-family: 'DM Mono', monospace; }
     .brand-bg { background-color: var(--brand); }
@@ -40,20 +42,17 @@
     .brand-border { border-color: var(--brand-border); }
     .logo-ring { border: 2px solid #e7c25b; background-color: #09090b; }
     .mobile-shell {
+      display: block;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      min-height: 100dvh;
       background-color: #f8f7fb;
-      display: flex;
-      flex-direction: column;
       position: relative;
-      overflow-x: clip;
       box-shadow: 0 0 40px rgba(76, 29, 149, 0.08);
     }
     .safe-bottom {
-      padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
     }
     .nav-safe-pb {
       padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
@@ -74,7 +73,7 @@
 
   <div class="mobile-shell">
     <!-- SCREEN 1: LOGIN -->
-    <div id="loginScreen" class="flex-1 flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-white via-[#f8f7fb] to-violet-50/70">
+    <div id="loginScreen" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-white via-[#f8f7fb] to-violet-50/70">
       <div class="pt-4 sm:pt-6 space-y-5">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full logo-ring overflow-hidden flex items-center justify-center shrink-0 shadow-md">
@@ -127,8 +126,8 @@
     </div>
 
     <!-- SCREEN 2: WORKSPACE -->
-    <div id="appScreen" class="hidden flex-1 flex flex-col w-full min-w-0">
-      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 px-3 py-2.5 space-y-2 w-full">
+    <div id="appScreen" class="hidden w-full">
+      <header class="bg-white border-b border-stone-200 px-3 py-2.5 space-y-2 w-full">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <div class="w-9 h-9 rounded-full logo-ring overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
@@ -157,7 +156,7 @@
         <div id="topTaskSummary" class="grid grid-cols-3 gap-1.5 w-full min-w-0"></div>
       </header>
 
-      <main class="flex-1 w-full min-w-0 p-3 sm:p-3.5 space-y-3.5 safe-bottom">
+      <main class="w-full p-3 sm:p-3.5 space-y-3.5 safe-bottom">
         <div class="bg-white border border-stone-200 rounded-2xl px-3 py-2 shadow-2xs flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-magnifying-glass text-stone-400 text-sm shrink-0"></i>
           <input id="mobileSearchInp" oninput="renderActiveTab()" type="text" placeholder="Buscar cliente, barrio, ORD o REF-PAY..." class="flex-1 min-w-0 bg-transparent text-sm text-stone-900 placeholder-stone-400 focus:outline-none" />
@@ -247,7 +246,7 @@
 
   <!-- BOTTOM SHEET 1: CONFIRM DELIVERY -->
   <div id="deliverSheetModal" onclick="if(event.target===this)closeDeliverSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88dvh] overflow-y-auto overscroll-contain">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
@@ -273,7 +272,7 @@
 
   <!-- BOTTOM SHEET 2: REPORT INCIDENT -->
   <div id="incidentSheetModal" onclick="if(event.target===this)closeIncidentSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88dvh] overflow-y-auto overscroll-contain">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
@@ -299,7 +298,7 @@
 
   <!-- BOTTOM SHEET 3: NEW RETURN PICKUP -->
   <div id="newPickupSheetModal" onclick="if(event.target===this)closeNewReturnPickupSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88dvh] overflow-y-auto overscroll-contain">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
@@ -514,6 +513,7 @@
         syncCourierPulseToTalent();
         autoSelectBestInitialTab();
         renderApp();
+        window.scrollTo(0, 0);
         showToast(`¡Buena ruta, ${found.name.split('(')[0].trim()}!`, 'success');
       }
       function logoutCourier() {
@@ -521,6 +521,7 @@
         try { sessionStorage.removeItem(COURIER_SESSION_KEY); } catch (e) {}
         document.getElementById('appScreen').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
+        window.scrollTo(0, 0);
       }
       function toggleCourierShiftState() {
         shiftAvailable = !shiftAvailable;
@@ -610,7 +611,7 @@
       function autoSelectBestInitialTab() {
         currentTab = getInRouteQueue().length > 0 && getStorePickupQueue('local').length === 0 ? 'in_route' : 'pickup_store';
       }
-      function switchTab(tabKey) { currentTab = tabKey; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      function switchTab(tabKey) { currentTab = tabKey; renderApp(); window.scrollTo(0, 0); }
       function setStorePickupScope(sc) { storePickupScope = sc; renderApp(); }
       function clearMobileSearch() { document.getElementById('mobileSearchInp').value = ''; renderActiveTab(); }
       function isCodOrder(o) { return /contra\s*entrega/i.test(o.paymentMethod || ''); }
@@ -693,6 +694,7 @@
         saveOrderFast(o);
         currentTab = 'in_route';
         renderApp();
+        window.scrollTo(0, 0);
         showToast(`¡Paquete ${o.orderId} asignado a tu ruta!`, 'success');
       }
 
@@ -722,7 +724,7 @@
           const otherShortName = esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim());
 
           return `
-            <div class="p-3.5 sm:p-4 rounded-3xl border shadow-sm space-y-3 text-xs min-w-0 overflow-hidden ${takenByOther ? 'bg-stone-100 border-stone-300 opacity-85' : (takenByMe ? 'bg-white border-2 border-violet-600' : (idx === 0 ? 'bg-white border-amber-400 ring-1 ring-amber-300' : 'bg-white border-stone-200'))}">
+            <div class="p-3.5 sm:p-4 rounded-3xl border shadow-sm space-y-3 text-xs min-w-0 ${takenByOther ? 'bg-stone-100 border-stone-300 opacity-85' : (takenByMe ? 'bg-white border-2 border-violet-600' : (idx === 0 ? 'bg-white border-amber-400 ring-1 ring-amber-300' : 'bg-white border-stone-200'))}">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100">
                 <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] max-w-full break-words ${takenByOther ? 'bg-stone-700 text-white' : (takenByMe ? 'brand-bg text-white' : 'bg-emerald-600 text-white')}">
                   ${takenByOther ? `🔒 Lo tomó ${otherShortName}` : (takenByMe ? '🔵 Tomado por TI' : '🟢 Libre para tomar')}
@@ -795,8 +797,8 @@
             const telUrl = buildPhoneTel(o.customerContact);
             const waUrl = buildWaUrl(o.customerContact, `¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()}, domiciliario de *${sp.storeName}* 🛵. Voy en ruta hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*${cod ? ` (Contra entrega: ${formatCOP(o.totalCop)})` : ''}.`);
             return `
-              <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-violet-600 shadow-md' : 'border-stone-200 shadow-sm'} overflow-hidden text-xs min-w-0">
-                <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5 ${cod ? 'bg-amber-400 text-stone-950' : 'bg-emerald-600 text-white'}">
+              <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-violet-600 shadow-md' : 'border-stone-200 shadow-sm'} text-xs min-w-0">
+                <div class="rounded-t-[22px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5 ${cod ? 'bg-amber-400 text-stone-950' : 'bg-emerald-600 text-white'}">
                   <span class="font-extrabold text-[11px] sm:text-xs break-words"><i class="fa-solid ${cod ? 'fa-hand-holding-dollar' : 'fa-circle-check'} mr-1"></i> ${cod ? `COBRAR: ${formatCOP(o.totalCop)}` : 'YA PAGADO ($0 POR COBRAR)'}</span>
                   <span class="px-2 py-0.5 rounded-md bg-black/15 font-extrabold text-[10px] shrink-0">Parada #${idx + 1}</span>
                 </div>
@@ -1014,7 +1016,7 @@
           const telUrl = buildPhoneTel(cPhone);
           const waUrl = buildWaUrl(cPhone, `Hola ${cName}, soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*. Paso a recoger tu solicitud *${t.ticketId}*.`);
           return `
-            <div class="p-3.5 sm:p-4 rounded-3xl bg-white border-2 ${inBag ? 'border-violet-500' : 'border-stone-200'} shadow-sm space-y-3 text-xs min-w-0 overflow-hidden">
+            <div class="p-3.5 sm:p-4 rounded-3xl bg-white border-2 ${inBag ? 'border-violet-500' : 'border-stone-200'} shadow-sm space-y-3 text-xs min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100"><span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${inBag ? 'brand-bg text-white' : 'bg-orange-500 text-white'}">${inBag ? '🎒 Llevar a Tienda' : `Recogida #${idx + 1}`}</span><span class="code-font text-[11px] text-stone-500 font-bold whitespace-nowrap">${esc(t.createdAt)}</span></div>
               <div class="space-y-1 min-w-0 break-words"><div class="code-font font-extrabold text-amber-800 break-all">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div><div class="font-extrabold text-sm text-stone-900">${esc(t.type)}</div><div class="text-stone-700 font-semibold">👤 ${esc(cName)}</div><div class="text-stone-900 font-bold">📍 ${esc(cAddr)}</div><p class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 break-words">${esc(t.reason)}</p></div>
               <div class="grid grid-cols-3 gap-1.5 sm:gap-2"><a href="${mapsUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center truncate">GPS</a>${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-extrabold text-center truncate">Llamar</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin Tel</div>`}${waUrl ? `<a href="${waUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center truncate">WA</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin WA</div>`}</div>
