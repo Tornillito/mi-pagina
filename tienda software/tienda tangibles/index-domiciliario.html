@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Millon Shopping | App Domiciliario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -23,9 +23,6 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: auto;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -48,41 +45,29 @@
       margin: 0 auto;
       min-height: 100vh;
       background-color: #f8f7fb;
-      position: relative;
       box-shadow: 0 0 40px rgba(76, 29, 149, 0.08);
-    }
-    .safe-bottom {
-      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
-    }
-    .nav-safe-pb {
-      padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
-    }
-    .sheet-safe-pb {
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
     .touch-btn { transition: transform 0.1s ease, background-color 0.15s ease; }
     .touch-btn:active { transform: scale(0.97); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-thumb { background: #d4cfe6; border-radius: 9999px; }
   </style>
 </head>
 <body>
-  <div id="toastContainer" class="fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[92%] max-w-[440px] space-y-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-3 left-0 right-0 mx-auto z-[90] w-[92%] max-w-[440px] space-y-2 pointer-events-none"></div>
 
   <div class="mobile-shell">
     <!-- SCREEN 1: LOGIN -->
     <div id="loginScreen" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-white via-[#f8f7fb] to-violet-50/70">
-      <div class="pt-4 sm:pt-6 space-y-5">
+      <div class="pt-4 space-y-5">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full logo-ring overflow-hidden flex items-center justify-center shrink-0 shadow-md">
+          <div class="w-12 h-12 rounded-full logo-ring overflow-hidden flex items-center justify-center shrink-0 shadow-md">
             <img src="logo-mshop.png" alt="Millon Shopping" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div style="display:none" class="w-full h-full brand-bg text-white items-center justify-center text-xl sm:text-2xl font-extrabold"><i class="fa-solid fa-motorcycle"></i></div>
+            <div style="display:none" class="w-full h-full brand-bg text-white items-center justify-center text-xl font-extrabold"><i class="fa-solid fa-motorcycle"></i></div>
           </div>
           <div class="min-w-0 flex-1">
             <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold block">Modo Celular • Ruta & Calle</span>
-            <h1 id="loginStoreTitle" class="text-xl sm:text-2xl font-extrabold text-stone-900 leading-tight break-words">Millon Shopping • Domicilios</h1>
+            <h1 id="loginStoreTitle" class="text-xl font-extrabold text-stone-900 leading-tight break-words">Millon Shopping • Domicilios</h1>
           </div>
         </div>
 
@@ -99,7 +84,7 @@
             <label class="text-xs text-stone-700 font-extrabold block mb-1.5">PIN Rápido</label>
             <input id="loginPin" onkeydown="if(event.key==='Enter')loginCourier()" type="password" autocomplete="current-password" placeholder="••••••" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
           </div>
-          <button onclick="loginCourier()" class="touch-btn w-full py-3.5 sm:py-4 rounded-2xl brand-bg text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2">
+          <button onclick="loginCourier()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
             <i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular
           </button>
           <p id="loginError" class="text-xs text-rose-600 font-bold text-center hidden"></p>
@@ -120,14 +105,14 @@
         </div>
       </div>
 
-      <div class="pt-5 pb-2 text-center text-[11px] text-stone-400">
+      <div class="pt-6 pb-8 text-center text-[11px] text-stone-400">
         Sincronizado en tiempo real con Panel Staff y Millon Shopping
       </div>
     </div>
 
-    <!-- SCREEN 2: WORKSPACE -->
+    <!-- SCREEN 2: WORKSPACE (SIN BARRA FIJA INFERIOR QUE TAPE BOTONES) -->
     <div id="appScreen" class="hidden w-full">
-      <header class="bg-white border-b border-stone-200 px-3 py-2.5 space-y-2 w-full">
+      <header class="bg-white border-b border-stone-200 px-3 pt-3 pb-2.5 space-y-2.5 w-full">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <div class="w-9 h-9 rounded-full logo-ring overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
@@ -153,109 +138,90 @@
             </button>
           </div>
         </div>
-        <div id="topTaskSummary" class="grid grid-cols-3 gap-1.5 w-full min-w-0"></div>
+
+        <!-- ÚNICA BARRA DE 4 PESTAÑAS ARRIBA (NADA FLOTANDO ABAJO) -->
+        <div id="topTaskSummary" class="grid grid-cols-4 gap-1.5 w-full"></div>
       </header>
 
-      <main class="w-full p-3 sm:p-3.5 space-y-3.5 safe-bottom">
-        <div class="bg-white border border-stone-200 rounded-2xl px-3 py-2 shadow-2xs flex items-center gap-2 min-w-0">
+      <main class="w-full px-3 pt-3 pb-28 space-y-3">
+        <div class="bg-white border border-stone-200 rounded-2xl px-3 py-2 shadow-2xs flex items-center gap-2">
           <i class="fa-solid fa-magnifying-glass text-stone-400 text-sm shrink-0"></i>
           <input id="mobileSearchInp" oninput="renderActiveTab()" type="text" placeholder="Buscar cliente, barrio, ORD o REF-PAY..." class="flex-1 min-w-0 bg-transparent text-sm text-stone-900 placeholder-stone-400 focus:outline-none" />
           <button id="btnClearSearch" onclick="clearMobileSearch()" class="hidden w-7 h-7 rounded-full bg-stone-100 text-stone-600 items-center justify-center text-xs shrink-0"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <section id="tab-pickup_store" class="space-y-3 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div class="min-w-0">
-              <h2 class="font-extrabold text-[15px] sm:text-base text-stone-900 leading-tight">1. Paquetes por Recoger en Tienda</h2>
-              <p class="text-[11px] text-stone-500">Toma un pedido para apartarlo • Antiguos → Nuevos</p>
-            </div>
+        <section id="tab-pickup_store" class="space-y-2.5">
+          <div class="px-0.5">
+            <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">1. Paquetes por Recoger en Tienda</h2>
+            <p class="text-[11px] text-stone-500">Toma un pedido para apartarlo • Antiguos → Nuevos</p>
           </div>
-          <div id="storePickupScopeBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1"></div>
-          <div id="storeBaseCard" class="p-3 rounded-2xl bg-white border border-stone-200 text-xs flex flex-wrap items-center justify-between gap-2 shadow-2xs min-w-0"></div>
-          <div id="storePickupList" class="space-y-3.5 min-w-0"></div>
+          <div id="storePickupScopeBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+          <div id="storeBaseCard" class="px-3 py-2 rounded-2xl bg-white border border-stone-200 text-xs flex items-center justify-between gap-2 shadow-2xs"></div>
+          <div id="storePickupList" class="space-y-3"></div>
         </section>
 
-        <section id="tab-in_route" class="hidden space-y-3 min-w-0">
+        <section id="tab-in_route" class="hidden space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div class="min-w-0">
-              <h2 class="font-extrabold text-[15px] sm:text-base text-stone-900 leading-tight">2. Mis Entregas Activas en Ruta</h2>
+            <div>
+              <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">2. Mis Entregas Activas en Ruta</h2>
               <p class="text-[11px] text-stone-500">Toca GPS para navegar o marca Entregado al llegar</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-900 shrink-0">FIFO</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-900">FIFO</span>
           </div>
-          <div id="inRouteList" class="space-y-3.5 min-w-0"></div>
+          <div id="inRouteList" class="space-y-3"></div>
         </section>
 
-        <section id="tab-returns" class="hidden space-y-3 min-w-0">
+        <section id="tab-returns" class="hidden space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <div class="min-w-0 flex-1">
-              <h2 class="font-extrabold text-[15px] sm:text-base text-stone-900 leading-tight">3. Recogidas a Clientes (Cambios)</h2>
+              <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">3. Recogidas a Clientes (Cambios)</h2>
               <p class="text-[11px] text-stone-500">Recoge prendas por cambio/garantía y llévalas al local</p>
             </div>
             <button onclick="openNewReturnPickupSheet()" class="touch-btn px-3 py-2 rounded-xl brand-bg text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5 shrink-0">
               <i class="fa-solid fa-plus"></i> Nueva
             </button>
           </div>
-          <div id="returnsList" class="space-y-3.5 min-w-0"></div>
+          <div id="returnsList" class="space-y-3"></div>
         </section>
 
-        <section id="tab-wallet" class="hidden space-y-4 min-w-0">
+        <section id="tab-wallet" class="hidden space-y-3.5">
           <div class="px-0.5">
-            <h2 class="font-extrabold text-[15px] sm:text-base text-stone-900 leading-tight">4. Mi Cuadre Individual de Efectivo</h2>
+            <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">4. Mi Cuadre Individual de Efectivo</h2>
             <p class="text-[11px] text-stone-500">Solo muestra tus pedidos y cobros Contra Entrega personales</p>
           </div>
-          <div id="walletSummaryBox" class="space-y-3 min-w-0"></div>
-          <div class="space-y-2.5 min-w-0">
+          <div id="walletSummaryBox" class="space-y-3"></div>
+          <div class="space-y-2">
             <h3 class="font-extrabold text-xs uppercase tracking-wider text-stone-500 px-0.5">Mis Últimas Entregas Cerradas</h3>
-            <div id="completedHistoryList" class="space-y-2.5 min-w-0"></div>
+            <div id="completedHistoryList" class="space-y-2"></div>
           </div>
           <div class="p-4 rounded-3xl bg-white border border-stone-200 space-y-2.5 text-xs">
             <div class="font-extrabold text-stone-800">Accesos Rápidos del Ecosistema</div>
             <div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
-              <a href="panel-staff-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2 min-w-0">
+              <a href="panel-staff-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2">
                 <span class="truncate">🖥️ Panel Staff</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
               </a>
-              <a href="index.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2 min-w-0">
+              <a href="index.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2">
                 <span class="truncate">🛍️ Vitrina Cliente</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
               </a>
             </div>
           </div>
         </section>
       </main>
-
-      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-1.5 pt-1.5 nav-safe-pb grid grid-cols-4 gap-1 shadow-[0_-6px_20px_rgba(0,0,0,0.05)]">
-        <button onclick="switchTab('pickup_store')" id="navBtn-pickup_store" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0">
-          <i class="fa-solid fa-store text-base sm:text-lg"></i><span class="text-[10px] sm:text-[11px] font-extrabold truncate max-w-full">Recoger</span>
-          <span id="navBadge-pickup_store" class="hidden absolute top-0.5 right-1.5 px-1.5 min-w-[17px] h-[17px] rounded-full bg-amber-500 text-stone-950 font-extrabold text-[10px] items-center justify-center">0</span>
-        </button>
-        <button onclick="switchTab('in_route')" id="navBtn-in_route" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0">
-          <i class="fa-solid fa-motorcycle text-base sm:text-lg"></i><span class="text-[10px] sm:text-[11px] font-extrabold truncate max-w-full">Entregar</span>
-          <span id="navBadge-in_route" class="hidden absolute top-0.5 right-1.5 px-1.5 min-w-[17px] h-[17px] rounded-full brand-bg text-white font-extrabold text-[10px] items-center justify-center">0</span>
-        </button>
-        <button onclick="switchTab('returns')" id="navBtn-returns" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0">
-          <i class="fa-solid fa-arrows-rotate text-base sm:text-lg"></i><span class="text-[10px] sm:text-[11px] font-extrabold truncate max-w-full">Cambios</span>
-          <span id="navBadge-returns" class="hidden absolute top-0.5 right-1.5 px-1.5 min-w-[17px] h-[17px] rounded-full bg-orange-500 text-white font-extrabold text-[10px] items-center justify-center">0</span>
-        </button>
-        <button onclick="switchTab('wallet')" id="navBtn-wallet" class="touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0">
-          <i class="fa-solid fa-wallet text-base sm:text-lg"></i><span class="text-[10px] sm:text-[11px] font-extrabold truncate max-w-full">Mi Cuadre</span>
-          <span id="navBadge-wallet" class="hidden absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-        </button>
-      </nav>
     </div>
   </div>
 
   <!-- BOTTOM SHEET 1: CONFIRM DELIVERY -->
   <div id="deliverSheetModal" onclick="if(event.target===this)closeDeliverSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-extrabold">Confirmar Entrega</span>
-          <h3 id="delSheetOrderTitle" class="text-base sm:text-lg font-extrabold text-stone-900 break-words">Entregar Paquete</h3>
+          <h3 id="delSheetOrderTitle" class="text-base font-extrabold text-stone-900 break-words">Entregar Paquete</h3>
         </div>
         <button onclick="closeDeliverSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="delSheetCodBox" class="p-3.5 sm:p-4 rounded-2xl border space-y-2.5"></div>
+      <div id="delSheetCodBox" class="p-3.5 rounded-2xl border space-y-2.5"></div>
       <div class="space-y-2">
         <label class="text-xs font-extrabold text-stone-800 block">¿Quién recibió el paquete?</label>
         <div id="recipientRolePills" class="grid grid-cols-3 gap-2 text-xs"></div>
@@ -264,7 +230,7 @@
         <label class="text-xs font-bold text-stone-600 block mb-1">Nombre / Observación rápida (opcional)</label>
         <input id="delSheetNoteInp" type="text" placeholder="Ej: Recibió en portería Juan..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-3 text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-900" />
       </div>
-      <button onclick="confirmOrderDelivered()" class="touch-btn w-full py-3.5 sm:py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2">
+      <button onclick="confirmOrderDelivered()" class="touch-btn w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
         <i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa
       </button>
     </div>
@@ -272,12 +238,12 @@
 
   <!-- BOTTOM SHEET 2: REPORT INCIDENT -->
   <div id="incidentSheetModal" onclick="if(event.target===this)closeIncidentSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <span class="text-[11px] uppercase tracking-wider text-amber-700 font-extrabold">Novedad en Calle</span>
-          <h3 id="incSheetTitle" class="text-base sm:text-lg font-extrabold text-stone-900 break-words">Reportar Novedad</h3>
+          <h3 id="incSheetTitle" class="text-base font-extrabold text-stone-900 break-words">Reportar Novedad</h3>
         </div>
         <button onclick="closeIncidentSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -298,12 +264,12 @@
 
   <!-- BOTTOM SHEET 3: NEW RETURN PICKUP -->
   <div id="newPickupSheetModal" onclick="if(event.target===this)closeNewReturnPickupSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 sm:p-5 sheet-safe-pb space-y-4 shadow-2xl border-t border-stone-200 max-h-[88vh] overflow-y-auto">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold">Logística Inversa</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-stone-900">Programar Recogida a Cliente</h3>
+          <h3 class="text-base font-extrabold text-stone-900">Programar Recogida a Cliente</h3>
         </div>
         <button onclick="closeNewReturnPickupSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -321,7 +287,7 @@
         </div>
         <div><label class="font-bold text-stone-700 block mb-1">Dirección de Recogida *</label><input id="newPickAddrInp" type="text" placeholder="Calle / Cra, #, Apto y Barrio" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
         <div><label class="font-bold text-stone-700 block mb-1">Motivo / Prenda *</label><input id="newPickReasonInp" type="text" placeholder="Ej: Recoger Tenis Talla 38 por cambio" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
-        <button onclick="saveNewReturnPickup()" class="touch-btn w-full py-3.5 sm:py-4 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md">Guardar Tarea de Recogida</button>
+        <button onclick="saveNewReturnPickup()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md">Guardar Tarea de Recogida</button>
       </div>
     </div>
   </div>
@@ -627,34 +593,34 @@
         const storeQueueAll = getStorePickupQueue('all_deliverable');
         const routeQueue = getInRouteQueue();
         const returnQueue = getReturnPickupsQueue();
+        const unsettledCash = db.orders.filter(o => o.status === 'Entregado' && isMyOrder(o) && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore).reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
 
-        const pillCls = (tKey, activeBg) => currentTab === tKey ? `${activeBg} ring-2 ring-violet-700 shadow-xs` : 'bg-stone-50 border-stone-200 text-stone-700';
+        const tabCls = (tKey, activeBg) => currentTab === tKey ? `${activeBg} ring-2 ring-violet-700 shadow-xs` : 'bg-stone-50 border-stone-200 text-stone-600';
         document.getElementById('topTaskSummary').innerHTML = `
-          <button onclick="switchTab('pickup_store')" class="touch-btn p-2 rounded-2xl border text-left transition min-w-0 ${pillCls('pickup_store', 'bg-amber-50 border-amber-300 text-amber-950')}">
-            <div class="flex items-center justify-between gap-1"><span class="text-[9px] sm:text-[10px] font-extrabold uppercase truncate">1. Tienda</span><span class="px-1.5 rounded-full text-[10px] font-extrabold bg-amber-200/80 text-amber-950 shrink-0">${storeQueueAll.length}</span></div>
-            <div class="font-extrabold text-[11px] sm:text-xs mt-0.5 truncate">Recoger</div>
+          <button onclick="switchTab('pickup_store')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('pickup_store', 'bg-amber-50 border-amber-300 text-amber-950')}">
+            <i class="fa-solid fa-store text-sm"></i>
+            <span class="text-[10px] font-extrabold truncate max-w-full">Recoger</span>
+            ${storeQueueAll.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-amber-500 text-stone-950 font-extrabold text-[10px] flex items-center justify-center">${storeQueueAll.length}</span>` : ''}
           </button>
-          <button onclick="switchTab('in_route')" class="touch-btn p-2 rounded-2xl border text-left transition min-w-0 ${pillCls('in_route', 'brand-soft-bg brand-border brand-text')}">
-            <div class="flex items-center justify-between gap-1"><span class="text-[9px] sm:text-[10px] font-extrabold uppercase truncate">2. Rutas</span><span class="px-1.5 rounded-full text-[10px] font-extrabold bg-violet-200 text-violet-950 shrink-0">${routeQueue.length}</span></div>
-            <div class="font-extrabold text-[11px] sm:text-xs mt-0.5 truncate">Entregar</div>
+          <button onclick="switchTab('in_route')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('in_route', 'brand-soft-bg brand-border brand-text')}">
+            <i class="fa-solid fa-motorcycle text-sm"></i>
+            <span class="text-[10px] font-extrabold truncate max-w-full">Entregar</span>
+            ${routeQueue.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full brand-bg text-white font-extrabold text-[10px] flex items-center justify-center">${routeQueue.length}</span>` : ''}
           </button>
-          <button onclick="switchTab('returns')" class="touch-btn p-2 rounded-2xl border text-left transition min-w-0 ${pillCls('returns', 'bg-orange-50 border-orange-300 text-orange-950')}">
-            <div class="flex items-center justify-between gap-1"><span class="text-[9px] sm:text-[10px] font-extrabold uppercase truncate">3. Cambios</span><span class="px-1.5 rounded-full text-[10px] font-extrabold bg-orange-200/80 text-orange-950 shrink-0">${returnQueue.length}</span></div>
-            <div class="font-extrabold text-[11px] sm:text-xs mt-0.5 truncate">Clientes</div>
+          <button onclick="switchTab('returns')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('returns', 'bg-orange-50 border-orange-300 text-orange-950')}">
+            <i class="fa-solid fa-arrows-rotate text-sm"></i>
+            <span class="text-[10px] font-extrabold truncate max-w-full">Cambios</span>
+            ${returnQueue.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-orange-500 text-white font-extrabold text-[10px] flex items-center justify-center">${returnQueue.length}</span>` : ''}
+          </button>
+          <button onclick="switchTab('wallet')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('wallet', 'bg-emerald-50 border-emerald-300 text-emerald-950')}">
+            <i class="fa-solid fa-wallet text-sm"></i>
+            <span class="text-[10px] font-extrabold truncate max-w-full">Cuadre</span>
+            ${unsettledCash > 0 ? `<span class="absolute top-1 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>` : ''}
           </button>`;
 
         ['pickup_store', 'in_route', 'returns', 'wallet'].forEach(k => {
           document.getElementById(`tab-${k}`)?.classList.toggle('hidden', currentTab !== k);
-          const nb = document.getElementById(`navBtn-${k}`);
-          if (nb) nb.className = currentTab === k ? 'touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0 brand-soft-bg brand-text' : 'touch-btn py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 relative min-w-0 text-stone-500';
         });
-        const setBadge = (id, n) => { const b = document.getElementById(id); if (!b) return; b.textContent = String(n); b.classList.toggle('hidden', n <= 0); b.classList.toggle('flex', n > 0); };
-        setBadge('navBadge-pickup_store', storeQueueAll.length);
-        setBadge('navBadge-in_route', routeQueue.length);
-        setBadge('navBadge-returns', returnQueue.length);
-
-        const unsettledCash = db.orders.filter(o => o.status === 'Entregado' && isMyOrder(o) && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore).reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
-        document.getElementById('navBadge-wallet')?.classList.toggle('hidden', unsettledCash <= 0);
         renderActiveTab();
       }
 
@@ -704,14 +670,14 @@
         const mineCnt = getStorePickupQueue('mine').length;
         const allCnt = getStorePickupQueue('all_deliverable').length;
         const natCnt = getStorePickupQueue('national').length;
-        const mkScopeBtn = (k, lbl, cnt) => `<button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 border ${storePickupScope === k ? 'brand-bg text-white border-transparent' : 'bg-white text-stone-700 border-stone-200'}">${lbl} (${cnt})</button>`;
+        const mkScopeBtn = (k, lbl, cnt) => `<button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 border ${storePickupScope === k ? 'brand-bg text-white border-transparent' : 'bg-white text-stone-700 border-stone-200'}">${lbl} (${cnt})</button>`;
         document.getElementById('storePickupScopeBar').innerHTML = mkScopeBtn('local', '🛵 Locales', localCnt) + mkScopeBtn('mine', '✋ Mis Tomados', mineCnt) + mkScopeBtn('all_deliverable', '📦 Todos', allCnt) + mkScopeBtn('national', '🚚 Transportadora', natCnt);
-        document.getElementById('storeBaseCard').innerHTML = `<div class="min-w-0 flex-1"><span class="text-[10px] uppercase font-extrabold text-stone-400 block">Punto de Salida</span><b class="text-stone-900 block break-words">🏬 ${esc(sp.physicalAddress)}, ${esc(sp.cityBase)}</b></div><a href="${buildMapsUrl(sp.physicalAddress, sp.cityBase)}" target="_blank" class="touch-btn px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 font-extrabold text-stone-800 shrink-0"><i class="fa-solid fa-location-arrow brand-text mr-1"></i> Ir</a>`;
+        document.getElementById('storeBaseCard').innerHTML = `<div class="min-w-0 flex-1 truncate"><span class="font-bold text-stone-400">Salida:</span> <b class="text-stone-900">🏬 ${esc(sp.physicalAddress)}</b></div><a href="${buildMapsUrl(sp.physicalAddress, sp.cityBase)}" target="_blank" class="touch-btn px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 font-extrabold text-stone-800 shrink-0"><i class="fa-solid fa-location-arrow brand-text mr-1"></i>Ir</a>`;
 
         const list = getStorePickupQueue(storePickupScope).filter(o => !q || `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.shippingCity}`.toLowerCase().includes(q));
         const box = document.getElementById('storePickupList');
         if (!list.length) {
-          box.innerHTML = `<div class="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check"></i></div><div class="font-extrabold text-sm text-stone-900">Sin bolsas pendientes aquí</div><p class="text-xs text-stone-500">Revisa "Entregar" o cambia el filtro superior.</p></div>`;
+          box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check"></i></div><div class="font-extrabold text-sm text-stone-900">Sin bolsas pendientes aquí</div><p class="text-xs text-stone-500">Revisa "Entregar" o cambia el filtro superior.</p></div>`;
           return;
         }
         box.innerHTML = list.map((o, idx) => {
@@ -724,34 +690,33 @@
           const otherShortName = esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim());
 
           return `
-            <div class="p-3.5 sm:p-4 rounded-3xl border shadow-sm space-y-3 text-xs min-w-0 ${takenByOther ? 'bg-stone-100 border-stone-300 opacity-85' : (takenByMe ? 'bg-white border-2 border-violet-600' : (idx === 0 ? 'bg-white border-amber-400 ring-1 ring-amber-300' : 'bg-white border-stone-200'))}">
+            <div class="p-3.5 rounded-3xl border shadow-sm space-y-2.5 text-xs ${takenByOther ? 'bg-stone-100 border-stone-300 opacity-85' : (takenByMe ? 'bg-white border-2 border-violet-600' : (idx === 0 ? 'bg-white border-amber-400 ring-1 ring-amber-300' : 'bg-white border-stone-200'))}">
               <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100">
-                <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] max-w-full break-words ${takenByOther ? 'bg-stone-700 text-white' : (takenByMe ? 'brand-bg text-white' : 'bg-emerald-600 text-white')}">
+                <span class="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] ${takenByOther ? 'bg-stone-700 text-white' : (takenByMe ? 'brand-bg text-white' : 'bg-emerald-600 text-white')}">
                   ${takenByOther ? `🔒 Lo tomó ${otherShortName}` : (takenByMe ? '🔵 Tomado por TI' : '🟢 Libre para tomar')}
                 </span>
-                <span class="code-font text-[11px] text-stone-600 font-bold whitespace-nowrap">🕒 ${esc(o.createdAt)}</span>
+                <span class="code-font text-[11px] text-stone-600 font-bold">🕒 ${esc(o.createdAt)}</span>
               </div>
 
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 min-w-0">
+              <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="code-font font-extrabold text-sm text-stone-900 break-all">${esc(o.orderId)}</div>
-                  <div class="text-[11px] text-stone-500 break-words">Destino: <b class="text-stone-800">${esc(o.shippingCity)}</b></div>
-                  <div class="text-xs font-bold text-stone-900 break-words">${esc(o.shippingAddress)}</div>
+                  <div class="text-[11px] text-stone-500 break-words">Destino: <b class="text-stone-800">${esc(o.shippingCity)}</b> • <b class="text-stone-900">${esc(o.shippingAddress)}</b></div>
                 </div>
-                <span class="self-start px-2.5 py-1 rounded-xl font-extrabold text-[11px] max-w-full break-words ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : (!payLocked ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200')}">
+                <span class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : (!payLocked ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200')}">
                   ${cod ? `💵 Cobrar ${formatCOP(o.totalCop)}` : (!payLocked ? '✅ Pago Confirmado' : '🔒 Pago Sin Confirmar')}
                 </span>
               </div>
 
-              <div class="space-y-1.5 bg-stone-50 p-2.5 sm:p-3 rounded-2xl border border-stone-200 min-w-0">
-                <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase text-stone-500"><span>Verifica bolsa</span><span>${checkedCnt}/${totalItems}</span></div>
+              <div class="space-y-1.5 bg-stone-50 p-2.5 rounded-2xl border border-stone-200">
+                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-stone-500"><span>Verifica bolsa</span><span>${checkedCnt}/${totalItems}</span></div>
                 ${(o.items || []).map((it, iIdx) => `
-                  <div onclick="toggleCourierCheckItem('${o.orderId}', ${iIdx})" class="touch-btn cursor-pointer p-2.5 rounded-xl border flex items-start gap-2.5 min-w-0 ${it.picked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-stone-200'}">
+                  <div onclick="toggleCourierCheckItem('${o.orderId}', ${iIdx})" class="touch-btn cursor-pointer p-2 rounded-xl border flex items-start gap-2.5 ${it.picked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-stone-200'}">
                     <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${it.picked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white'}">${it.picked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}</span>
                     <div class="min-w-0 flex-1 break-words">
                       <div class="font-extrabold text-stone-900 leading-snug ${it.picked ? 'line-through opacity-65' : ''}">${it.qty}x ${esc(it.name)}</div>
-                      <div class="text-[11px] text-stone-600 break-words">${esc(it.variant || '')} ${it.shelf ? `• 📍 <b>${esc(it.shelf)}</b>` : ''}</div>
-                      ${it.customText ? `<div class="text-[10px] font-bold brand-text break-words">✨ ${esc(it.customText)}</div>` : ''}
+                      <div class="text-[11px] text-stone-600">${esc(it.variant || '')} ${it.shelf ? `• 📍 <b>${esc(it.shelf)}</b>` : ''}</div>
+                      ${it.customText ? `<div class="text-[10px] font-bold brand-text">✨ ${esc(it.customText)}</div>` : ''}
                     </div>
                   </div>`).join('')}
                 ${o.isGift ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-bold text-[11px]">🎀 Revisar Empaque y Tarjeta de Regalo</div>` : ''}
@@ -763,18 +728,18 @@
                     🔒 Asignado a <b>${esc(o.assignedCourierName || 'otro compañero')}</b> ${o.assignedAt ? `(${esc(o.assignedAt)})` : ''}
                   </div>
                 ` : (!takenByMe ? `
-                  <button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 min-w-[130px] py-3 px-3.5 rounded-2xl bg-stone-900 text-white font-extrabold text-xs text-center">✋ Tomar Pedido</button>
+                  <button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 min-w-[130px] py-3.5 px-3.5 rounded-2xl bg-stone-900 text-white font-extrabold text-xs text-center">✋ Tomar Pedido</button>
                   ${payLocked ? `
-                    <button disabled class="flex-1 min-w-[140px] py-3 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago</button>
+                    <button disabled class="flex-1 min-w-[140px] py-3.5 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago</button>
                   ` : `
-                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[140px] py-3 px-3 rounded-2xl brand-bg text-white font-extrabold text-xs text-center shadow-md"><i class="fa-solid fa-box-open mr-1"></i> Recogido • Salir</button>
+                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[140px] py-3.5 px-3 rounded-2xl brand-bg text-white font-extrabold text-xs text-center shadow-md"><i class="fa-solid fa-box-open mr-1"></i> Recogido • Salir</button>
                   `}
                 ` : `
-                  <button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn min-w-[96px] py-3 px-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-700 font-extrabold text-xs text-center">↩️ Soltar</button>
+                  <button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn min-w-[96px] py-3.5 px-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-700 font-extrabold text-xs text-center">↩️ Soltar</button>
                   ${payLocked ? `
-                    <button disabled class="flex-1 min-w-[160px] py-3 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago en Tienda</button>
+                    <button disabled class="flex-1 min-w-[160px] py-3.5 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago en Tienda</button>
                   ` : `
-                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[160px] py-3 px-4 rounded-2xl brand-bg text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-box-open"></i> Recogido • Salir</button>
+                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[160px] py-3.5 px-4 rounded-2xl brand-bg text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-box-open"></i> Recogido • Salir</button>
                   `}
                 `)}
               </div>
@@ -788,7 +753,7 @@
         const box = document.getElementById('inRouteList');
         const sp = db.storeProfile;
         if (!list.length) {
-          box.innerHTML = `<div class="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-3"><div class="w-12 h-12 rounded-2xl brand-soft-bg brand-text flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-route"></i></div><div class="font-extrabold text-sm text-stone-900">No llevas paquetes activos en ruta</div><p class="text-xs text-stone-500">Ve a <b>1. Recoger</b> para tomar pedidos desde la tienda.</p><button onclick="switchTab('pickup_store')" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold text-xs">Ver Paquetes</button></div>`;
+          box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-3"><div class="w-12 h-12 rounded-2xl brand-soft-bg brand-text flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-route"></i></div><div class="font-extrabold text-sm text-stone-900">No llevas paquetes activos en ruta</div><p class="text-xs text-stone-500">Ve a <b>Recoger</b> para tomar pedidos desde la tienda.</p><button onclick="switchTab('pickup_store')" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold text-xs">Ver Paquetes</button></div>`;
         } else {
           box.innerHTML = list.map((o, idx) => {
             const cod = isCodOrder(o);
@@ -797,25 +762,25 @@
             const telUrl = buildPhoneTel(o.customerContact);
             const waUrl = buildWaUrl(o.customerContact, `¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()}, domiciliario de *${sp.storeName}* 🛵. Voy en ruta hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*${cod ? ` (Contra entrega: ${formatCOP(o.totalCop)})` : ''}.`);
             return `
-              <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-violet-600 shadow-md' : 'border-stone-200 shadow-sm'} text-xs min-w-0">
+              <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-violet-600 shadow-md' : 'border-stone-200 shadow-sm'} text-xs">
                 <div class="rounded-t-[22px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5 ${cod ? 'bg-amber-400 text-stone-950' : 'bg-emerald-600 text-white'}">
-                  <span class="font-extrabold text-[11px] sm:text-xs break-words"><i class="fa-solid ${cod ? 'fa-hand-holding-dollar' : 'fa-circle-check'} mr-1"></i> ${cod ? `COBRAR: ${formatCOP(o.totalCop)}` : 'YA PAGADO ($0 POR COBRAR)'}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-black/15 font-extrabold text-[10px] shrink-0">Parada #${idx + 1}</span>
+                  <span class="font-extrabold text-[11px] sm:text-xs"><i class="fa-solid ${cod ? 'fa-hand-holding-dollar' : 'fa-circle-check'} mr-1"></i> ${cod ? `COBRAR: ${formatCOP(o.totalCop)}` : 'YA PAGADO ($0 POR COBRAR)'}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-black/15 font-extrabold text-[10px]">Parada #${idx + 1}</span>
                 </div>
-                <div class="p-3.5 sm:p-4 space-y-3 min-w-0">
-                  ${unassigned ? `<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn w-full py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs break-words">✋ Sin domi asignado — Toca para Tomarlo</button>` : ''}
-                  <div class="space-y-1 min-w-0">
-                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-stone-500"><span class="code-font font-bold text-stone-700 break-all">${esc(o.orderId)} • ${esc(o.trackingGuide || 'En Ruta')}</span><span class="code-font whitespace-nowrap">🕒 ${esc(o.createdAt)}</span></div>
+                <div class="p-3.5 space-y-3">
+                  ${unassigned ? `<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn w-full py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs">✋ Sin domi asignado — Toca para Tomarlo</button>` : ''}
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-stone-500"><span class="code-font font-bold text-stone-700 break-all">${esc(o.orderId)} • ${esc(o.trackingGuide || 'En Ruta')}</span><span class="code-font">🕒 ${esc(o.createdAt)}</span></div>
                     <div class="text-sm sm:text-base font-extrabold text-stone-900 leading-snug pt-0.5 break-words">📍 ${esc(o.shippingAddress)}</div>
-                    <div class="text-xs font-bold brand-text break-words">${esc(o.shippingCity)}</div>
+                    <div class="text-xs font-bold brand-text">${esc(o.shippingCity)}</div>
                     <div class="text-xs text-stone-700 pt-0.5 break-words">Recibe: <b>${esc(o.customerName)}</b> <span class="code-font text-stone-500">(${esc(o.customerContact)})</span></div>
                   </div>
-                  <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                    <a href="${mapsUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center flex flex-col items-center justify-center gap-1 min-w-0"><i class="fa-solid fa-diamond-turn-right text-base text-sky-600"></i><span class="text-[11px] truncate max-w-full">GPS</span></a>
-                    ${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 font-extrabold text-center flex flex-col items-center justify-center gap-1 min-w-0"><i class="fa-solid fa-phone text-base"></i><span class="text-[11px] truncate max-w-full">Llamar</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin Tel</div>`}
-                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center flex flex-col items-center justify-center gap-1 min-w-0"><i class="fa-brands fa-whatsapp text-base text-emerald-600"></i><span class="text-[11px] truncate max-w-full">WhatsApp</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin WA</div>`}
+                  <div class="grid grid-cols-3 gap-2">
+                    <a href="${mapsUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-solid fa-diamond-turn-right text-base text-sky-600"></i><span class="text-[11px]">GPS</span></a>
+                    ${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-solid fa-phone text-base"></i><span class="text-[11px]">Llamar</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin Tel</div>`}
+                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-brands fa-whatsapp text-base text-emerald-600"></i><span class="text-[11px]">WhatsApp</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin WA</div>`}
                   </div>
-                  <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1 break-words min-w-0">
+                  <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1 break-words">
                     ${(o.items || []).map(it => `<div class="text-stone-800 font-semibold leading-snug">• ${it.qty}x ${esc(it.name)} <span class="text-stone-500">(${esc(it.variant || '')})</span></div>`).join('')}
                     ${o.notes ? `<div class="text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1.5 font-semibold break-words">📝 ${esc(o.notes)}</div>` : ''}
                   </div>
@@ -831,9 +796,9 @@
         const others = getOthersInRouteQueue();
         if (others.length > 0) {
           box.innerHTML += `
-            <div class="p-3.5 sm:p-4 rounded-3xl bg-stone-100 border border-stone-200 space-y-2 text-xs min-w-0">
+            <div class="p-3.5 rounded-3xl bg-stone-100 border border-stone-200 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-1 font-extrabold text-stone-700"><span>👥 En ruta con otros compañeros (${others.length})</span><span class="text-[10px] text-stone-500">Solo lectura</span></div>
-              ${others.map(o => `<div class="p-2.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2 min-w-0"><div class="min-w-0 flex-1"><b class="code-font text-stone-900 break-all">${esc(o.orderId)}</b><div class="text-[11px] text-stone-600 break-words">${esc(o.shippingAddress)}</div></div><span class="px-2 py-0.5 rounded-full brand-soft-bg brand-text font-bold text-[10px] shrink-0">🛵 ${esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim())}</span></div>`).join('')}
+              ${others.map(o => `<div class="p-2.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1"><b class="code-font text-stone-900 break-all">${esc(o.orderId)}</b><div class="text-[11px] text-stone-600 break-words">${esc(o.shippingAddress)}</div></div><span class="px-2 py-0.5 rounded-full brand-soft-bg brand-text font-bold text-[10px] shrink-0">🛵 ${esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim())}</span></div>`).join('')}
             </div>`;
         }
       }
@@ -852,8 +817,8 @@
         const cod = isCodOrder(o);
         const codBox = document.getElementById('delSheetCodBox');
         if (cod) {
-          codBox.className = 'p-3.5 sm:p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2.5';
-          codBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1"><span class="text-xs font-extrabold text-amber-950">💵 Cobro Contra Entrega:</span><span class="code-font text-base sm:text-lg font-extrabold text-stone-900">${formatCOP(o.totalCop)}</span></div><div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-xs">${['Efectivo Recibido', 'Transferencia QR a Tienda'].map(m => `<button type="button" onclick="selectCodMode('${m}')" class="touch-btn py-2.5 px-2 rounded-xl font-extrabold border ${selectedCodCollectionMode === m ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-amber-300'}">${m === 'Efectivo Recibido' ? '💵 Efectivo en mano' : '📱 QR verificado'}</button>`).join('')}</div>`;
+          codBox.className = 'p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2.5';
+          codBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1"><span class="text-xs font-extrabold text-amber-950">💵 Cobro Contra Entrega:</span><span class="code-font text-base font-extrabold text-stone-900">${formatCOP(o.totalCop)}</span></div><div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-xs">${['Efectivo Recibido', 'Transferencia QR a Tienda'].map(m => `<button type="button" onclick="selectCodMode('${m}')" class="touch-btn py-2.5 px-2 rounded-xl font-extrabold border ${selectedCodCollectionMode === m ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-amber-300'}">${m === 'Efectivo Recibido' ? '💵 Efectivo en mano' : '📱 QR verificado'}</button>`).join('')}</div>`;
         } else {
           codBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold flex flex-wrap items-center justify-between gap-1';
           codBox.innerHTML = `<span><i class="fa-solid fa-check-circle mr-1.5"></i> Pedido pagado previamente</span><span>$0 por cobrar</span>`;
@@ -862,7 +827,7 @@
           { id: 'Cliente Titular', icon: 'fa-user-check', lbl: 'Cliente' },
           { id: 'Portería / Recepción', icon: 'fa-building-shield', lbl: 'Portería' },
           { id: 'Familiar / Autorizado', icon: 'fa-house-user', lbl: 'Familiar' }
-        ].map(r => `<button type="button" onclick="selectRecipientRole('${r.id}')" class="touch-btn py-2.5 px-1.5 rounded-2xl border font-extrabold flex flex-col items-center justify-center gap-1 min-w-0 ${selectedRecipientRole === r.id ? 'brand-bg text-white border-transparent shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid ${r.icon} text-sm"></i><span class="truncate max-w-full">${r.lbl}</span></button>`).join('');
+        ].map(r => `<button type="button" onclick="selectRecipientRole('${r.id}')" class="touch-btn py-2.5 px-1.5 rounded-2xl border font-extrabold flex flex-col items-center justify-center gap-1 ${selectedRecipientRole === r.id ? 'brand-bg text-white border-transparent shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid ${r.icon} text-sm"></i><span>${r.lbl}</span></button>`).join('');
       }
       function selectCodMode(m) { selectedCodCollectionMode = m; const o = db.orders.find(x => x.orderId === activeDeliverOrderId); if (o) renderDeliverSheetOptions(o); }
       function selectRecipientRole(r) { selectedRecipientRole = r; const o = db.orders.find(x => x.orderId === activeDeliverOrderId); if (o) renderDeliverSheetOptions(o); }
@@ -1004,7 +969,7 @@
       function renderReturnsTab(q) {
         const list = getReturnPickupsQueue().filter(t => !q || `${t.ticketId} ${t.paymentRef} ${t.orderId} ${t.reason} ${t.pickupCustomerName || ''}`.toLowerCase().includes(q));
         const box = document.getElementById('returnsList');
-        if (!list.length) { box.innerHTML = `<div class="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check-double"></i></div><div class="font-extrabold text-sm text-stone-900">Sin recogidas pendientes</div></div>`; return; }
+        if (!list.length) { box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check-double"></i></div><div class="font-extrabold text-sm text-stone-900">Sin recogidas pendientes</div></div>`; return; }
         const sp = db.storeProfile;
         box.innerHTML = list.map((t, idx) => {
           const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
@@ -1016,10 +981,10 @@
           const telUrl = buildPhoneTel(cPhone);
           const waUrl = buildWaUrl(cPhone, `Hola ${cName}, soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*. Paso a recoger tu solicitud *${t.ticketId}*.`);
           return `
-            <div class="p-3.5 sm:p-4 rounded-3xl bg-white border-2 ${inBag ? 'border-violet-500' : 'border-stone-200'} shadow-sm space-y-3 text-xs min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100"><span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${inBag ? 'brand-bg text-white' : 'bg-orange-500 text-white'}">${inBag ? '🎒 Llevar a Tienda' : `Recogida #${idx + 1}`}</span><span class="code-font text-[11px] text-stone-500 font-bold whitespace-nowrap">${esc(t.createdAt)}</span></div>
-              <div class="space-y-1 min-w-0 break-words"><div class="code-font font-extrabold text-amber-800 break-all">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div><div class="font-extrabold text-sm text-stone-900">${esc(t.type)}</div><div class="text-stone-700 font-semibold">👤 ${esc(cName)}</div><div class="text-stone-900 font-bold">📍 ${esc(cAddr)}</div><p class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 break-words">${esc(t.reason)}</p></div>
-              <div class="grid grid-cols-3 gap-1.5 sm:gap-2"><a href="${mapsUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center truncate">GPS</a>${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-extrabold text-center truncate">Llamar</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin Tel</div>`}${waUrl ? `<a href="${waUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center truncate">WA</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin WA</div>`}</div>
+            <div class="p-3.5 rounded-3xl bg-white border-2 ${inBag ? 'border-violet-500' : 'border-stone-200'} shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100"><span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${inBag ? 'brand-bg text-white' : 'bg-orange-500 text-white'}">${inBag ? '🎒 Llevar a Tienda' : `Recogida #${idx + 1}`}</span><span class="code-font text-[11px] text-stone-500 font-bold">${esc(t.createdAt)}</span></div>
+              <div class="space-y-1 break-words"><div class="code-font font-extrabold text-amber-800 break-all">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div><div class="font-extrabold text-sm text-stone-900">${esc(t.type)}</div><div class="text-stone-700 font-semibold">👤 ${esc(cName)}</div><div class="text-stone-900 font-bold">📍 ${esc(cAddr)}</div><p class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-600">${esc(t.reason)}</p></div>
+              <div class="grid grid-cols-3 gap-2"><a href="${mapsUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center">GPS</a>${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-extrabold text-center">Llamar</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin Tel</div>`}${waUrl ? `<a href="${waUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center">WA</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin WA</div>`}</div>
               ${!inBag ? `<button onclick="markReturnPickedFromCustomer('${t.ticketId}')" class="touch-btn w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm">Ya Recogí el Artículo</button>` : `<div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2"><button onclick="completeReturnDropAtStore('${t.ticketId}', false)" class="touch-btn py-3 px-2 rounded-2xl brand-bg text-white font-extrabold text-xs">🔄 Cambio de Talla</button><button onclick="completeReturnDropAtStore('${t.ticketId}', true)" class="touch-btn py-3 px-2 rounded-2xl bg-purple-50 border border-purple-300 text-purple-900 font-extrabold text-xs">↩️ Sumar Stock</button></div>`}
             </div>`;
         }).join('');
@@ -1057,30 +1022,30 @@
         const myReturns = (db.tickets || []).filter(t => t.status === 'Resuelto' && t.returnedBy === activeCourier.name);
 
         document.getElementById('walletSummaryBox').innerHTML = `
-          <div class="p-4 sm:p-5 rounded-3xl ${cashInPocket > 0 ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-stone-200'} shadow-sm space-y-3 min-w-0">
+          <div class="p-4 rounded-3xl ${cashInPocket > 0 ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-stone-200'} shadow-sm space-y-3">
             <div class="text-[11px] font-bold text-stone-500 break-words">👤 Cuadre personal de: <b class="text-stone-900">${esc(activeCourier.name)}</b></div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase tracking-wider ${cashInPocket > 0 ? 'text-amber-900' : 'text-stone-500'}">💵 Debes Entregar en Caja</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${cashInPocket > 0 ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}">${cashInPocket > 0 ? `${unsettledOrders.length} cobro(s)` : '✓ Al día'}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cashInPocket > 0 ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}">${cashInPocket > 0 ? `${unsettledOrders.length} cobro(s)` : '✓ Al día'}</span>
             </div>
-            <div class="code-font text-2xl sm:text-3xl font-extrabold text-stone-900 break-words">${formatCOP(cashInPocket)}</div>
+            <div class="code-font text-2xl sm:text-3xl font-extrabold text-stone-900">${formatCOP(cashInPocket)}</div>
             ${unsettledOrders.length > 0 ? `
-              <div class="space-y-1.5 pt-2 border-t border-amber-200 text-xs">${unsettledOrders.map(o => `<div class="flex flex-wrap justify-between gap-1"><span class="min-w-0 break-words">• ${esc(o.orderId)} (${esc(o.customerName)})</span><b class="code-font shrink-0">${formatCOP(o.codCashInPocketCop)}</b></div>`).join('')}</div>
+              <div class="space-y-1.5 pt-2 border-t border-amber-200 text-xs">${unsettledOrders.map(o => `<div class="flex flex-wrap justify-between gap-1"><span>• ${esc(o.orderId)} (${esc(o.customerName)})</span><b class="code-font">${formatCOP(o.codCashInPocketCop)}</b></div>`).join('')}</div>
               <button onclick="settleCashToStoreRegister()" class="touch-btn w-full py-3.5 px-3 rounded-2xl bg-stone-900 text-white font-extrabold text-xs shadow-md"><i class="fa-solid fa-cash-register mr-1.5"></i> Entregar ${formatCOP(cashInPocket)} en Caja</button>
-            ` : `<p class="text-xs text-stone-500 break-words">Ya entregaste todo el efectivo recaudado. Total ya cuadrado: <b class="code-font text-emerald-700">${formatCOP(settledTotal)}</b>.</p>`}
+            ` : `<p class="text-xs text-stone-500">Ya entregaste todo el efectivo recaudado. Total ya cuadrado: <b class="code-font text-emerald-700">${formatCOP(settledTotal)}</b>.</p>`}
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
-            <div class="p-3.5 sm:p-4 rounded-3xl bg-white border border-stone-200 shadow-2xs min-w-0"><span class="text-stone-500 font-bold block truncate">Mis Entregas</span><span class="text-2xl font-extrabold text-emerald-700 mt-1 block">${myDelivered.length}</span></div>
-            <div class="p-3.5 sm:p-4 rounded-3xl bg-white border border-stone-200 shadow-2xs min-w-0"><span class="text-stone-500 font-bold block truncate">Mis Recogidas</span><span class="text-2xl font-extrabold brand-text mt-1 block">${myReturns.length}</span></div>
+            <div class="p-3.5 rounded-3xl bg-white border border-stone-200 shadow-2xs"><span class="text-stone-500 font-bold block">Mis Entregas</span><span class="text-2xl font-extrabold text-emerald-700 mt-1 block">${myDelivered.length}</span></div>
+            <div class="p-3.5 rounded-3xl bg-white border border-stone-200 shadow-2xs"><span class="text-stone-500 font-bold block">Mis Recogidas</span><span class="text-2xl font-extrabold brand-text mt-1 block">${myReturns.length}</span></div>
           </div>`;
 
         const historyFiltered = [...myDelivered].reverse().filter(o => !q || `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress}`.toLowerCase().includes(q)).slice(0, 12);
         document.getElementById('completedHistoryList').innerHTML = historyFiltered.map(o => `
-          <div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
+          <div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><b class="code-font text-stone-900 break-all">${esc(o.orderId)}</b><span class="code-font text-[10px] text-amber-800 bg-amber-50 px-1.5 rounded break-all">${esc(o.paymentRef)}</span></div>
               <div class="font-bold text-stone-800 break-words mt-0.5">${esc(o.customerName)} • ${esc(o.shippingAddress)}</div>
-              <div class="text-[11px] text-stone-500 break-words">${esc(o.deliveredAt || o.createdAt)} ${o.codCashInPocketCop > 0 ? (o.codSettledToStore ? '• 🏦 Cuadrado' : '• 💵 Por cuadrar') : ''}</div>
+              <div class="text-[11px] text-stone-500">${esc(o.deliveredAt || o.createdAt)} ${o.codCashInPocketCop > 0 ? (o.codSettledToStore ? '• 🏦 Cuadrado' : '• 💵 Por cuadrar') : ''}</div>
             </div>
             <span class="code-font font-extrabold text-stone-800 shrink-0">${formatCOP(o.totalCop)}</span>
           </div>`).join('') || `<div class="p-6 rounded-2xl bg-white border border-stone-200 text-center text-xs text-stone-400">Aún no tienes entregas cerradas.</div>`;
