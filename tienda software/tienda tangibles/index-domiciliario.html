@@ -16,26 +16,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --brand: #6d28d9;
-      --brand-hover: #5b21b6;
-      --brand-soft: #f5f3ff;
-      --brand-border: #ddd6fe;
-      --gold: #c9961a;
-    }
+    :root { --brand: #6d28d9; --brand-hover: #5b21b6; --brand-soft: #f5f3ff; --brand-border: #ddd6fe; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #efedf5;
-      color: #1c1917;
-      -webkit-text-size-adjust: 100%;
-      overflow-wrap: break-word;
-    }
+    html, body { margin: 0; padding: 0; width: 100%; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #efedf5; color: #1c1917; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
     .code-font { font-family: 'DM Mono', monospace; }
     .brand-bg { background-color: var(--brand); }
     .brand-bg:active, .brand-bg:hover { background-color: var(--brand-hover); }
@@ -43,15 +27,7 @@
     .brand-soft-bg { background-color: var(--brand-soft); }
     .brand-border { border-color: var(--brand-border); }
     .logo-ring { border: 2px solid #e7c25b; background-color: #09090b; }
-    .mobile-shell {
-      display: block;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      background-color: #f8f7fb;
-      box-shadow: 0 0 40px rgba(76, 29, 149, 0.08);
-    }
+    .mobile-shell { display: block; width: 100%; max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: #f8f7fb; box-shadow: 0 0 40px rgba(76,29,149,0.08); }
     .touch-btn { transition: transform 0.1s ease, background-color 0.15s ease; }
     .touch-btn:active { transform: scale(0.97); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -62,7 +38,7 @@
   <div id="toastContainer" class="fixed top-3 left-0 right-0 mx-auto z-[90] w-[92%] max-w-[440px] space-y-2 pointer-events-none"></div>
 
   <div class="mobile-shell">
-    <!-- SCREEN 1: LOGIN (FIREBASE AUTH) -->
+    <!-- SCREEN 1: LOGIN -->
     <div id="loginScreen" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-white via-[#f8f7fb] to-violet-50/70">
       <div class="pt-4 space-y-5">
         <div class="flex items-center gap-3 min-w-0">
@@ -75,11 +51,7 @@
             <h1 id="loginStoreTitle" class="text-xl font-extrabold text-stone-900 leading-tight break-words">Millon Shopping • Domicilios</h1>
           </div>
         </div>
-
-        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-          Toma tu pedido en tienda, verifica qué rutas ya tomaron otros compañeros, abre GPS, cobra contra entrega y lleva tu propio cuadre de efectivo.
-        </p>
-
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">Toma tu pedido en tienda, navega con GPS, registra foto obligatoria al entregar y lleva tu cuadre de efectivo.</p>
         <div class="bg-white border border-stone-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
           <div>
             <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Usuario o Correo</label>
@@ -89,21 +61,15 @@
             <label class="text-xs text-stone-700 font-extrabold block mb-1.5">Contraseña</label>
             <input id="loginPin" onkeydown="if(event.key==='Enter')loginCourier()" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-base font-semibold text-stone-900 focus:outline-none focus:border-violet-700 focus:bg-white" />
           </div>
-          <button id="btnLoginCourier" onclick="loginCourier()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
-            <i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular
-          </button>
+          <button id="btnLoginCourier" onclick="loginCourier()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2"><i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular</button>
           <p id="loginError" class="text-xs text-rose-600 font-bold text-center hidden"></p>
         </div>
-
         <div class="p-3.5 rounded-2xl bg-white/80 border border-stone-200 text-[11px] text-stone-500 space-y-1">
           <div class="font-bold text-stone-700"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Acceso protegido con Firebase Auth</div>
-          <p>Las cuentas de domiciliarios se crean desde <b>Panel Staff → Finanzas, Envíos & Accesos</b>. Si escribes solo tu usuario (sin <code>@</code>), usa <code>usuario@millonshopping.local</code>.</p>
+          <p>Las cuentas se crean desde <b>Panel Staff → Finanzas, Envíos & Accesos</b>. Si escribes solo tu usuario, usa <code>usuario@millonshopping.local</code>.</p>
         </div>
       </div>
-
-      <div class="pt-6 pb-8 text-center text-[11px] text-stone-400">
-        Sincronizado en tiempo real con Panel Staff y Millon Shopping
-      </div>
+      <div class="pt-6 pb-8 text-center text-[11px] text-stone-400">Sincronizado en tiempo real con Panel Staff y Millon Shopping</div>
     </div>
 
     <!-- SCREEN 2: WORKSPACE -->
@@ -118,23 +84,16 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span id="hdrStoreName" class="font-extrabold text-sm text-stone-900 truncate">Millon Shopping</span>
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800 shrink-0">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Vivo
-                </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Vivo</span>
               </div>
               <div id="hdrCourierName" class="text-[11px] text-stone-500 font-semibold truncate">Domiciliario</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btnShiftStatus" onclick="toggleCourierShiftState()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap">
-              <span>🟢</span><span id="lblShiftState">En Ruta</span>
-            </button>
-            <button onclick="logoutCourier()" title="Salir" class="touch-btn w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center text-xs shrink-0">
-              <i class="fa-solid fa-right-from-bracket"></i>
-            </button>
+            <button id="btnShiftStatus" onclick="toggleCourierShiftState()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap"><span>🟢</span><span id="lblShiftState">En Ruta</span></button>
+            <button onclick="logoutCourier()" title="Salir" class="touch-btn w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
         </div>
-
         <div id="topTaskSummary" class="grid grid-cols-4 gap-1.5 w-full"></div>
       </header>
 
@@ -146,10 +105,7 @@
         </div>
 
         <section id="tab-pickup_store" class="space-y-2.5">
-          <div class="px-0.5">
-            <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">1. Paquetes por Recoger en Tienda</h2>
-            <p class="text-[11px] text-stone-500">Toma un pedido para apartarlo • Antiguos → Nuevos</p>
-          </div>
+          <div class="px-0.5"><h2 class="font-extrabold text-[15px] text-stone-900">1. Paquetes por Recoger en Tienda</h2><p class="text-[11px] text-stone-500">Toma un pedido para apartarlo • Antiguos → Nuevos</p></div>
           <div id="storePickupScopeBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
           <div id="storeBaseCard" class="px-3 py-2 rounded-2xl bg-white border border-stone-200 text-xs flex items-center justify-between gap-2 shadow-2xs"></div>
           <div id="storePickupList" class="space-y-3"></div>
@@ -157,10 +113,7 @@
 
         <section id="tab-in_route" class="hidden space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div>
-              <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">2. Mis Entregas Activas en Ruta</h2>
-              <p class="text-[11px] text-stone-500">Toca GPS para navegar o marca Entregado al llegar</p>
-            </div>
+            <div><h2 class="font-extrabold text-[15px] text-stone-900">2. Mis Entregas Activas en Ruta</h2><p class="text-[11px] text-stone-500">Foto del lugar obligatoria al marcar Entregado</p></div>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-900">FIFO</span>
           </div>
           <div id="inRouteList" class="space-y-3"></div>
@@ -168,36 +121,21 @@
 
         <section id="tab-returns" class="hidden space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div class="min-w-0 flex-1">
-              <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">3. Recogidas a Clientes (Cambios)</h2>
-              <p class="text-[11px] text-stone-500">Recoge prendas por cambio/garantía y llévalas al local</p>
-            </div>
-            <button onclick="openNewReturnPickupSheet()" class="touch-btn px-3 py-2 rounded-xl brand-bg text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5 shrink-0">
-              <i class="fa-solid fa-plus"></i> Nueva
-            </button>
+            <div class="min-w-0 flex-1"><h2 class="font-extrabold text-[15px] text-stone-900">3. Recogidas a Clientes (Cambios)</h2><p class="text-[11px] text-stone-500">Tómala con candado, revisa checklist y déjala en tienda</p></div>
+            <button onclick="openNewReturnPickupSheet()" class="touch-btn px-3 py-2 rounded-xl brand-bg text-white font-extrabold text-xs shadow-xs flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-plus"></i> Nueva</button>
           </div>
           <div id="returnsList" class="space-y-3"></div>
         </section>
 
         <section id="tab-wallet" class="hidden space-y-3.5">
-          <div class="px-0.5">
-            <h2 class="font-extrabold text-[15px] text-stone-900 leading-tight">4. Mi Cuadre Individual de Efectivo</h2>
-            <p class="text-[11px] text-stone-500">Solo muestra tus pedidos y cobros Contra Entrega personales</p>
-          </div>
+          <div class="px-0.5"><h2 class="font-extrabold text-[15px] text-stone-900">4. Mi Cuadre Individual de Efectivo</h2><p class="text-[11px] text-stone-500">Solo muestra tus pedidos y cobros Contra Entrega</p></div>
           <div id="walletSummaryBox" class="space-y-3"></div>
-          <div class="space-y-2">
-            <h3 class="font-extrabold text-xs uppercase tracking-wider text-stone-500 px-0.5">Mis Últimas Entregas Cerradas</h3>
-            <div id="completedHistoryList" class="space-y-2"></div>
-          </div>
+          <div class="space-y-2"><h3 class="font-extrabold text-xs uppercase tracking-wider text-stone-500 px-0.5">Mis Últimas Entregas Cerradas</h3><div id="completedHistoryList" class="space-y-2"></div></div>
           <div class="p-4 rounded-3xl bg-white border border-stone-200 space-y-2.5 text-xs">
             <div class="font-extrabold text-stone-800">Accesos Rápidos del Ecosistema</div>
             <div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
-              <a href="panel-staff-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2">
-                <span class="truncate">🖥️ Panel Staff</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
-              </a>
-              <a href="index.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2">
-                <span class="truncate">🛍️ Vitrina Cliente</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
-              </a>
+              <a href="panel-staff-v2.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2"><span class="truncate">🖥️ Panel Staff</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
+              <a href="index.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2"><span class="truncate">🛍️ Vitrina Cliente</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
             </div>
           </div>
         </section>
@@ -205,27 +143,45 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET 1: CONFIRM DELIVERY -->
+  <!-- BOTTOM SHEET 1: CONFIRM DELIVERY (MANDATORY REAR-CAMERA PHOTO) -->
   <div id="deliverSheetModal" onclick="if(event.target===this)closeDeliverSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-10 space-y-3.5 shadow-2xl border-t border-stone-200 max-h-[90vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-extrabold">Confirmar Entrega</span>
-          <h3 id="delSheetOrderTitle" class="text-base font-extrabold text-stone-900 break-words">Entregar Paquete</h3>
-        </div>
+        <div class="min-w-0 flex-1"><span class="text-[11px] uppercase tracking-wider text-emerald-700 font-extrabold">Confirmar Entrega</span><h3 id="delSheetOrderTitle" class="text-base font-extrabold text-stone-900 break-words">Entregar Paquete</h3></div>
         <button onclick="closeDeliverSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="delSheetCodBox" class="p-3.5 rounded-2xl border space-y-2.5"></div>
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <label class="text-xs font-extrabold text-stone-800 block">¿Quién recibió el paquete?</label>
         <div id="recipientRolePills" class="grid grid-cols-3 gap-2 text-xs"></div>
       </div>
+
+      <!-- MANDATORY DELIVERY PHOTO -->
+      <div class="p-3.5 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50/60 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-violet-950"><i class="fa-solid fa-camera brand-text mr-1"></i> Foto del lugar (Obligatoria *)</span>
+          <span id="delPhotoBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">Pendiente</span>
+        </div>
+        <input id="delPhotoFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDeliveryPhotoSelect(event)" />
+        <div id="delPhotoPreviewWrap" class="hidden flex items-center gap-3">
+          <img id="delPhotoPreviewImg" src="" alt="Foto entrega" class="w-20 h-20 rounded-xl object-cover border border-violet-200 bg-white shrink-0" />
+          <div class="min-w-0 flex-1 space-y-1">
+            <div id="delPhotoStats" class="text-[11px] font-bold text-emerald-700"></div>
+            <button type="button" onclick="document.getElementById('delPhotoFile').click()" class="text-[11px] font-bold brand-text hover:underline">Tomar otra foto</button>
+          </div>
+        </div>
+        <button id="btnTakeDelPhoto" type="button" onclick="document.getElementById('delPhotoFile').click()" class="touch-btn w-full py-3 rounded-xl brand-bg text-white font-extrabold text-xs flex items-center justify-center gap-2">
+          <i class="fa-solid fa-camera"></i> Abrir Cámara y Tomar Foto
+        </button>
+        <p class="text-[10px] text-stone-600 leading-snug">🔒 Privacidad: enfoca el <b>paquete frente a la puerta, fachada o portería</b>. Evita rostros o cédulas. Se auto-elimina en <b>30 días</b>.</p>
+      </div>
+
       <div>
         <label class="text-xs font-bold text-stone-600 block mb-1">Nombre / Observación rápida (opcional)</label>
-        <input id="delSheetNoteInp" type="text" placeholder="Ej: Recibió en portería Juan..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-3 text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-900" />
+        <input id="delSheetNoteInp" type="text" placeholder="Ej: Recibió en portería Juan..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:bg-white" />
       </div>
-      <button onclick="confirmOrderDelivered()" class="touch-btn w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+      <button id="btnConfirmDelivered" onclick="confirmOrderDelivered()" class="touch-btn w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
         <i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa
       </button>
     </div>
@@ -233,55 +189,52 @@
 
   <!-- BOTTOM SHEET 2: REPORT INCIDENT -->
   <div id="incidentSheetModal" onclick="if(event.target===this)closeIncidentSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-10 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
       <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <span class="text-[11px] uppercase tracking-wider text-amber-700 font-extrabold">Novedad en Calle</span>
-          <h3 id="incSheetTitle" class="text-base font-extrabold text-stone-900 break-words">Reportar Novedad</h3>
-        </div>
-        <button onclick="closeIncidentSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+        <div class="min-w-0 flex-1"><span class="text-[11px] uppercase tracking-wider text-amber-700 font-extrabold">Novedad en Calle</span><h3 id="incSheetTitle" class="text-base font-extrabold text-stone-900">Reportar Novedad</h3></div>
+        <button onclick="closeIncidentSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="space-y-2">
-        <label class="text-xs font-extrabold text-stone-800 block">Selecciona qué ocurrió (1 toque):</label>
-        <div id="incidentPresetsList" class="space-y-2 text-xs"></div>
-      </div>
-      <div>
-        <label class="text-xs font-bold text-stone-600 block mb-1">Detalle adicional para la tienda (opcional)</label>
-        <input id="incSheetCustomInp" type="text" placeholder="Ej: Timbré 3 veces y llamé..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-3 text-sm text-stone-900 focus:outline-none focus:bg-white" />
-      </div>
-      <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 pt-1">
-        <button onclick="saveOrderIncident(false)" class="touch-btn py-3.5 px-3 rounded-2xl bg-amber-500 text-stone-950 font-extrabold text-xs shadow-xs">Guardar Novedad</button>
-        <button onclick="saveOrderIncident(true)" class="touch-btn py-3.5 px-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 font-extrabold text-xs">↩️ Devolver a Tienda</button>
+      <div id="incidentPresetsList" class="space-y-2 text-xs"></div>
+      <div><label class="text-xs font-bold text-stone-600 block mb-1">Detalle adicional (opcional)</label><input id="incSheetCustomInp" type="text" placeholder="Ej: Timbré 3 veces y llamé..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-3.5 py-2.5 text-sm text-stone-900" /></div>
+      <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
+        <button onclick="saveOrderIncident(false)" class="touch-btn py-3.5 rounded-2xl bg-amber-500 text-stone-950 font-extrabold text-xs">Guardar Novedad</button>
+        <button onclick="saveOrderIncident(true)" class="touch-btn py-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 font-extrabold text-xs">↩️ Devolver a Tienda</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM SHEET 3: NEW RETURN PICKUP -->
-  <div id="newPickupSheetModal" onclick="if(event.target===this)closeNewReturnPickupSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-12 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto">
+  <!-- BOTTOM SHEET 3: RETURN PICKUP CHECKLIST -->
+  <div id="pickupCheckSheetModal" onclick="if(event.target===this)closePickupCheckSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-10 space-y-4 shadow-2xl border-t border-stone-200 text-xs">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <span class="text-[11px] uppercase tracking-wider brand-text font-extrabold">Logística Inversa</span>
-          <h3 class="text-base font-extrabold text-stone-900">Programar Recogida a Cliente</h3>
-        </div>
-        <button onclick="closeNewReturnPickupSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      <div class="flex items-start justify-between">
+        <div><span class="text-[11px] uppercase brand-text font-extrabold">Checklist Rápido</span><h3 id="chkReturnTitle" class="text-base font-extrabold text-stone-900">Confirmar Recogida</h3></div>
+        <button onclick="closePickupCheckSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="font-extrabold text-stone-700 block mb-1">Código Único de Pago (Autocompleta)</label>
-          <div class="flex flex-wrap gap-2">
-            <input id="newPickRefInp" type="text" placeholder="Ej: REF-PAY-330194" class="flex-1 min-w-[150px] bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm code-font uppercase text-stone-900" />
-            <button type="button" onclick="autofillReturnFromRef()" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold shrink-0">Buscar</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
-          <div><label class="font-bold text-stone-700 block mb-1">Cliente *</label><input id="newPickNameInp" type="text" placeholder="Nombre cliente" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
-          <div><label class="font-bold text-stone-700 block mb-1">Celular *</label><input id="newPickPhoneInp" type="text" placeholder="300..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
-        </div>
-        <div><label class="font-bold text-stone-700 block mb-1">Dirección de Recogida *</label><input id="newPickAddrInp" type="text" placeholder="Calle / Cra, #, Apto y Barrio" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
-        <div><label class="font-bold text-stone-700 block mb-1">Motivo / Prenda *</label><input id="newPickReasonInp" type="text" placeholder="Ej: Recoger Tenis Talla 38 por cambio" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm text-stone-900" /></div>
+      <p class="text-stone-600">Marca cómo recibiste el producto del cliente (esto le sirve a bodega al revisar):</p>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200 font-bold cursor-pointer"><input id="chkRetTags" type="checkbox" checked class="w-5 h-5 accent-violet-700" /><span>🏷️ Etiqueta intacta puesta</span></label>
+        <label class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200 font-bold cursor-pointer"><input id="chkRetClean" type="checkbox" checked class="w-5 h-5 accent-violet-700" /><span>✨ Sin uso, olores ni manchas</span></label>
+        <label class="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200 font-bold cursor-pointer"><input id="chkRetComplete" type="checkbox" checked class="w-5 h-5 accent-violet-700" /><span>📦 Empaque / accesorios completos</span></label>
+      </div>
+      <button onclick="confirmReturnPickedWithChecklist()" class="touch-btn w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm shadow-md">Confirmar Recogida</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 4: NEW RETURN PICKUP -->
+  <div id="newPickupSheetModal" onclick="if(event.target===this)closeNewReturnPickupSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-10 space-y-4 shadow-2xl border-t border-stone-200 max-h-[85vh] overflow-y-auto text-xs">
+      <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
+      <div class="flex items-start justify-between">
+        <div><span class="text-[11px] uppercase brand-text font-extrabold">Logística Inversa</span><h3 class="text-base font-extrabold text-stone-900">Programar Recogida a Cliente</h3></div>
+        <button onclick="closeNewReturnPickupSheet()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div class="flex gap-2"><input id="newPickRefInp" type="text" placeholder="REF-PAY-XXXXXX" class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm code-font uppercase" /><button type="button" onclick="autofillReturnFromRef()" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold">Buscar</button></div>
+        <div class="grid grid-cols-2 gap-2"><input id="newPickNameInp" type="text" placeholder="Cliente *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm" /><input id="newPickPhoneInp" type="text" placeholder="Celular *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm" /></div>
+        <input id="newPickAddrInp" type="text" placeholder="Dirección exacta de recogida *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="newPickReasonInp" type="text" placeholder="Motivo / prenda a recoger *" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm" />
         <button onclick="saveNewReturnPickup()" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md">Guardar Tarea de Recogida</button>
       </div>
     </div>
@@ -291,6 +244,7 @@
     (function () {
       const DB_KEY = 'tienda_fisica_shared_db_v3';
       const TALENT_KEY = 'tienda_fisica_talent_v3';
+      const DAY_MS = 86400000;
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
 
       try {
@@ -301,839 +255,336 @@
       } catch (e) {}
 
       const THEME_PALETTES = {
-        mshop: { name: 'Violeta & Dorado (M-Shop)', hex: '#6d28d9', hover: '#5b21b6', soft: '#f5f3ff', border: '#ddd6fe' },
-        indigo: { name: 'Azul Editorial', hex: '#3730a3', hover: '#312e81', soft: '#eef2ff', border: '#c7d2fe' },
-        emerald: { name: 'Verde Botánico', hex: '#0f766e', hover: '#115e59', soft: '#f0fdfa', border: '#99f6e4' },
-        amber: { name: 'Ocre & Dorado', hex: '#b45309', hover: '#92400e', soft: '#fffbeb', border: '#fde68a' },
-        rose: { name: 'Rosa Boutique', hex: '#be185d', hover: '#9d174d', soft: '#fdf2f8', border: '#fbcfe8' },
-        terracotta: { name: 'Terracota Cálido', hex: '#c2593f', hover: '#a94730', soft: '#fdf3f0', border: '#f5d0c6' },
-        slate: { name: 'Minimal Carbón', hex: '#292524', hover: '#1c1917', soft: '#f5f5f4', border: '#d6d3d1' }
+        mshop:{ hex:'#6d28d9', hover:'#5b21b6', soft:'#f5f3ff', border:'#ddd6fe' }, indigo:{ hex:'#3730a3', hover:'#312e81', soft:'#eef2ff', border:'#c7d2fe' },
+        emerald:{ hex:'#0f766e', hover:'#115e59', soft:'#f0fdfa', border:'#99f6e4' }, amber:{ hex:'#b45309', hover:'#92400e', soft:'#fffbeb', border:'#fde68a' },
+        rose:{ hex:'#be185d', hover:'#9d174d', soft:'#fdf2f8', border:'#fbcfe8' }, terracotta:{ hex:'#c2593f', hover:'#a94730', soft:'#fdf3f0', border:'#f5d0c6' },
+        slate:{ hex:'#292524', hover:'#1c1917', soft:'#f5f5f4', border:'#d6d3d1' }
       };
-
-      const DEFAULT_STORE_PROFILE = {
-        storeName: 'Millon Shopping',
-        storeSuffix: '.CO',
-        tagline: 'Tienda Virtual • Moda, Calzado, Hogar & Regalos',
-        cityBase: 'Pereira, Risaralda',
-        physicalAddress: 'Calle 19 # 8-34 Local 102, Circunvalar',
-        storeHours: 'Lun a Sáb: 9:30 a.m. – 7:30 p.m.',
-        themeColor: 'mshop',
-        allowPickup: true,
-        allowCOD: true,
-        allowGiftWrap: true,
-        clubOtpMode: 'instant',
-        promoTopText: '🏬 Recoge gratis en nuestra tienda o pide envío asegurado a toda Colombia',
-        paymentAccountsText: 'Nequi / Daviplata: 305 274 6651'
-      };
-
-      const DEFAULT_SHARED_DB = {
-        storeProfile: DEFAULT_STORE_PROFILE,
-        pricingCfg: {
-          taxPct: 5.0, paymentGatewayPct: 2.5, packagingCop: 2500, giftWrapFeeCop: 4000,
-          shipLocalCop: 7000, shipNationalCop: 13500, shipRemoteCop: 19500,
-          freeShippingThresholdCop: 160000, codFeeCop: 5000,
-          whatsappNumber: '573052746651', whatsappWebhookUrl: '', aiProxyUrl: '', seasonMode: 'auto'
-        },
-        products: [],
-        users: {},
-        orders: [],
-        tickets: [],
-        demandTrends: []
-      };
-
-      function cleanPaymentAccountsText(raw, wa) {
-        let s = String(raw || '').trim();
-        s = s.replace(/\s*•?\s*Bancolombia\s*Ahorros\s*:\s*\((?:Configurar|Edite)[^)]*\)/gi, '')
-             .replace(/\((?:Configurar|Edite)[^)]*\)/gi, '')
-             .replace(/edite\s*aqu[ií]/gi, '')
-             .replace(/\s*•\s*$/,'').trim();
-        if (!s) {
-          const cleanPhone = String(wa || '573052746651').replace(/\D/g,'').replace(/^57/,'');
-          s = `Nequi / Daviplata: ${cleanPhone}`;
-        }
-        return s;
-      }
+      const DEFAULT_STORE_PROFILE = { storeName:'Millon Shopping', storeSuffix:'.CO', cityBase:'Pereira, Risaralda', physicalAddress:'Calle 19 # 8-34 Local 102, Circunvalar', themeColor:'mshop', paymentAccountsText:'Nequi / Daviplata: 305 274 6651' };
+      const DEFAULT_SHARED_DB = { storeProfile:DEFAULT_STORE_PROFILE, pricingCfg:{ whatsappNumber:'573052746651', shipLocalCop:7000, shipNationalCop:13500 }, products:[], users:{}, orders:[], tickets:[], demandTrends:[] };
 
       function loadDB() {
         try {
-          const raw = localStorage.getItem(DB_KEY);
-          if (!raw) {
-            const seed = JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
-            localStorage.setItem(DB_KEY, JSON.stringify(seed));
-            return seed;
-          }
-          const parsed = JSON.parse(raw);
-          const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)), parsed);
-          merged.storeProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE_PROFILE)), parsed.storeProfile || {});
-          merged.pricingCfg = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB.pricingCfg)), parsed.pricingCfg || {});
-          merged.storeProfile.paymentAccountsText = cleanPaymentAccountsText(merged.storeProfile.paymentAccountsText, merged.pricingCfg.whatsappNumber);
-          return merged;
+          const raw = localStorage.getItem(DB_KEY); if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB));
+          const p = JSON.parse(raw), m = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)), p);
+          m.storeProfile = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE_PROFILE)), p.storeProfile || {});
+          return m;
         } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)); }
       }
+      function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); if (syncChannel) syncChannel.postMessage({ type:'COURIER_UPDATED' }); } catch (e) {} }
+      function cloudErr(err, lbl) { console.warn(lbl, err); showToast(`${lbl||'Error nube'}: ${err?.message||'Revisa permisos'}`, 'error'); }
+      function saveOrderFast(o) { saveDB(); if (window.CloudSync?.pushOrderFromStaff && o) window.CloudSync.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error guardando pedido')); }
 
-      function saveDB() {
-        try {
-          localStorage.setItem(DB_KEY, JSON.stringify(db));
-          if (syncChannel) syncChannel.postMessage({ type: 'COURIER_UPDATED' });
-        } catch (e) {}
-      }
-
-      function cloudErr(err, label) {
-        console.warn(label || 'Cloud error:', err);
-        showToast(`${label || 'Error en la nube'}: ${err?.message || 'Revisa permisos'}`, 'error');
-      }
-
-      function saveOrderFast(order) {
-        saveDB();
-        if (window.CloudSync?.pushOrderFromStaff && order) {
-          window.CloudSync.pushOrderFromStaff(order).catch(err => cloudErr(err, 'Error guardando pedido'));
-        }
-      }
-
-      function adjustProductVariantStock(p, variantStr, delta) {
-        if (!p) return;
-        if (p.variantStock && typeof p.variantStock === 'object' && Object.keys(p.variantStock).length > 0) {
-          const parts = String(variantStr || '').split('•').map(s => s.trim());
-          const key = `${parts[0] || ''}|${parts[1] || ''}`;
-          if (typeof p.variantStock[key] === 'number') {
-            p.variantStock[key] = Math.max(0, p.variantStock[key] + delta);
-          }
-          p.stock = Object.values(p.variantStock).reduce((a, n) => a + Math.max(0, parseInt(n, 10) || 0), 0);
-        } else {
-          p.stock = Math.max(0, (parseInt(p.stock, 10) || 0) + delta);
-        }
-      }
-
-      let db = loadDB();
-      let activeCourier = null;
-      let currentTab = 'pickup_store';
-      let storePickupScope = 'local';
-      let shiftAvailable = true;
-      let activeDeliverOrderId = null;
-      let selectedRecipientRole = 'Cliente Titular';
-      let selectedCodCollectionMode = 'Efectivo Recibido';
-      let activeIncidentOrderId = null;
-      let selectedIncidentText = 'Cliente ausente / No responden en la dirección';
+      let db = loadDB(), activeCourier = null, currentTab = 'pickup_store', storePickupScope = 'local', shiftAvailable = true;
+      let activeDeliverOrderId = null, selectedRecipientRole = 'Cliente Titular', selectedCodCollectionMode = 'Efectivo Recibido', deliveryPhotoOpt = null;
+      let activeIncidentOrderId = null, selectedIncidentText = 'Cliente ausente / No responden en la dirección', activeCheckReturnId = null;
 
       function courierKey() { return activeCourier ? (activeCourier.user || activeCourier.uid || '') : ''; }
-
-      function formatNowStamp(d = new Date()) {
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      }
-      function parseDateMs(dateStr, fallbackTs = 0) {
-        if (typeof fallbackTs === 'number' && fallbackTs > 0) return fallbackTs;
-        const s = String(dateStr || '').trim();
-        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?/);
-        if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
-        const t = Date.parse(s);
-        return isNaN(t) ? 0 : t;
-      }
-      function sortOldestFirst(arr) {
-        return [...arr].sort((a, b) => parseDateMs(a.createdAt, a.createdTs) - parseDateMs(b.createdAt, b.createdTs));
-      }
-      function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-      function formatCOP(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO') + ' COP'; }
-      function showToast(msg, type = 'success') {
-        const box = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        const styles = { success:'bg-emerald-700 text-white', info:'bg-stone-900 text-white', warn:'bg-amber-400 text-stone-950', error:'bg-rose-600 text-white' };
-        el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-extrabold text-xs flex items-center justify-center gap-2 text-center break-words ${styles[type] || styles.success}`;
-        el.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span>${msg}</span>`;
-        box.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }
+      function formatNowStamp(d = new Date()) { const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+      function parseDateMs(ds, fb = 0) { if (typeof fb === 'number' && fb > 0) return fb; const m = String(ds||'').trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?/); if (m) return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime(); const t = Date.parse(ds||''); return isNaN(t)?0:t; }
+      function sortOldestFirst(arr) { return [...arr].sort((a,b) => parseDateMs(a.createdAt,a.createdTs)-parseDateMs(b.createdAt,b.createdTs)); }
+      function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+      function formatCOP(n) { return '$' + Math.round(n||0).toLocaleString('es-CO') + ' COP'; }
+      function showToast(msg, type='success') { const box=document.getElementById('toastContainer'), el=document.createElement('div'); const s={success:'bg-emerald-700 text-white',info:'bg-stone-900 text-white',warn:'bg-amber-400 text-stone-950',error:'bg-rose-600 text-white'}; el.className=`pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-extrabold text-xs flex items-center justify-center gap-2 text-center ${s[type]||s.success}`; el.innerHTML=`<i class="fa-solid fa-circle-check shrink-0"></i><span>${msg}</span>`; box.appendChild(el); setTimeout(()=>el.remove(),3200); }
 
       function applyBrandTheme() {
-        const sp = db.storeProfile || DEFAULT_STORE_PROFILE;
-        const pal = THEME_PALETTES[sp.themeColor] || THEME_PALETTES.mshop;
-        document.documentElement.style.setProperty('--brand', pal.hex);
-        document.documentElement.style.setProperty('--brand-hover', pal.hover);
-        document.documentElement.style.setProperty('--brand-soft', pal.soft);
-        document.documentElement.style.setProperty('--brand-border', pal.border);
+        const sp = db.storeProfile || DEFAULT_STORE_PROFILE, pal = THEME_PALETTES[sp.themeColor] || THEME_PALETTES.mshop;
+        document.documentElement.style.setProperty('--brand', pal.hex); document.documentElement.style.setProperty('--brand-hover', pal.hover);
+        document.documentElement.style.setProperty('--brand-soft', pal.soft); document.documentElement.style.setProperty('--brand-border', pal.border);
         document.getElementById('loginStoreTitle').textContent = `${sp.storeName} • Domicilios`;
         document.getElementById('hdrStoreName').textContent = sp.storeName;
         document.title = `${sp.storeName} | App Domiciliario`;
       }
 
-      window.addEventListener('storage', (e) => {
-        if (e.key === DB_KEY) {
-          db = loadDB(); applyBrandTheme();
-          if (activeCourier) renderApp();
-        }
-      });
-      if (syncChannel) syncChannel.onmessage = () => {
-        db = loadDB(); applyBrandTheme();
-        if (activeCourier) renderApp();
-      };
-
-      // FIREBASE AUTH LISTENER (sync-nube.js)
+      window.addEventListener('storage', (e) => { if (e.key === DB_KEY) { db = loadDB(); applyBrandTheme(); if (activeCourier) renderApp(); } });
+      if (syncChannel) syncChannel.onmessage = () => { db = loadDB(); applyBrandTheme(); if (activeCourier) renderApp(); };
       window.addEventListener('cloudsync:staffAuth', (e) => {
         const d = e.detail || {};
-        if (!d.user) {
-          activeCourier = null;
-          document.getElementById('appScreen').classList.add('hidden');
-          document.getElementById('loginScreen').classList.remove('hidden');
-          if (d.error) {
-            const err = document.getElementById('loginError');
-            err.textContent = d.error;
-            err.classList.remove('hidden');
-          }
-          return;
-        }
-        const wasOut = !activeCourier || activeCourier.uid !== d.user.uid;
-        activeCourier = d.user;
-        db = loadDB();
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('appScreen').classList.remove('hidden');
-        if (wasOut) autoSelectBestInitialTab();
-        renderApp();
+        if (!d.user) { activeCourier = null; document.getElementById('appScreen').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); if (d.error) { const er=document.getElementById('loginError'); er.textContent=d.error; er.classList.remove('hidden'); } return; }
+        const wasOut = !activeCourier || activeCourier.uid !== d.user.uid; activeCourier = d.user; db = loadDB();
+        document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
+        if (wasOut) autoSelectBestInitialTab(); renderApp();
       });
 
-      // AUTH (FIREBASE AUTH)
       async function loginCourier() {
-        const u = (document.getElementById('loginUser').value || '').trim();
-        const p = (document.getElementById('loginPin').value || '').trim();
-        const err = document.getElementById('loginError');
-        const btn = document.getElementById('btnLoginCourier');
-        if (!u || !p) { err.textContent = 'Ingresa tu usuario/correo y contraseña.'; err.classList.remove('hidden'); return; }
-        if (!window.CloudSync?.signInStaff) { err.textContent = 'Error cargando sync-nube.js / Firebase Auth.'; err.classList.remove('hidden'); return; }
-
-        err.classList.add('hidden');
-        btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+        const u=(document.getElementById('loginUser').value||'').trim(), p=(document.getElementById('loginPin').value||'').trim(), err=document.getElementById('loginError'), btn=document.getElementById('btnLoginCourier');
+        if(!u||!p){ err.textContent='Ingresa usuario/correo y contraseña.'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden'); btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
         try {
-          const res = await window.CloudSync.signInStaff(u, p);
-          if (!res.ok) {
-            err.textContent = res.error || 'Usuario o contraseña inválidos (o cuenta desactivada).';
-            err.classList.remove('hidden');
-            return;
-          }
-          activeCourier = res.staff;
-          document.getElementById('loginPin').value = '';
-          document.getElementById('loginScreen').classList.add('hidden');
-          document.getElementById('appScreen').classList.remove('hidden');
-          autoSelectBestInitialTab();
-          renderApp();
-          window.scrollTo(0, 0);
-          showToast(`¡Buena ruta, ${activeCourier.name.split('(')[0].trim()}!`, 'success');
-        } finally {
-          btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular';
-        }
+          const r=await window.CloudSync.signInStaff(u,p);
+          if(!r.ok){ err.textContent=r.error||'Credenciales inválidas.'; err.classList.remove('hidden'); return; }
+          activeCourier=r.staff; document.getElementById('loginPin').value=''; document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
+          autoSelectBestInitialTab(); renderApp(); window.scrollTo(0,0); showToast(`¡Buena ruta, ${activeCourier.name.split('(')[0].trim()}!`,'success');
+        } finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-bolt"></i> Iniciar Ruta en Celular'; }
       }
-      async function logoutCourier() {
-        activeCourier = null;
-        document.getElementById('appScreen').classList.add('hidden');
-        document.getElementById('loginScreen').classList.remove('hidden');
-        window.scrollTo(0, 0);
-        if (window.CloudSync?.signOutStaff) {
-          try { await window.CloudSync.signOutStaff(); } catch (e) {}
-        }
-      }
+      async function logoutCourier() { activeCourier=null; document.getElementById('appScreen').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); window.scrollTo(0,0); try{await window.CloudSync?.signOutStaff();}catch(e){} }
       function toggleCourierShiftState() {
-        shiftAvailable = !shiftAvailable;
-        const btn = document.getElementById('btnShiftStatus');
-        if (shiftAvailable) {
-          btn.className = 'touch-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap';
-          btn.innerHTML = '<span>🟢</span><span id="lblShiftState">En Ruta</span>';
-          showToast('Disponible en Ruta', 'success');
-        } else {
-          btn.className = 'touch-btn px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap';
-          btn.innerHTML = '<span>☕</span><span id="lblShiftState">En Pausa</span>';
-          showToast('En Pausa / Almuerzo', 'warn');
-        }
-        syncCourierPulseToTalent(true);
-      }
-      function syncCourierPulseToTalent(forcePush) {
-        if (!activeCourier) return;
-        try {
-          const raw = localStorage.getItem(TALENT_KEY);
-          if (!raw && !forcePush) return;
-          const tOrg = raw ? JSON.parse(raw) : { profiles: {}, okrs: [], kudos: [] };
-          if (!tOrg.profiles) tOrg.profiles = {};
-          const k = courierKey();
-          tOrg.profiles[k] = {
-            role: 'Domiciliario & Logística Última Milla',
-            strengths: ['Puntualidad', 'Trato Amable', 'Cuidado del Paquete'],
-            pdi: 'Entregas seguras y recaudo exacto',
-            pct: 82, pulse: shiftAvailable ? 'flow' : 'pause',
-            note: shiftAvailable ? 'Activo en celular • Entregas y recogidas' : 'En pausa activa / almuerzo'
-          };
-          localStorage.setItem(TALENT_KEY, JSON.stringify(tOrg));
-          if (window.CloudSync?.pushTalent) window.CloudSync.pushTalent(tOrg).catch(() => {});
-        } catch (e) {}
+        shiftAvailable=!shiftAvailable; const btn=document.getElementById('btnShiftStatus');
+        btn.className=shiftAvailable?'touch-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap':'touch-btn px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap';
+        btn.innerHTML=shiftAvailable?'<span>🟢</span><span id="lblShiftState">En Ruta</span>':'<span>☕</span><span id="lblShiftState">En Pausa</span>';
+        try { const raw=localStorage.getItem(TALENT_KEY); if(!raw)return; const tOrg=JSON.parse(raw); if(!tOrg.profiles)tOrg.profiles={}; tOrg.profiles[courierKey()]={role:'Domiciliario',strengths:['Puntualidad'],pdi:'Entregas con foto',pct:85,pulse:shiftAvailable?'flow':'pause',note:shiftAvailable?'Activo en ruta':'En pausa'}; localStorage.setItem(TALENT_KEY,JSON.stringify(tOrg)); window.CloudSync?.pushTalent(tOrg).catch(()=>{}); } catch(e){}
       }
 
-      // COURIER OWNERSHIP & QUEUES
-      function isMyOrder(o) {
-        if (!o || !activeCourier) return false;
-        const k = courierKey();
-        if (o.deliveredByUser) return o.deliveredByUser === k;
-        if (o.assignedCourierUser) return o.assignedCourierUser === k;
-        return o.deliveredBy === activeCourier.name;
-      }
-      function isTakenByOtherCourier(o) {
-        return !!(o && activeCourier && o.assignedCourierUser && o.assignedCourierUser !== courierKey());
-      }
-      function claimOrderByCourier(orderId) {
-        db = loadDB();
-        const o = db.orders.find(x => x.orderId === orderId);
-        if (!o || !activeCourier) return;
-        if (isTakenByOtherCourier(o)) { showToast(`🔒 Ya lo tomó ${o.assignedCourierName || 'otro compañero'}`, 'warn'); renderApp(); return; }
-        o.assignedCourierUser = courierKey();
-        o.assignedCourierName = activeCourier.name;
-        o.assignedAt = formatNowStamp();
-        o.handledBy = activeCourier.name;
-        if (o.status === 'Pendiente') o.status = 'En Preparación';
-        saveOrderFast(o);
-        renderApp();
-        showToast(`¡Tomaste el pedido ${o.orderId}!`, 'success');
-      }
-      function releaseOrderByCourier(orderId) {
-        db = loadDB();
-        const o = db.orders.find(x => x.orderId === orderId);
-        if (!o || !activeCourier || o.assignedCourierUser !== courierKey()) return;
-        delete o.assignedCourierUser; delete o.assignedCourierName; delete o.assignedAt;
-        o.handledBy = 'Liberado por domiciliario';
-        saveOrderFast(o);
-        renderApp();
-        showToast(`Pedido ${o.orderId} liberado.`, 'info');
-      }
-      function getStorePickupQueue(scope = 'all_deliverable') {
-        const myK = courierKey();
-        return sortOldestFirst(db.orders.filter(o => {
-          if (!(o.status === 'Pendiente' || o.status === 'En Preparación')) return false;
-          if (o.deliveryType === 'pos' || o.deliveryType === 'pickup') return false;
-          if (scope === 'mine') return o.assignedCourierUser === myK;
-          if (scope === 'local') return (o.deliveryType || 'local') === 'local';
-          if (scope === 'national') return o.deliveryType === 'national';
+      function isMyOrder(o) { if(!o||!activeCourier)return false; const k=courierKey(); return o.deliveredByUser?o.deliveredByUser===k:(o.assignedCourierUser?o.assignedCourierUser===k:o.deliveredBy===activeCourier.name); }
+      function isTakenByOtherCourier(x) { return !!(x&&activeCourier&&x.assignedCourierUser&&x.assignedCourierUser!==courierKey()); }
+      function claimOrderByCourier(oid) { db=loadDB(); const o=db.orders.find(x=>x.orderId===oid); if(!o||!activeCourier)return; if(isTakenByOtherCourier(o)){showToast(`🔒 Ya lo tomó ${o.assignedCourierName||'otro'}`,'warn');renderApp();return;} o.assignedCourierUser=courierKey(); o.assignedCourierName=activeCourier.name; o.assignedAt=formatNowStamp(); o.handledBy=activeCourier.name; if(o.status==='Pendiente')o.status='En Preparación'; saveOrderFast(o); renderApp(); showToast(`¡Tomaste ${oid}!`,'success'); }
+      function releaseOrderByCourier(oid) { db=loadDB(); const o=db.orders.find(x=>x.orderId===oid); if(!o||o.assignedCourierUser!==courierKey())return; delete o.assignedCourierUser; delete o.assignedCourierName; delete o.assignedAt; o.handledBy='Liberado'; saveOrderFast(o); renderApp(); showToast(`Liberado ${oid}`,'info'); }
+      function getStorePickupQueue(sc='all_deliverable') { const k=courierKey(); return sortOldestFirst(db.orders.filter(o=>(o.status==='Pendiente'||o.status==='En Preparación')&&o.deliveryType!=='pos'&&o.deliveryType!=='pickup'&&(sc==='mine'?o.assignedCourierUser===k:(sc==='local'?(o.deliveryType||'local')==='local':(sc==='national'?o.deliveryType==='national':true))))); }
+      function getInRouteQueue() { return sortOldestFirst(db.orders.filter(o=>o.status==='Listo / Despachado'&&o.deliveryType!=='pickup'&&o.deliveryType!=='pos'&&!isTakenByOtherCourier(o))); }
+      function getOthersInRouteQueue() { return sortOldestFirst(db.orders.filter(o=>o.status==='Listo / Despachado'&&o.deliveryType!=='pickup'&&o.deliveryType!=='pos'&&isTakenByOtherCourier(o))); }
+      function getReturnPickupsQueue() {
+        return sortOldestFirst((db.tickets||[]).filter(t => {
+          if (['Cerrado','Resuelto','Rechazado','Recibido en Tienda - Por Revisar','Aprobado - Llevar a Tienda'].includes(t.status)) return false;
+          if (t.deliveryMode === 'pickup') return false;
           return true;
         }));
       }
-      function getInRouteQueue() {
-        return sortOldestFirst(db.orders.filter(o => o.status === 'Listo / Despachado' && o.deliveryType !== 'pickup' && o.deliveryType !== 'pos' && !isTakenByOtherCourier(o)));
-      }
-      function getOthersInRouteQueue() {
-        return sortOldestFirst(db.orders.filter(o => o.status === 'Listo / Despachado' && o.deliveryType !== 'pickup' && o.deliveryType !== 'pos' && isTakenByOtherCourier(o)));
-      }
-      function getReturnPickupsQueue() {
-        return sortOldestFirst((db.tickets || []).filter(t => t.status !== 'Resuelto'));
-      }
-      function autoSelectBestInitialTab() {
-        currentTab = getInRouteQueue().length > 0 && getStorePickupQueue('local').length === 0 ? 'in_route' : 'pickup_store';
-      }
-      function switchTab(tabKey) { currentTab = tabKey; renderApp(); window.scrollTo(0, 0); }
-      function setStorePickupScope(sc) { storePickupScope = sc; renderApp(); }
-      function clearMobileSearch() { document.getElementById('mobileSearchInp').value = ''; renderActiveTab(); }
-      function isCodOrder(o) { return /contra\s*entrega/i.test(o.paymentMethod || ''); }
-      function buildMapsUrl(address, city) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address || ''}, ${city || db.storeProfile.cityBase || 'Colombia'}`.trim())}`; }
-      function buildPhoneTel(contact) { const d = String(contact || '').replace(/\D/g, ''); return d.length >= 7 ? `tel:${d.startsWith('57') ? '+' + d : d}` : null; }
-      function buildWaUrl(contact, message) { const d = String(contact || '').replace(/\D/g, ''); if (d.length < 10) return null; return `https://wa.me/${d.startsWith('57') ? d : '57' + d}?text=${encodeURIComponent(message)}`; }
+      function autoSelectBestInitialTab() { currentTab = getInRouteQueue().length>0&&getStorePickupQueue('local').length===0?'in_route':'pickup_store'; }
+      function switchTab(t) { currentTab=t; renderApp(); window.scrollTo(0,0); }
+      function setStorePickupScope(sc) { storePickupScope=sc; renderApp(); }
+      function clearMobileSearch() { document.getElementById('mobileSearchInp').value=''; renderActiveTab(); }
+      function isCodOrder(o) { return /contra\s*entrega/i.test(o.paymentMethod||''); }
+      function buildMapsUrl(a,c) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a||''}, ${c||db.storeProfile.cityBase||'Colombia'}`.trim())}`; }
+      function buildPhoneTel(c) { const d=String(c||'').replace(/\D/g,''); return d.length>=7?`tel:${d.startsWith('57')?'+'+d:d}`:null; }
+      function buildWaUrl(c,m) { const d=String(c||'').replace(/\D/g,''); return d.length>=10?`https://wa.me/${d.startsWith('57')?d:'57'+d}?text=${encodeURIComponent(m)}`:null; }
 
       function renderApp() {
-        if (!activeCourier) return;
-        db = loadDB();
-        applyBrandTheme();
-        document.getElementById('hdrCourierName').textContent = activeCourier.name;
-        const storeQueueAll = getStorePickupQueue('all_deliverable');
-        const routeQueue = getInRouteQueue();
-        const returnQueue = getReturnPickupsQueue();
-        const unsettledCash = db.orders.filter(o => o.status === 'Entregado' && isMyOrder(o) && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore).reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
-
-        const tabCls = (tKey, activeBg) => currentTab === tKey ? `${activeBg} ring-2 ring-violet-700 shadow-xs` : 'bg-stone-50 border-stone-200 text-stone-600';
-        document.getElementById('topTaskSummary').innerHTML = `
-          <button onclick="switchTab('pickup_store')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('pickup_store', 'bg-amber-50 border-amber-300 text-amber-950')}">
-            <i class="fa-solid fa-store text-sm"></i>
-            <span class="text-[10px] font-extrabold truncate max-w-full">Recoger</span>
-            ${storeQueueAll.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-amber-500 text-stone-950 font-extrabold text-[10px] flex items-center justify-center">${storeQueueAll.length}</span>` : ''}
-          </button>
-          <button onclick="switchTab('in_route')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('in_route', 'brand-soft-bg brand-border brand-text')}">
-            <i class="fa-solid fa-motorcycle text-sm"></i>
-            <span class="text-[10px] font-extrabold truncate max-w-full">Entregar</span>
-            ${routeQueue.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full brand-bg text-white font-extrabold text-[10px] flex items-center justify-center">${routeQueue.length}</span>` : ''}
-          </button>
-          <button onclick="switchTab('returns')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('returns', 'bg-orange-50 border-orange-300 text-orange-950')}">
-            <i class="fa-solid fa-arrows-rotate text-sm"></i>
-            <span class="text-[10px] font-extrabold truncate max-w-full">Cambios</span>
-            ${returnQueue.length > 0 ? `<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-orange-500 text-white font-extrabold text-[10px] flex items-center justify-center">${returnQueue.length}</span>` : ''}
-          </button>
-          <button onclick="switchTab('wallet')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 relative min-w-0 ${tabCls('wallet', 'bg-emerald-50 border-emerald-300 text-emerald-950')}">
-            <i class="fa-solid fa-wallet text-sm"></i>
-            <span class="text-[10px] font-extrabold truncate max-w-full">Cuadre</span>
-            ${unsettledCash > 0 ? `<span class="absolute top-1 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>` : ''}
-          </button>`;
-
-        ['pickup_store', 'in_route', 'returns', 'wallet'].forEach(k => {
-          document.getElementById(`tab-${k}`)?.classList.toggle('hidden', currentTab !== k);
-        });
+        if(!activeCourier) return; db=loadDB(); applyBrandTheme(); document.getElementById('hdrCourierName').textContent=activeCourier.name;
+        const sq=getStorePickupQueue('all_deliverable'), rq=getInRouteQueue(), rtq=getReturnPickupsQueue();
+        const cash=db.orders.filter(o=>o.status==='Entregado'&&isMyOrder(o)&&(o.codCashInPocketCop||0)>0&&!o.codSettledToStore).reduce((a,o)=>a+(o.codCashInPocketCop||0),0);
+        const cls=(k,bg)=>currentTab===k?`${bg} ring-2 ring-violet-700 shadow-xs`:'bg-stone-50 border-stone-200 text-stone-600';
+        document.getElementById('topTaskSummary').innerHTML=`
+          <button onclick="switchTab('pickup_store')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center gap-0.5 relative ${cls('pickup_store','bg-amber-50 border-amber-300 text-amber-950')}"><i class="fa-solid fa-store text-sm"></i><span class="text-[10px] font-extrabold">Recoger</span>${sq.length?`<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-amber-500 text-stone-950 font-extrabold text-[10px] flex items-center justify-center">${sq.length}</span>`:''}</button>
+          <button onclick="switchTab('in_route')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center gap-0.5 relative ${cls('in_route','brand-soft-bg brand-border brand-text')}"><i class="fa-solid fa-motorcycle text-sm"></i><span class="text-[10px] font-extrabold">Entregar</span>${rq.length?`<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full brand-bg text-white font-extrabold text-[10px] flex items-center justify-center">${rq.length}</span>`:''}</button>
+          <button onclick="switchTab('returns')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center gap-0.5 relative ${cls('returns','bg-orange-50 border-orange-300 text-orange-950')}"><i class="fa-solid fa-arrows-rotate text-sm"></i><span class="text-[10px] font-extrabold">Cambios</span>${rtq.length?`<span class="absolute -top-1 -right-1 px-1.5 min-w-[17px] h-[17px] rounded-full bg-orange-500 text-white font-extrabold text-[10px] flex items-center justify-center">${rtq.length}</span>`:''}</button>
+          <button onclick="switchTab('wallet')" class="touch-btn py-2 px-1 rounded-2xl border flex flex-col items-center gap-0.5 relative ${cls('wallet','bg-emerald-50 border-emerald-300 text-emerald-950')}"><i class="fa-solid fa-wallet text-sm"></i><span class="text-[10px] font-extrabold">Cuadre</span>${cash>0?`<span class="absolute top-1 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>`:''}</button>`;
+        ['pickup_store','in_route','returns','wallet'].forEach(k=>document.getElementById(`tab-${k}`)?.classList.toggle('hidden',currentTab!==k));
         renderActiveTab();
       }
-
       function renderActiveTab() {
-        const q = (document.getElementById('mobileSearchInp')?.value || '').trim().toLowerCase();
-        const clr = document.getElementById('btnClearSearch');
-        if (clr) { clr.classList.toggle('hidden', !q); clr.classList.toggle('flex', !!q); }
-        if (currentTab === 'pickup_store') renderStorePickupTab(q);
-        else if (currentTab === 'in_route') renderInRouteTab(q);
-        else if (currentTab === 'returns') renderReturnsTab(q);
-        else if (currentTab === 'wallet') renderWalletTab(q);
+        const q=(document.getElementById('mobileSearchInp')?.value||'').trim().toLowerCase(), clr=document.getElementById('btnClearSearch');
+        if(clr){clr.classList.toggle('hidden',!q);clr.classList.toggle('flex',!!q);}
+        if(currentTab==='pickup_store') renderStorePickupTab(q);
+        else if(currentTab==='in_route') renderInRouteTab(q);
+        else if(currentTab==='returns') renderReturnsTab(q);
+        else renderWalletTab(q);
       }
 
       // TAB 1: RECOGER EN TIENDA
-      function toggleCourierCheckItem(orderId, itemIdx) {
-        const o = db.orders.find(x => x.orderId === orderId);
-        if (!o || !o.items?.[itemIdx] || isTakenByOtherCourier(o)) return;
-        o.items[itemIdx].picked = !o.items[itemIdx].picked;
-        if (o.status === 'Pendiente') { o.status = 'En Preparación'; o.handledBy = activeCourier.name; }
-        saveOrderFast(o); renderApp();
+      function toggleCourierCheckItem(oid, idx) { const o=db.orders.find(x=>x.orderId===oid); if(!o||!o.items?.[idx]||isTakenByOtherCourier(o))return; o.items[idx].picked=!o.items[idx].picked; if(o.status==='Pendiente'){o.status='En Preparación';o.handledBy=activeCourier.name;} saveOrderFast(o); renderApp(); }
+      function markOrderPickedUpFromStore(oid) {
+        db=loadDB(); const o=db.orders.find(x=>x.orderId===oid); if(!o||!activeCourier)return;
+        if(isTakenByOtherCourier(o)){showToast(`🔒 Ya lo tomó ${o.assignedCourierName||'otro'}`,'warn');renderApp();return;}
+        if(!isCodOrder(o)&&o.paymentStatus!=='Confirmado'){showToast('🔒 Pago anticipado sin confirmar en tienda.','warn');return;}
+        (o.items||[]).forEach(i=>i.picked=true); o.carrier=o.carrier||(o.deliveryType==='local'?'Domiciliario Propio Tienda':'Coordinadora'); o.trackingGuide=o.trackingGuide||`${o.deliveryType==='local'?'DOMI':'GUIA'}-${Math.floor(100000+Math.random()*899999)}`;
+        o.assignedCourierUser=courierKey(); o.assignedCourierName=activeCourier.name; o.assignedAt=o.assignedAt||formatNowStamp(); o.status='Listo / Despachado'; o.handledBy=activeCourier.name; o.pickedUpFromStoreAt=formatNowStamp();
+        saveOrderFast(o); currentTab='in_route'; renderApp(); window.scrollTo(0,0); showToast(`¡${o.orderId} en tu ruta!`,'success');
       }
-      function markOrderPickedUpFromStore(orderId) {
-        db = loadDB();
-        const o = db.orders.find(x => x.orderId === orderId);
-        if (!o || !activeCourier) return;
-        if (isTakenByOtherCourier(o)) { showToast(`🔒 Ya lo tomó ${o.assignedCourierName || 'otro compañero'}`, 'warn'); renderApp(); return; }
-        if (!isCodOrder(o) && o.paymentStatus !== 'Confirmado') { showToast('🔒 Pago anticipado sin confirmar en tienda. No puedes salir aún.', 'warn'); return; }
-        (o.items || []).forEach(it => { it.picked = true; });
-        if (!o.carrier || o.deliveryType === 'local') o.carrier = o.deliveryType === 'local' ? 'Domiciliario Propio Tienda' : (o.carrier || 'Coordinadora');
-        if (!o.trackingGuide) o.trackingGuide = `${o.deliveryType === 'local' ? 'DOMI' : 'GUIA'}-${Math.floor(100000 + Math.random() * 899999)}`;
-        o.assignedCourierUser = courierKey();
-        o.assignedCourierName = activeCourier.name;
-        o.assignedAt = o.assignedAt || formatNowStamp();
-        o.status = 'Listo / Despachado';
-        o.handledBy = activeCourier.name;
-        o.pickedUpFromStoreAt = formatNowStamp();
-        saveOrderFast(o);
-        currentTab = 'in_route';
-        renderApp();
-        window.scrollTo(0, 0);
-        showToast(`¡Paquete ${o.orderId} asignado a tu ruta!`, 'success');
-      }
-
       function renderStorePickupTab(q) {
-        const sp = db.storeProfile;
-        const localCnt = getStorePickupQueue('local').length;
-        const mineCnt = getStorePickupQueue('mine').length;
-        const allCnt = getStorePickupQueue('all_deliverable').length;
-        const natCnt = getStorePickupQueue('national').length;
-        const mkScopeBtn = (k, lbl, cnt) => `<button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 border ${storePickupScope === k ? 'brand-bg text-white border-transparent' : 'bg-white text-stone-700 border-stone-200'}">${lbl} (${cnt})</button>`;
-        document.getElementById('storePickupScopeBar').innerHTML = mkScopeBtn('local', '🛵 Locales', localCnt) + mkScopeBtn('mine', '✋ Mis Tomados', mineCnt) + mkScopeBtn('all_deliverable', '📦 Todos', allCnt) + mkScopeBtn('national', '🚚 Transportadora', natCnt);
-        document.getElementById('storeBaseCard').innerHTML = `<div class="min-w-0 flex-1 truncate"><span class="font-bold text-stone-400">Salida:</span> <b class="text-stone-900">🏬 ${esc(sp.physicalAddress)}</b></div><a href="${buildMapsUrl(sp.physicalAddress, sp.cityBase)}" target="_blank" class="touch-btn px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-200 font-extrabold text-stone-800 shrink-0"><i class="fa-solid fa-location-arrow brand-text mr-1"></i>Ir</a>`;
-
-        const list = getStorePickupQueue(storePickupScope).filter(o => !q || `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.shippingCity}`.toLowerCase().includes(q));
-        const box = document.getElementById('storePickupList');
-        if (!list.length) {
-          box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check"></i></div><div class="font-extrabold text-sm text-stone-900">Sin bolsas pendientes aquí</div><p class="text-xs text-stone-500">Revisa "Entregar" o cambia el filtro superior.</p></div>`;
-          return;
-        }
-        const myK = courierKey();
-        box.innerHTML = list.map((o, idx) => {
-          const cod = isCodOrder(o);
-          const takenByOther = isTakenByOtherCourier(o);
-          const takenByMe = o.assignedCourierUser === myK;
-          const totalItems = (o.items || []).length;
-          const checkedCnt = (o.items || []).filter(i => i.picked).length;
-          const payLocked = !cod && o.paymentStatus !== 'Confirmado';
-          const otherShortName = esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim());
-
-          return `
-            <div class="p-3.5 rounded-3xl border shadow-sm space-y-2.5 text-xs ${takenByOther ? 'bg-stone-100 border-stone-300 opacity-85' : (takenByMe ? 'bg-white border-2 border-violet-600' : (idx === 0 ? 'bg-white border-amber-400 ring-1 ring-amber-300' : 'bg-white border-stone-200'))}">
-              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100">
-                <span class="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] ${takenByOther ? 'bg-stone-700 text-white' : (takenByMe ? 'brand-bg text-white' : 'bg-emerald-600 text-white')}">
-                  ${takenByOther ? `🔒 Lo tomó ${otherShortName}` : (takenByMe ? '🔵 Tomado por TI' : '🟢 Libre para tomar')}
-                </span>
-                <span class="code-font text-[11px] text-stone-600 font-bold">🕒 ${esc(o.createdAt)}</span>
-              </div>
-
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0 flex-1 space-y-0.5">
-                  <div class="code-font font-extrabold text-sm text-stone-900 break-all">${esc(o.orderId)}</div>
-                  <div class="text-[11px] text-stone-500 break-words">Destino: <b class="text-stone-800">${esc(o.shippingCity)}</b> • <b class="text-stone-900">${esc(o.shippingAddress)}</b></div>
-                </div>
-                <span class="px-2.5 py-1 rounded-xl font-extrabold text-[11px] ${cod ? 'bg-amber-100 text-amber-950 border border-amber-300' : (!payLocked ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200')}">
-                  ${cod ? `💵 Cobrar ${formatCOP(o.totalCop)}` : (!payLocked ? '✅ Pago Confirmado' : '🔒 Pago Sin Confirmar')}
-                </span>
-              </div>
-
-              <div class="space-y-1.5 bg-stone-50 p-2.5 rounded-2xl border border-stone-200">
-                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-stone-500"><span>Verifica bolsa</span><span>${checkedCnt}/${totalItems}</span></div>
-                ${(o.items || []).map((it, iIdx) => `
-                  <div onclick="toggleCourierCheckItem('${o.orderId}', ${iIdx})" class="touch-btn cursor-pointer p-2 rounded-xl border flex items-start gap-2.5 ${it.picked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-stone-200'}">
-                    <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${it.picked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white'}">${it.picked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}</span>
-                    <div class="min-w-0 flex-1 break-words">
-                      <div class="font-extrabold text-stone-900 leading-snug ${it.picked ? 'line-through opacity-65' : ''}">${it.qty}x ${esc(it.name)}</div>
-                      <div class="text-[11px] text-stone-600">${esc(it.variant || '')} ${it.shelf ? `• 📍 <b>${esc(it.shelf)}</b>` : ''}</div>
-                      ${it.customText ? `<div class="text-[10px] font-bold brand-text">✨ ${esc(it.customText)}</div>` : ''}
-                    </div>
-                  </div>`).join('')}
-                ${o.isGift ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-bold text-[11px]">🎀 Revisar Empaque y Tarjeta de Regalo</div>` : ''}
-              </div>
-
-              <div class="flex flex-wrap gap-2 pt-1 w-full">
-                ${takenByOther ? `
-                  <div class="w-full py-3 px-3 rounded-2xl bg-stone-200 text-stone-700 font-bold text-center break-words">
-                    🔒 Asignado a <b>${esc(o.assignedCourierName || 'otro compañero')}</b> ${o.assignedAt ? `(${esc(o.assignedAt)})` : ''}
-                  </div>
-                ` : (!takenByMe ? `
-                  <button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 min-w-[130px] py-3.5 px-3.5 rounded-2xl bg-stone-900 text-white font-extrabold text-xs text-center">✋ Tomar Pedido</button>
-                  ${payLocked ? `
-                    <button disabled class="flex-1 min-w-[140px] py-3.5 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago</button>
-                  ` : `
-                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[140px] py-3.5 px-3 rounded-2xl brand-bg text-white font-extrabold text-xs text-center shadow-md"><i class="fa-solid fa-box-open mr-1"></i> Recogido • Salir</button>
-                  `}
-                ` : `
-                  <button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn min-w-[96px] py-3.5 px-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-700 font-extrabold text-xs text-center">↩️ Soltar</button>
-                  ${payLocked ? `
-                    <button disabled class="flex-1 min-w-[160px] py-3.5 px-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs text-center cursor-not-allowed">🔒 Esperando Pago en Tienda</button>
-                  ` : `
-                    <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 min-w-[160px] py-3.5 px-4 rounded-2xl brand-bg text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-box-open"></i> Recogido • Salir</button>
-                  `}
-                `)}
-              </div>
-            </div>`;
+        const sp=db.storeProfile, mk=(k,l,c)=>`<button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${storePickupScope===k?'brand-bg text-white border-transparent':'bg-white text-stone-700 border-stone-200'}">${l} (${c})</button>`;
+        document.getElementById('storePickupScopeBar').innerHTML=mk('local','🛵 Locales',getStorePickupQueue('local').length)+mk('mine','✋ Mis Tomados',getStorePickupQueue('mine').length)+mk('all_deliverable','📦 Todos',getStorePickupQueue('all_deliverable').length)+mk('national','🚚 Transportadora',getStorePickupQueue('national').length);
+        document.getElementById('storeBaseCard').innerHTML=`<div class="truncate"><b>🏬 ${esc(sp.physicalAddress)}</b></div><a href="${buildMapsUrl(sp.physicalAddress,sp.cityBase)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-stone-100 border font-extrabold shrink-0">Ir</a>`;
+        const list=getStorePickupQueue(storePickupScope).filter(o=>!q||`${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress}`.toLowerCase().includes(q)), box=document.getElementById('storePickupList');
+        if(!list.length){box.innerHTML=`<div class="p-6 rounded-3xl bg-white border text-center text-xs text-stone-500">Sin bolsas pendientes aquí.</div>`;return;}
+        const myK=courierKey();
+        box.innerHTML=list.map(o=>{
+          const cod=isCodOrder(o), other=isTakenByOtherCourier(o), mine=o.assignedCourierUser===myK, payLock=!cod&&o.paymentStatus!=='Confirmado';
+          return `<div class="p-3.5 rounded-3xl border shadow-sm space-y-2.5 text-xs ${other?'bg-stone-100 border-stone-300 opacity-85':(mine?'bg-white border-2 border-violet-600':'bg-white border-stone-200')}">
+            <div class="flex justify-between items-center pb-2 border-b"><span class="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] ${other?'bg-stone-700 text-white':(mine?'brand-bg text-white':'bg-emerald-600 text-white')}">${other?`🔒 ${esc((o.assignedCourierName||'').split('(')[0])}`:(mine?'🔵 Tomado por TI':'🟢 Libre')}</span><span class="code-font font-bold text-stone-500">🕒 ${esc(o.createdAt)}</span></div>
+            <div class="flex justify-between gap-2"><div class="min-w-0"><div class="code-font font-extrabold text-sm">${esc(o.orderId)}</div><div class="text-[11px] text-stone-600">${esc(o.shippingCity)} • <b>${esc(o.shippingAddress)}</b></div></div><span class="px-2 py-1 rounded-xl font-extrabold text-[10px] h-fit ${cod?'bg-amber-100 text-amber-950':(!payLock?'bg-emerald-50 text-emerald-800':'bg-rose-50 text-rose-800')}">${cod?`Cobrar ${formatCOP(o.totalCop)}`:(!payLock?'✅ Pagado':'🔒 Sin pago')}</span></div>
+            <div class="space-y-1 bg-stone-50 p-2.5 rounded-2xl border">${(o.items||[]).map((it,i)=>`<div onclick="toggleCourierCheckItem('${o.orderId}',${i})" class="cursor-pointer p-2 rounded-xl border flex gap-2 ${it.picked?'bg-emerald-50 border-emerald-300':'bg-white border-stone-200'}"><span class="font-bold">${it.picked?'✓':'○'}</span><div class="min-w-0"><b>${it.qty}x ${esc(it.name)}</b><div class="text-[11px] text-stone-500">${esc(it.variant||'')} ${it.shelf?`• 📍${esc(it.shelf)}`:''}</div></div></div>`).join('')}</div>
+            <div class="flex flex-wrap gap-2">${other?`<div class="w-full py-2.5 rounded-2xl bg-stone-200 text-center font-bold">🔒 Asignado a ${esc(o.assignedCourierName||'otro')}</div>`:(!mine?`<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl bg-stone-900 text-white font-extrabold">✋ Tomar</button>`:`<button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn py-3 px-3 rounded-2xl bg-stone-100 border font-extrabold">↩️ Soltar</button>`)}${!other?(payLock?`<button disabled class="flex-1 py-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold">🔒 Esperando Pago</button>`:`<button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl brand-bg text-white font-extrabold">Recogido • Salir</button>`):''}</div>
+          </div>`;
         }).join('');
       }
 
       // TAB 2: EN RUTA
       function renderInRouteTab(q) {
-        const list = getInRouteQueue().filter(o => !q || `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.shippingCity} ${o.trackingGuide}`.toLowerCase().includes(q));
-        const box = document.getElementById('inRouteList');
-        const sp = db.storeProfile;
-        if (!list.length) {
-          box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-3"><div class="w-12 h-12 rounded-2xl brand-soft-bg brand-text flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-route"></i></div><div class="font-extrabold text-sm text-stone-900">No llevas paquetes activos en ruta</div><p class="text-xs text-stone-500">Ve a <b>Recoger</b> para tomar pedidos desde la tienda.</p><button onclick="switchTab('pickup_store')" class="touch-btn px-4 py-2.5 rounded-xl bg-stone-900 text-white font-extrabold text-xs">Ver Paquetes</button></div>`;
-        } else {
-          box.innerHTML = list.map((o, idx) => {
-            const cod = isCodOrder(o);
-            const unassigned = !o.assignedCourierUser;
-            const mapsUrl = buildMapsUrl(o.shippingAddress, o.shippingCity);
-            const telUrl = buildPhoneTel(o.customerContact);
-            const waUrl = buildWaUrl(o.customerContact, `¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()}, domiciliario de *${sp.storeName}* 🛵. Voy en ruta hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*${cod ? ` (Contra entrega: ${formatCOP(o.totalCop)})` : ''}.`);
-            return `
-              <div class="rounded-3xl bg-white border-2 ${idx === 0 ? 'border-violet-600 shadow-md' : 'border-stone-200 shadow-sm'} text-xs">
-                <div class="rounded-t-[22px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5 ${cod ? 'bg-amber-400 text-stone-950' : 'bg-emerald-600 text-white'}">
-                  <span class="font-extrabold text-[11px] sm:text-xs"><i class="fa-solid ${cod ? 'fa-hand-holding-dollar' : 'fa-circle-check'} mr-1"></i> ${cod ? `COBRAR: ${formatCOP(o.totalCop)}` : 'YA PAGADO ($0 POR COBRAR)'}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-black/15 font-extrabold text-[10px]">Parada #${idx + 1}</span>
-                </div>
-                <div class="p-3.5 space-y-3">
-                  ${unassigned ? `<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn w-full py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs">✋ Sin domi asignado — Toca para Tomarlo</button>` : ''}
-                  <div class="space-y-1">
-                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-stone-500"><span class="code-font font-bold text-stone-700 break-all">${esc(o.orderId)} • ${esc(o.trackingGuide || 'En Ruta')}</span><span class="code-font">🕒 ${esc(o.createdAt)}</span></div>
-                    <div class="text-sm sm:text-base font-extrabold text-stone-900 leading-snug pt-0.5 break-words">📍 ${esc(o.shippingAddress)}</div>
-                    <div class="text-xs font-bold brand-text">${esc(o.shippingCity)}</div>
-                    <div class="text-xs text-stone-700 pt-0.5 break-words">Recibe: <b>${esc(o.customerName)}</b> <span class="code-font text-stone-500">(${esc(o.customerContact)})</span></div>
-                  </div>
-                  <div class="grid grid-cols-3 gap-2">
-                    <a href="${mapsUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-solid fa-diamond-turn-right text-base text-sky-600"></i><span class="text-[11px]">GPS</span></a>
-                    ${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-solid fa-phone text-base"></i><span class="text-[11px]">Llamar</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin Tel</div>`}
-                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="touch-btn py-2.5 px-1.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center flex flex-col items-center gap-1"><i class="fa-brands fa-whatsapp text-base text-emerald-600"></i><span class="text-[11px]">WhatsApp</span></a>` : `<div class="py-2.5 rounded-2xl bg-stone-50 text-stone-400 text-center flex items-center justify-center text-[11px]">Sin WA</div>`}
-                  </div>
-                  <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1 break-words">
-                    ${(o.items || []).map(it => `<div class="text-stone-800 font-semibold leading-snug">• ${it.qty}x ${esc(it.name)} <span class="text-stone-500">(${esc(it.variant || '')})</span></div>`).join('')}
-                    ${o.notes ? `<div class="text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2 mt-1.5 font-semibold break-words">📝 ${esc(o.notes)}</div>` : ''}
-                  </div>
-                  <div class="flex flex-wrap gap-2 pt-1 w-full">
-                    <button onclick="openIncidentSheet('${o.orderId}')" class="touch-btn flex-1 min-w-[105px] py-3.5 px-2.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold text-xs flex items-center justify-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Novedad</button>
-                    <button onclick="openDeliverSheet('${o.orderId}')" class="touch-btn flex-[2] min-w-[170px] py-3.5 px-4 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2"><i class="fa-solid fa-circle-check text-base"></i> Marcar Entregado</button>
-                  </div>
-                </div>
-              </div>`;
-          }).join('');
-        }
-
-        const others = getOthersInRouteQueue();
-        if (others.length > 0) {
-          box.innerHTML += `
-            <div class="p-3.5 rounded-3xl bg-stone-100 border border-stone-200 space-y-2 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-1 font-extrabold text-stone-700"><span>👥 En ruta con otros compañeros (${others.length})</span><span class="text-[10px] text-stone-500">Solo lectura</span></div>
-              ${others.map(o => `<div class="p-2.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1"><b class="code-font text-stone-900 break-all">${esc(o.orderId)}</b><div class="text-[11px] text-stone-600 break-words">${esc(o.shippingAddress)}</div></div><span class="px-2 py-0.5 rounded-full brand-soft-bg brand-text font-bold text-[10px] shrink-0">🛵 ${esc((o.assignedCourierName || 'Otro domi').split('(')[0].trim())}</span></div>`).join('')}
-            </div>`;
-        }
+        const list=getInRouteQueue().filter(o=>!q||`${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress}`.toLowerCase().includes(q)), box=document.getElementById('inRouteList'), sp=db.storeProfile;
+        if(!list.length){box.innerHTML=`<div class="p-6 rounded-3xl bg-white border text-center space-y-2 text-xs"><div class="font-extrabold text-sm">No llevas paquetes en ruta</div><button onclick="switchTab('pickup_store')" class="px-4 py-2 rounded-xl bg-stone-900 text-white font-bold">Ver Paquetes</button></div>`;}
+        else box.innerHTML=list.map((o,idx)=>{
+          const cod=isCodOrder(o), tel=buildPhoneTel(o.customerContact), wa=buildWaUrl(o.customerContact,`¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*, voy hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*.`);
+          return `<div class="rounded-3xl bg-white border-2 ${idx===0?'border-violet-600 shadow-md':'border-stone-200'} text-xs">
+            <div class="rounded-t-[22px] px-3.5 py-2.5 flex justify-between items-center ${cod?'bg-amber-400 text-stone-950':'bg-emerald-600 text-white'}"><span class="font-extrabold">${cod?`COBRAR: ${formatCOP(o.totalCop)}`:'YA PAGADO ($0)'}</span><span class="px-2 py-0.5 rounded bg-black/15 text-[10px] font-bold">#${idx+1}</span></div>
+            <div class="p-3.5 space-y-3">
+              ${!o.assignedCourierUser?`<button onclick="claimOrderByCourier('${o.orderId}')" class="w-full py-2 rounded-xl bg-amber-50 border border-amber-300 font-extrabold text-amber-950">✋ Toca para Tomarlo</button>`:''}
+              <div><div class="code-font text-[11px] text-stone-500">${esc(o.orderId)} • ${esc(o.trackingGuide||'En Ruta')}</div><div class="text-base font-extrabold text-stone-900">📍 ${esc(o.shippingAddress)}</div><div class="font-bold brand-text">${esc(o.shippingCity)}</div><div class="text-stone-700 mt-0.5">Recibe: <b>${esc(o.customerName)}</b> (${esc(o.customerContact)})</div></div>
+              <div class="grid grid-cols-3 gap-2"><a href="${buildMapsUrl(o.shippingAddress,o.shippingCity)}" target="_blank" class="py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center">GPS</a>${tel?`<a href="${tel}" class="py-2.5 rounded-2xl bg-stone-100 border font-extrabold text-center">Llamar</a>`:'<div class="py-2.5 rounded-2xl bg-stone-50 text-center text-stone-400">Sin Tel</div>'}${wa?`<a href="${wa}" target="_blank" class="py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center">WA</a>`:'<div class="py-2.5 rounded-2xl bg-stone-50 text-center text-stone-400">Sin WA</div>'}</div>
+              <div class="flex gap-2"><button onclick="openIncidentSheet('${o.orderId}')" class="touch-btn flex-1 py-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold">Novedad</button><button onclick="openDeliverSheet('${o.orderId}')" class="touch-btn flex-[2] py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-md"><i class="fa-solid fa-camera mr-1"></i> Entregar con Foto</button></div>
+            </div>
+          </div>`;
+        }).join('');
+        const others=getOthersInRouteQueue();
+        if(others.length) box.innerHTML+=`<div class="p-3 rounded-3xl bg-stone-100 border space-y-2 text-xs"><div class="font-extrabold text-stone-700">👥 Con otros compañeros (${others.length})</div>${others.map(o=>`<div class="p-2 rounded-xl bg-white border flex justify-between"><b>${esc(o.orderId)}</b><span class="brand-text font-bold">🛵 ${esc((o.assignedCourierName||'').split('(')[0])}</span></div>`).join('')}</div>`;
       }
 
-      // DELIVER SHEET
-      function openDeliverSheet(orderId) {
-        const o = db.orders.find(x => x.orderId === orderId);
-        if (!o) return;
-        activeDeliverOrderId = orderId; selectedRecipientRole = 'Cliente Titular'; selectedCodCollectionMode = 'Efectivo Recibido';
-        document.getElementById('delSheetNoteInp').value = '';
-        document.getElementById('delSheetOrderTitle').textContent = `${o.orderId} • ${o.customerName}`;
+      // DELIVER SHEET WITH MANDATORY PHOTO
+      function openDeliverSheet(oid) {
+        const o=db.orders.find(x=>x.orderId===oid); if(!o)return;
+        activeDeliverOrderId=oid; selectedRecipientRole='Cliente Titular'; selectedCodCollectionMode='Efectivo Recibido'; deliveryPhotoOpt=null;
+        document.getElementById('delSheetNoteInp').value=''; document.getElementById('delSheetOrderTitle').textContent=`${o.orderId} • ${o.customerName}`;
+        document.getElementById('delPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('delPhotoPreviewImg').src='';
+        document.getElementById('delPhotoBadge').textContent='Pendiente'; document.getElementById('delPhotoBadge').className='px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold';
+        document.getElementById('btnTakeDelPhoto').classList.remove('hidden');
         renderDeliverSheetOptions(o);
         document.getElementById('deliverSheetModal').classList.remove('hidden');
       }
       function renderDeliverSheetOptions(o) {
-        const cod = isCodOrder(o);
-        const codBox = document.getElementById('delSheetCodBox');
-        if (cod) {
-          codBox.className = 'p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2.5';
-          codBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1"><span class="text-xs font-extrabold text-amber-950">💵 Cobro Contra Entrega:</span><span class="code-font text-base font-extrabold text-stone-900">${formatCOP(o.totalCop)}</span></div><div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-xs">${['Efectivo Recibido', 'Transferencia QR a Tienda'].map(m => `<button type="button" onclick="selectCodMode('${m}')" class="touch-btn py-2.5 px-2 rounded-xl font-extrabold border ${selectedCodCollectionMode === m ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-amber-300'}">${m === 'Efectivo Recibido' ? '💵 Efectivo en mano' : '📱 QR verificado'}</button>`).join('')}</div>`;
-        } else {
-          codBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold flex flex-wrap items-center justify-between gap-1';
-          codBox.innerHTML = `<span><i class="fa-solid fa-check-circle mr-1.5"></i> Pedido pagado previamente</span><span>$0 por cobrar</span>`;
-        }
-        document.getElementById('recipientRolePills').innerHTML = [
-          { id: 'Cliente Titular', icon: 'fa-user-check', lbl: 'Cliente' },
-          { id: 'Portería / Recepción', icon: 'fa-building-shield', lbl: 'Portería' },
-          { id: 'Familiar / Autorizado', icon: 'fa-house-user', lbl: 'Familiar' }
-        ].map(r => `<button type="button" onclick="selectRecipientRole('${r.id}')" class="touch-btn py-2.5 px-1.5 rounded-2xl border font-extrabold flex flex-col items-center justify-center gap-1 ${selectedRecipientRole === r.id ? 'brand-bg text-white border-transparent shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid ${r.icon} text-sm"></i><span>${r.lbl}</span></button>`).join('');
+        const cod=isCodOrder(o), cb=document.getElementById('delSheetCodBox');
+        if(cod){ cb.className='p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2'; cb.innerHTML=`<div class="flex justify-between font-extrabold"><span>💵 Contra Entrega:</span><span class="code-font">${formatCOP(o.totalCop)}</span></div><div class="grid grid-cols-2 gap-2 text-xs">${['Efectivo Recibido','Transferencia QR a Tienda'].map(m=>`<button type="button" onclick="selectCodMode('${m}')" class="py-2 rounded-xl font-extrabold border ${selectedCodCollectionMode===m?'bg-stone-900 text-white':'bg-white border-amber-300'}">${m==='Efectivo Recibido'?'💵 Efectivo':'📱 QR'}</button>`).join('')}</div>`; }
+        else { cb.className='p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold flex justify-between'; cb.innerHTML=`<span>✅ Ya pagado</span><span>$0 por cobrar</span>`; }
+        document.getElementById('recipientRolePills').innerHTML=[{id:'Cliente Titular',lbl:'Cliente'},{id:'Portería / Recepción',lbl:'Portería'},{id:'Familiar / Autorizado',lbl:'Familiar'}].map(r=>`<button type="button" onclick="selectRecipientRole('${r.id}')" class="py-2.5 rounded-2xl border font-extrabold ${selectedRecipientRole===r.id?'brand-bg text-white border-transparent':'bg-stone-50 text-stone-700'}">${r.lbl}</button>`).join('');
       }
-      function selectCodMode(m) { selectedCodCollectionMode = m; const o = db.orders.find(x => x.orderId === activeDeliverOrderId); if (o) renderDeliverSheetOptions(o); }
-      function selectRecipientRole(r) { selectedRecipientRole = r; const o = db.orders.find(x => x.orderId === activeDeliverOrderId); if (o) renderDeliverSheetOptions(o); }
-      function closeDeliverSheet() { activeDeliverOrderId = null; document.getElementById('deliverSheetModal').classList.add('hidden'); }
-      function confirmOrderDelivered() {
-        if (!activeDeliverOrderId || !activeCourier) return;
-        db = loadDB();
-        const o = db.orders.find(x => x.orderId === activeDeliverOrderId);
-        if (!o) return;
-        const extraNote = (document.getElementById('delSheetNoteInp').value || '').trim();
-        const stamp = formatNowStamp();
-        const cod = isCodOrder(o);
-        const myK = courierKey();
-        o.status = 'Entregado';
-        o.handledBy = activeCourier.name;
-        o.assignedCourierUser = o.assignedCourierUser || myK;
-        o.assignedCourierName = o.assignedCourierName || activeCourier.name;
-        o.deliveredAt = stamp;
-        o.deliveredBy = activeCourier.name;
-        o.deliveredByUser = myK;
-        o.receivedByRole = selectedRecipientRole;
-        o.paymentStatus = 'Confirmado';
-        o.paymentVerifiedBy = activeCourier.name;
-        o.paymentVerifiedAt = stamp;
-        if (cod && selectedCodCollectionMode === 'Efectivo Recibido') { o.codCashInPocketCop = o.totalCop; o.codSettledToStore = false; }
-        else o.codCashInPocketCop = 0;
-        const proofLine = `✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole}${cod ? ` [${selectedCodCollectionMode}: ${formatCOP(o.totalCop)}]` : ''}${extraNote ? ` - ${extraNote}` : ''}`;
-        o.notes = o.notes ? `${o.notes} | ${proofLine}` : proofLine;
-        let rewardUserKey = null;
-        if (o.userEmail && !o.rewardGranted && db.users?.[o.userEmail]) {
-          db.users[o.userEmail].completedPurchases = (db.users[o.userEmail].completedPurchases || 0) + 1;
-          db.users[o.userEmail].spinsAvailable = (db.users[o.userEmail].spinsAvailable || 0) + 1;
-          o.rewardGranted = true;
-          rewardUserKey = o.userEmail;
-        }
-        saveOrderFast(o);
-        if (rewardUserKey && window.CloudSync?.pushClubUser) {
-          window.CloudSync.pushClubUser(rewardUserKey, db.users[rewardUserKey]).catch(() => {});
-        }
-        closeDeliverSheet();
-        renderApp();
-        showToast(`¡Pedido ${o.orderId} marcado como ENTREGADO!`, 'success');
+      async function handleDeliveryPhotoSelect(ev) {
+        const f=ev.target.files?.[0]; ev.target.value=''; if(!f)return;
+        try {
+          showToast('Optimizando foto...','info');
+          const res=await window.CloudSync.optimizeImageFile(f,{maxEdge:640,targetBytes:34*1024});
+          deliveryPhotoOpt=res;
+          document.getElementById('delPhotoPreviewImg').src=res.dataUrl;
+          document.getElementById('delPhotoStats').textContent=`✅ Lista (${(res.bytes/1024).toFixed(1)} KB ${res.mime==='image/webp'?'WebP':'JPEG'})`;
+          document.getElementById('delPhotoPreviewWrap').classList.remove('hidden');
+          document.getElementById('btnTakeDelPhoto').classList.add('hidden');
+          document.getElementById('delPhotoBadge').textContent='Lista ✓'; document.getElementById('delPhotoBadge').className='px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold';
+        } catch(err){ showToast('No se pudo procesar la foto. Intenta de nuevo.','error'); }
+      }
+      function selectCodMode(m) { selectedCodCollectionMode=m; const o=db.orders.find(x=>x.orderId===activeDeliverOrderId); if(o)renderDeliverSheetOptions(o); }
+      function selectRecipientRole(r) { selectedRecipientRole=r; const o=db.orders.find(x=>x.orderId===activeDeliverOrderId); if(o)renderDeliverSheetOptions(o); }
+      function closeDeliverSheet() { activeDeliverOrderId=null; deliveryPhotoOpt=null; document.getElementById('deliverSheetModal').classList.add('hidden'); }
+      async function confirmOrderDelivered() {
+        if(!activeDeliverOrderId||!activeCourier)return;
+        if(!deliveryPhotoOpt){ showToast('📸 Obligatorio: toma la foto del lugar de entrega antes de continuar.','warn'); return; }
+        db=loadDB(); const o=db.orders.find(x=>x.orderId===activeDeliverOrderId); if(!o)return;
+        const btn=document.getElementById('btnConfirmDelivered'); btn.disabled=true; btn.textContent='Subiendo foto...';
+        try {
+          const now=new Date(), stamp=formatNowStamp(now), exp=now.getTime()+30*DAY_MS, photoKey=`delivery_${o.orderId}`;
+          await window.CloudSync.uploadEvidencePhoto({
+            photoKey, kind:'delivery', refId:o.orderId, orderId:o.orderId, paymentRef:o.paymentRef||'',
+            label:`Entrega ${o.orderId} • ${o.customerName}`, dataUrl:deliveryPhotoOpt.dataUrl, mime:deliveryPhotoOpt.mime,
+            bytes:deliveryPhotoOpt.bytes, width:deliveryPhotoOpt.width, height:deliveryPhotoOpt.height, expiresAt:exp, uploadedByName:activeCourier.name
+          });
+          o.deliveryPhotoKey=photoKey; o.deliveryPhotoUploadedAt=stamp; o.deliveryPhotoExpiresAt=exp;
+          const cod=isCodOrder(o), myK=courierKey(), note=(document.getElementById('delSheetNoteInp').value||'').trim();
+          o.status='Entregado'; o.handledBy=activeCourier.name; o.assignedCourierUser=o.assignedCourierUser||myK; o.assignedCourierName=o.assignedCourierName||activeCourier.name;
+          o.deliveredAt=stamp; o.deliveredBy=activeCourier.name; o.deliveredByUser=myK; o.receivedByRole=selectedRecipientRole;
+          o.paymentStatus='Confirmado'; o.paymentVerifiedBy=activeCourier.name; o.paymentVerifiedAt=stamp;
+          o.codCashInPocketCop=(cod&&selectedCodCollectionMode==='Efectivo Recibido')?o.totalCop:0; if(o.codCashInPocketCop>0)o.codSettledToStore=false;
+          o.notes=`${o.notes?o.notes+' | ':''}✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole} [📷Foto OK]${note?` - ${note}`:''}`;
+          let ruk=null;
+          if(o.userEmail&&!o.rewardGranted&&db.users?.[o.userEmail]){ db.users[o.userEmail].completedPurchases=(db.users[o.userEmail].completedPurchases||0)+1; db.users[o.userEmail].spinsAvailable=(db.users[o.userEmail].spinsAvailable||0)+1; o.rewardGranted=true; ruk=o.userEmail; }
+          saveOrderFast(o);
+          if(ruk) window.CloudSync?.pushClubUser(ruk,db.users[ruk]).catch(()=>{});
+          closeDeliverSheet(); renderApp(); showToast(`¡${o.orderId} ENTREGADO con foto respaldada!`,'success');
+        } catch(err){ cloudErr(err,'No se pudo subir la foto'); }
+        finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa'; }
       }
 
-      // INCIDENTS
-      const INCIDENT_PRESETS = [
-        'Cliente ausente / No responden en la dirección',
-        'Dirección incompleta o nomenclatura no existe',
-        'Cliente solicitó reprogramar horario',
-        'Portería no autorizada para recibir contra entrega',
-        'Retraso por lluvia o cierre vial'
-      ];
-      function openIncidentSheet(orderId) {
-        const o = db.orders.find(x => x.orderId === orderId); if (!o) return;
-        activeIncidentOrderId = orderId; selectedIncidentText = INCIDENT_PRESETS[0];
-        document.getElementById('incSheetCustomInp').value = '';
-        document.getElementById('incSheetTitle').textContent = `Novedad • ${o.orderId}`;
-        renderIncidentPresets();
-        document.getElementById('incidentSheetModal').classList.remove('hidden');
-      }
-      function renderIncidentPresets() {
-        document.getElementById('incidentPresetsList').innerHTML = INCIDENT_PRESETS.map((txt, i) => `<button type="button" onclick="pickIncidentPreset(${i})" class="touch-btn w-full p-3 rounded-2xl border text-left font-bold flex items-center justify-between gap-2 ${selectedIncidentText === txt ? 'bg-amber-50 border-amber-500 text-amber-950' : 'bg-stone-50 border-stone-200 text-stone-700'}"><span class="break-words min-w-0 flex-1">${esc(txt)}</span>${selectedIncidentText === txt ? '<i class="fa-solid fa-circle-check text-amber-600 shrink-0"></i>' : ''}</button>`).join('');
-      }
-      function pickIncidentPreset(i) { if (INCIDENT_PRESETS[i]) { selectedIncidentText = INCIDENT_PRESETS[i]; renderIncidentPresets(); } }
-      function closeIncidentSheet() { activeIncidentOrderId = null; document.getElementById('incidentSheetModal').classList.add('hidden'); }
-      function saveOrderIncident(returnToStore) {
-        if (!activeIncidentOrderId || !activeCourier) return;
-        db = loadDB();
-        const o = db.orders.find(x => x.orderId === activeIncidentOrderId); if (!o) return;
-        const custom = (document.getElementById('incSheetCustomInp').value || '').trim();
-        const stamp = formatNowStamp();
-        o.notes = `${o.notes ? o.notes + ' | ' : ''}⚠️ Novedad (${stamp}): ${selectedIncidentText}${custom ? ` - ${custom}` : ''}`;
-        o.handledBy = activeCourier.name;
-        if (returnToStore) {
-          const affectedProds = [];
-          if (o.stockDeducted && Array.isArray(o.items)) {
-            o.items.forEach(it => {
-              const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
-              if (p) { adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1)); if (!affectedProds.some(a => a.id === p.id)) affectedProds.push(p); }
-            });
-            o.stockDeducted = false;
-          }
-          o.status = 'Devuelto';
-          saveOrderFast(o);
-          affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
-          showToast(`Devuelto a tienda (stock reintegrado)`, 'warn');
-        } else {
-          saveOrderFast(o);
-          showToast(`Novedad reportada a la tienda`, 'info');
-        }
-        closeIncidentSheet(); renderApp();
+      // INCIDENTS (NO STOCK MUTATION FROM COURIER PHONE)
+      const INCIDENT_PRESETS=['Cliente ausente / No responden','Dirección incompleta','Solicitó reprogramar horario','Portería no autorizada para contra entrega','Retraso por lluvia o cierre vial'];
+      function openIncidentSheet(oid) { const o=db.orders.find(x=>x.orderId===oid); if(!o)return; activeIncidentOrderId=oid; selectedIncidentText=INCIDENT_PRESETS[0]; document.getElementById('incSheetCustomInp').value=''; document.getElementById('incSheetTitle').textContent=`Novedad • ${o.orderId}`; document.getElementById('incidentPresetsList').innerHTML=INCIDENT_PRESETS.map((t,i)=>`<button type="button" onclick="pickIncidentPreset(${i})" class="w-full p-3 rounded-2xl border text-left font-bold ${selectedIncidentText===t?'bg-amber-50 border-amber-500':'bg-stone-50'}">${esc(t)}</button>`).join(''); document.getElementById('incidentSheetModal').classList.remove('hidden'); }
+      function pickIncidentPreset(i) { if(INCIDENT_PRESETS[i]){ selectedIncidentText=INCIDENT_PRESETS[i]; document.getElementById('incidentPresetsList').innerHTML=INCIDENT_PRESETS.map((t,j)=>`<button type="button" onclick="pickIncidentPreset(${j})" class="w-full p-3 rounded-2xl border text-left font-bold ${selectedIncidentText===t?'bg-amber-50 border-amber-500':'bg-stone-50'}">${esc(t)}</button>`).join(''); } }
+      function closeIncidentSheet() { activeIncidentOrderId=null; document.getElementById('incidentSheetModal').classList.add('hidden'); }
+      function saveOrderIncident(ret) {
+        if(!activeIncidentOrderId||!activeCourier)return; db=loadDB(); const o=db.orders.find(x=>x.orderId===activeIncidentOrderId); if(!o)return;
+        const custom=(document.getElementById('incSheetCustomInp').value||'').trim(), stamp=formatNowStamp();
+        o.notes=`${o.notes?o.notes+' | ':''}⚠️ Novedad (${stamp}): ${selectedIncidentText}${custom?` - ${custom}`:''}`; o.handledBy=activeCourier.name;
+        if(ret){ o.status='Devuelto'; o.notes+=` [Devuelto a tienda — pendiente revisión stock]`; showToast('Devuelto a tienda para revisión de bodega.','warn'); }
+        else showToast('Novedad reportada.','info');
+        saveOrderFast(o); closeIncidentSheet(); renderApp();
       }
 
-      // TAB 3: RETURNS
-      function openNewReturnPickupSheet() {
-        ['newPickRefInp','newPickNameInp','newPickPhoneInp','newPickAddrInp','newPickReasonInp'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('newPickupSheetModal').classList.remove('hidden');
+      // TAB 3: LOCKED RETURN PICKUPS + CHECKLIST + DROP OFF (NO STOCK / NO CLOSE)
+      function claimReturnByCourier(tid) {
+        db=loadDB(); const t=db.tickets.find(x=>x.ticketId===tid); if(!t||!activeCourier)return;
+        if(isTakenByOtherCourier(t)){ showToast(`🔒 Ya la tomó ${t.assignedCourierName||'otro compañero'}`,'warn'); renderApp(); return; }
+        t.assignedCourierUser=courierKey(); t.assignedCourierName=activeCourier.name; t.assignedAt=formatNowStamp(); t.updatedAt=formatNowStamp();
+        saveDB(); window.CloudSync?.pushTicket(t,false).catch(err=>cloudErr(err,'Error tomando recogida')); renderApp(); showToast(`Tomaste recogida ${tid}`,'success');
       }
+      function releaseReturnByCourier(tid) {
+        db=loadDB(); const t=db.tickets.find(x=>x.ticketId===tid); if(!t||t.assignedCourierUser!==courierKey())return;
+        delete t.assignedCourierUser; delete t.assignedCourierName; delete t.assignedAt; t.updatedAt=formatNowStamp();
+        saveDB(); window.CloudSync?.pushTicket(t,false).catch(()=>{}); renderApp(); showToast('Recogida liberada','info');
+      }
+      function openPickupCheckSheet(tid) {
+        const t=db.tickets.find(x=>x.ticketId===tid); if(!t||isTakenByOtherCourier(t))return;
+        activeCheckReturnId=tid; document.getElementById('chkReturnTitle').textContent=`Recoger ${t.ticketId}`;
+        document.getElementById('chkRetTags').checked=true; document.getElementById('chkRetClean').checked=true; document.getElementById('chkRetComplete').checked=true;
+        document.getElementById('pickupCheckSheetModal').classList.remove('hidden');
+      }
+      function closePickupCheckSheet() { activeCheckReturnId=null; document.getElementById('pickupCheckSheetModal').classList.add('hidden'); }
+      function confirmReturnPickedWithChecklist() {
+        if(!activeCheckReturnId||!activeCourier)return;
+        db=loadDB(); const t=db.tickets.find(x=>x.ticketId===activeCheckReturnId); if(!t)return;
+        const stamp=formatNowStamp();
+        t.assignedCourierUser=courierKey(); t.assignedCourierName=activeCourier.name; t.pickupStage='in_bag'; t.status='Recogido por Domiciliario';
+        t.pickedUpBy=activeCourier.name; t.pickedUpAt=stamp; t.updatedAt=stamp;
+        t.pickupChecklist={ tags:document.getElementById('chkRetTags').checked, clean:document.getElementById('chkRetClean').checked, complete:document.getElementById('chkRetComplete').checked };
+        saveDB(); window.CloudSync?.pushTicket(t,false).catch(err=>cloudErr(err,'Error actualizando recogida'));
+        closePickupCheckSheet(); renderApp(); showToast('Recogido. Llévalo a tienda para revisión.','info');
+      }
+      function dropReturnAtStoreForReview(tid) {
+        db=loadDB(); const t=db.tickets.find(x=>x.ticketId===tid); if(!t||!activeCourier)return;
+        const stamp=formatNowStamp();
+        t.pickupStage='dropped_at_store'; t.status='Recibido en Tienda - Por Revisar'; t.returnedToStoreAt=stamp; t.returnedBy=activeCourier.name; t.updatedAt=stamp;
+        saveDB(); window.CloudSync?.pushTicket(t,false).catch(err=>cloudErr(err,'Error entregando en tienda'));
+        renderApp(); showToast('Dejado en tienda. Bodega revisa y cierra el caso.','success');
+      }
+      function openNewReturnPickupSheet() { ['newPickRefInp','newPickNameInp','newPickPhoneInp','newPickAddrInp','newPickReasonInp'].forEach(id=>document.getElementById(id).value=''); document.getElementById('newPickupSheetModal').classList.remove('hidden'); }
       function closeNewReturnPickupSheet() { document.getElementById('newPickupSheetModal').classList.add('hidden'); }
-      function autofillReturnFromRef() {
-        db = loadDB();
-        const ref = (document.getElementById('newPickRefInp').value || '').trim().toUpperCase();
-        const ord = db.orders.find(o => (o.paymentRef || '').toUpperCase() === ref || (o.orderId || '').toUpperCase() === ref);
-        if (!ord) { showToast('No encontramos ese código.', 'warn'); return; }
-        document.getElementById('newPickRefInp').value = ord.paymentRef;
-        document.getElementById('newPickNameInp').value = ord.customerName || '';
-        document.getElementById('newPickPhoneInp').value = ord.customerContact || '';
-        document.getElementById('newPickAddrInp').value = `${ord.shippingAddress || ''}, ${ord.shippingCity || ''}`.replace(/^,\s*|,\s*$/g, '');
-        if (ord.items?.[0] && !document.getElementById('newPickReasonInp').value) document.getElementById('newPickReasonInp').value = `Recoger ${ord.items[0].name} por cambio`;
-        showToast('Cliente cargado automáticamente', 'info');
-      }
+      function autofillReturnFromRef() { db=loadDB(); const r=(document.getElementById('newPickRefInp').value||'').trim().toUpperCase(), o=db.orders.find(x=>(x.paymentRef||'').toUpperCase()===r||(x.orderId||'').toUpperCase()===r); if(!o){showToast('No encontrado.','warn');return;} document.getElementById('newPickRefInp').value=o.paymentRef; document.getElementById('newPickNameInp').value=o.customerName||''; document.getElementById('newPickPhoneInp').value=o.customerContact||''; document.getElementById('newPickAddrInp').value=`${o.shippingAddress||''}, ${o.shippingCity||''}`; showToast('Cargado','info'); }
       function saveNewReturnPickup() {
-        const ref = (document.getElementById('newPickRefInp').value || '').trim().toUpperCase() || `REF-PAY-${Math.floor(100000 + Math.random() * 899999)}`;
-        const name = (document.getElementById('newPickNameInp').value || '').trim();
-        const phone = (document.getElementById('newPickPhoneInp').value || '').trim();
-        const addr = (document.getElementById('newPickAddrInp').value || '').trim();
-        const reason = (document.getElementById('newPickReasonInp').value || '').trim();
-        if (!name || !addr || !reason) { showToast('Completa cliente, dirección y motivo.', 'warn'); return; }
-        db = loadDB();
-        const linkedOrd = db.orders.find(o => (o.paymentRef || '').toUpperCase() === ref);
-        const nowObj = new Date();
-        const tId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
-        const newTicket = { ticketId: tId, paymentRef: ref, orderId: linkedOrd ? linkedOrd.orderId : 'RECO-DIRECTA', type: 'Recogida a Domicilio (Cambio / Garantía)', reason: `${reason} — ${name} (${phone}) • ${addr}`, pickupCustomerName: name, pickupPhone: phone, pickupAddress: addr, pickupStage: 'pending_pickup', status: 'Abierto', createdAt: formatNowStamp(nowObj), createdTs: nowObj.getTime() };
-        db.tickets.push(newTicket);
-        if (linkedOrd && linkedOrd.status !== 'Devuelto') linkedOrd.status = 'Solicitud Cambio';
-        saveDB();
-        window.CloudSync?.pushTicket(newTicket).catch(err => cloudErr(err, 'Error guardando recogida'));
-        if (linkedOrd) window.CloudSync?.pushOrderFromStaff(linkedOrd).catch(() => {});
-        closeNewReturnPickupSheet(); renderApp(); showToast(`Recogida ${tId} creada`, 'success');
+        const ref=(document.getElementById('newPickRefInp').value||'').trim().toUpperCase()||`REF-PAY-${Math.floor(100000+Math.random()*899999)}`;
+        const name=(document.getElementById('newPickNameInp').value||'').trim(), phone=(document.getElementById('newPickPhoneInp').value||'').trim(), addr=(document.getElementById('newPickAddrInp').value||'').trim(), reason=(document.getElementById('newPickReasonInp').value||'').trim();
+        if(!name||!addr||!reason){showToast('Completa cliente, dirección y motivo.','warn');return;}
+        db=loadDB(); const ord=db.orders.find(o=>(o.paymentRef||'').toUpperCase()===ref), now=new Date(), stamp=formatNowStamp(now), tid='CAM-'+Math.floor(100000+Math.random()*899999);
+        const tk={ ticketId:tid, paymentRef:ref, orderId:ord?ord.orderId:'RECO-DIRECTA', type:'Recogida a Domicilio (Cambio / Garantía)', resolutionType:'cambio', deliveryMode:'courier', reason, pickupCustomerName:name, pickupPhone:phone, pickupAddress:addr, pickupStage:'pending_pickup', status:'Aprobado - Pendiente Recogida', assignedCourierUser:courierKey(), assignedCourierName:activeCourier.name, createdAt:stamp, updatedAt:stamp, createdTs:now.getTime() };
+        db.tickets.push(tk); saveDB(); window.CloudSync?.pushTicket(tk,false).catch(err=>cloudErr(err,'Error guardando recogida'));
+        closeNewReturnPickupSheet(); renderApp(); showToast(`Recogida ${tid} creada`,'success');
       }
-      function markReturnPickedFromCustomer(ticketId) {
-        db = loadDB();
-        const t = db.tickets.find(x => x.ticketId === ticketId); if (!t || !activeCourier) return;
-        t.pickupStage = 'in_bag'; t.pickedUpBy = activeCourier.name; t.pickedUpAt = formatNowStamp();
-        saveDB();
-        window.CloudSync?.pushTicket(t).catch(err => cloudErr(err, 'Error actualizando recogida'));
-        renderApp(); showToast(`Recogido. Llévalo a la tienda.`, 'info');
-      }
-      function completeReturnDropAtStore(ticketId, restockOrder) {
-        db = loadDB();
-        const t = db.tickets.find(x => x.ticketId === ticketId); if (!t || !activeCourier) return;
-        const stamp = formatNowStamp();
-        t.status = 'Resuelto'; t.pickupStage = 'dropped_at_store'; t.returnedToStoreAt = stamp; t.returnedBy = activeCourier.name;
-        const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
-        const affectedProds = [];
-        if (ord && restockOrder) {
-          if (ord.stockDeducted && Array.isArray(ord.items)) {
-            ord.items.forEach(it => {
-              const p = db.products.find(x => x.id === it.productId || x.sku === it.sku);
-              if (p) { adjustProductVariantStock(p, it.variant, +(parseInt(it.qty, 10) || 1)); if (!affectedProds.some(a => a.id === p.id)) affectedProds.push(p); }
-            });
-            ord.stockDeducted = false;
-          }
-          ord.status = 'Devuelto';
-        }
-        saveDB();
-        window.CloudSync?.pushTicket(t).catch(err => cloudErr(err, 'Error cerrando recogida'));
-        if (ord && restockOrder) {
-          window.CloudSync?.pushOrderFromStaff(ord).catch(() => {});
-          affectedProds.forEach(p => window.CloudSync?.pushProductStockOnly(p).catch(() => {}));
-        }
-        renderApp(); showToast(restockOrder ? 'Devolución sumada al stock' : 'Entregado en mostrador para cambio', 'success');
-      }
+
       function renderReturnsTab(q) {
-        const list = getReturnPickupsQueue().filter(t => !q || `${t.ticketId} ${t.paymentRef} ${t.orderId} ${t.reason} ${t.pickupCustomerName || ''}`.toLowerCase().includes(q));
-        const box = document.getElementById('returnsList');
-        if (!list.length) { box.innerHTML = `<div class="p-6 rounded-3xl bg-white border border-stone-200 text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-check-double"></i></div><div class="font-extrabold text-sm text-stone-900">Sin recogidas pendientes</div></div>`; return; }
-        const sp = db.storeProfile;
-        box.innerHTML = list.map((t, idx) => {
-          const ord = db.orders.find(o => o.paymentRef === t.paymentRef || o.orderId === t.orderId);
-          const cName = t.pickupCustomerName || ord?.customerName || 'Cliente';
-          const cPhone = t.pickupPhone || ord?.customerContact || '';
-          const cAddr = t.pickupAddress || ord?.shippingAddress || sp.physicalAddress;
-          const inBag = t.pickupStage === 'in_bag';
-          const mapsUrl = buildMapsUrl(inBag ? sp.physicalAddress : cAddr, sp.cityBase);
-          const telUrl = buildPhoneTel(cPhone);
-          const waUrl = buildWaUrl(cPhone, `Hola ${cName}, soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*. Paso a recoger tu solicitud *${t.ticketId}*.`);
-          return `
-            <div class="p-3.5 rounded-3xl bg-white border-2 ${inBag ? 'border-violet-500' : 'border-stone-200'} shadow-sm space-y-3 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-stone-100"><span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${inBag ? 'brand-bg text-white' : 'bg-orange-500 text-white'}">${inBag ? '🎒 Llevar a Tienda' : `Recogida #${idx + 1}`}</span><span class="code-font text-[11px] text-stone-500 font-bold">${esc(t.createdAt)}</span></div>
-              <div class="space-y-1 break-words"><div class="code-font font-extrabold text-amber-800 break-all">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div><div class="font-extrabold text-sm text-stone-900">${esc(t.type)}</div><div class="text-stone-700 font-semibold">👤 ${esc(cName)}</div><div class="text-stone-900 font-bold">📍 ${esc(cAddr)}</div><p class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-600">${esc(t.reason)}</p></div>
-              <div class="grid grid-cols-3 gap-2"><a href="${mapsUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center">GPS</a>${telUrl ? `<a href="${telUrl}" class="touch-btn py-2.5 px-1 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-extrabold text-center">Llamar</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin Tel</div>`}${waUrl ? `<a href="${waUrl}" target="_blank" class="touch-btn py-2.5 px-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center">WA</a>` : `<div class="py-2.5 rounded-xl bg-stone-50 text-stone-400 text-center">Sin WA</div>`}</div>
-              ${!inBag ? `<button onclick="markReturnPickedFromCustomer('${t.ticketId}')" class="touch-btn w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm">Ya Recogí el Artículo</button>` : `<div class="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2"><button onclick="completeReturnDropAtStore('${t.ticketId}', false)" class="touch-btn py-3 px-2 rounded-2xl brand-bg text-white font-extrabold text-xs">🔄 Cambio de Talla</button><button onclick="completeReturnDropAtStore('${t.ticketId}', true)" class="touch-btn py-3 px-2 rounded-2xl bg-purple-50 border border-purple-300 text-purple-900 font-extrabold text-xs">↩️ Sumar Stock</button></div>`}
-            </div>`;
+        const list=getReturnPickupsQueue().filter(t=>!q||`${t.ticketId} ${t.paymentRef} ${t.reason} ${t.pickupCustomerName||''}`.toLowerCase().includes(q)), box=document.getElementById('returnsList'), sp=db.storeProfile, myK=courierKey();
+        if(!list.length){box.innerHTML=`<div class="p-6 rounded-3xl bg-white border text-center text-xs text-stone-500">Sin recogidas pendientes.</div>`;return;}
+        box.innerHTML=list.map((t,i)=>{
+          const other=isTakenByOtherCourier(t), mine=t.assignedCourierUser===myK, inBag=t.pickupStage==='in_bag';
+          const cName=t.pickupCustomerName||'Cliente', cPhone=t.pickupPhone||'', cAddr=t.pickupAddress||sp.physicalAddress;
+          const tel=buildPhoneTel(cPhone), wa=buildWaUrl(cPhone,`Hola ${cName}, soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*. Voy a recoger tu solicitud *${t.ticketId}*.`);
+          return `<div class="p-3.5 rounded-3xl border shadow-sm space-y-3 text-xs ${other?'bg-stone-100 border-stone-300 opacity-85':(inBag?'bg-white border-2 border-violet-500':(mine?'bg-white border-2 border-orange-400':'bg-white border-stone-200'))}">
+            <div class="flex justify-between items-center pb-2 border-b"><span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${other?'bg-stone-700 text-white':(inBag?'brand-bg text-white':(mine?'bg-orange-500 text-white':'bg-emerald-600 text-white'))}">${other?`🔒 ${esc((t.assignedCourierName||'').split('(')[0])}`:(inBag?'🎒 Llevar a Tienda':(mine?'🔵 Tomada por TI':'🟢 Libre'))}</span><span class="code-font text-[11px] text-stone-500">${esc(t.createdAt)}</span></div>
+            <div class="space-y-1"><div class="code-font font-extrabold text-amber-800">${esc(t.ticketId)} • ${esc(t.paymentRef)}</div><div class="font-extrabold text-sm">${esc(t.type)}</div>${t.itemName?`<div class="font-semibold text-stone-800">${t.itemQty||1}x ${esc(t.itemName)} (${esc(t.itemVariant||'')})</div>`:''}<div>👤 <b>${esc(cName)}</b> • 📍 <b>${esc(cAddr)}</b></div><p class="p-2 rounded-xl bg-stone-50 border text-stone-600">${esc(t.reason)}</p></div>
+            <div class="grid grid-cols-3 gap-2"><a href="${buildMapsUrl(inBag?sp.physicalAddress:cAddr,sp.cityBase)}" target="_blank" class="py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-extrabold text-center">GPS</a>${tel?`<a href="${tel}" class="py-2 rounded-xl bg-stone-100 border font-extrabold text-center">Llamar</a>`:'<div class="py-2 rounded-xl bg-stone-50 text-center text-stone-400">Sin Tel</div>'}${wa?`<a href="${wa}" target="_blank" class="py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-center">WA</a>`:'<div class="py-2 rounded-xl bg-stone-50 text-center text-stone-400">Sin WA</div>'}</div>
+            ${other?`<div class="py-2.5 rounded-2xl bg-stone-200 text-center font-bold">Asignada a ${esc(t.assignedCourierName||'otro compañero')}</div>`:(inBag?`<button onclick="dropReturnAtStoreForReview('${esc(t.ticketId)}')" class="touch-btn w-full py-3.5 rounded-2xl brand-bg text-white font-extrabold text-sm">🏬 Dejar en Tienda (Por Revisar)</button>`:`<div class="flex gap-2">${!mine?`<button onclick="claimReturnByCourier('${esc(t.ticketId)}')" class="touch-btn flex-1 py-3 rounded-2xl bg-stone-900 text-white font-extrabold">✋ Tomar</button>`:`<button onclick="releaseReturnByCourier('${esc(t.ticketId)}')" class="touch-btn py-3 px-3 rounded-2xl bg-stone-100 border font-bold">↩️ Soltar</button>`}<button onclick="openPickupCheckSheet('${esc(t.ticketId)}')" class="touch-btn flex-1 py-3 rounded-2xl bg-orange-500 text-white font-extrabold">Ya Recogí ✓</button></div>`)}
+          </div>`;
         }).join('');
       }
 
-      // TAB 4: MI CUADRE INDIVIDUAL
+      // TAB 4: WALLET
       function settleCashToStoreRegister() {
-        db = loadDB();
-        const stamp = formatNowStamp();
-        let settledTotal = 0;
-        const settledOrders = [];
-        const myK = courierKey();
-        db.orders.forEach(o => {
-          if (o.status === 'Entregado' && isMyOrder(o) && (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore) {
-            settledTotal += o.codCashInPocketCop;
-            o.codSettledToStore = true;
-            o.codSettledAt = stamp;
-            o.codSettledByUser = myK;
-            o.codSettledByName = activeCourier.name;
-            o.notes = `${o.notes ? o.notes + ' | ' : ''}🏦 Cuadre (${formatCOP(o.codCashInPocketCop)}) entregado en caja por ${activeCourier.name} (${stamp})`;
-            settledOrders.push(o);
-          }
-        });
-        if (settledTotal <= 0) { showToast('No tienes efectivo pendiente por entregar.', 'info'); return; }
-        saveDB();
-        settledOrders.forEach(o => {
-          window.CloudSync?.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error guardando cuadre'));
-        });
-        renderApp();
-        showToast(`¡Tu cuadre fue entregado en caja por ${formatCOP(settledTotal)}!`, 'success');
+        db=loadDB(); const stamp=formatNowStamp(), myK=courierKey(); let total=0; const arr=[];
+        db.orders.forEach(o=>{ if(o.status==='Entregado'&&isMyOrder(o)&&(o.codCashInPocketCop||0)>0&&!o.codSettledToStore){ total+=o.codCashInPocketCop; o.codSettledToStore=true; o.codSettledAt=stamp; o.codSettledByUser=myK; o.codSettledByName=activeCourier.name; arr.push(o); } });
+        if(!total){showToast('Sin efectivo pendiente.','info');return;}
+        saveDB(); arr.forEach(o=>window.CloudSync?.pushOrderFromStaff(o).catch(()=>{})); renderApp(); showToast(`Cuadre entregado: ${formatCOP(total)}`,'success');
       }
-
       function renderWalletTab(q) {
-        const myDelivered = db.orders.filter(o => o.status === 'Entregado' && o.deliveryType !== 'pos' && isMyOrder(o));
-        const unsettledOrders = myDelivered.filter(o => (o.codCashInPocketCop || 0) > 0 && !o.codSettledToStore);
-        const settledTotal = myDelivered.filter(o => (o.codCashInPocketCop || 0) > 0 && o.codSettledToStore).reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
-        const cashInPocket = unsettledOrders.reduce((a, o) => a + (o.codCashInPocketCop || 0), 0);
-        const myReturns = (db.tickets || []).filter(t => t.status === 'Resuelto' && t.returnedBy === activeCourier.name);
-
-        document.getElementById('walletSummaryBox').innerHTML = `
-          <div class="p-4 rounded-3xl ${cashInPocket > 0 ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-stone-200'} shadow-sm space-y-3">
-            <div class="text-[11px] font-bold text-stone-500 break-words">👤 Cuadre personal de: <b class="text-stone-900">${esc(activeCourier.name)}</b></div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider ${cashInPocket > 0 ? 'text-amber-900' : 'text-stone-500'}">💵 Debes Entregar en Caja</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cashInPocket > 0 ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}">${cashInPocket > 0 ? `${unsettledOrders.length} cobro(s)` : '✓ Al día'}</span>
-            </div>
-            <div class="code-font text-2xl sm:text-3xl font-extrabold text-stone-900">${formatCOP(cashInPocket)}</div>
-            ${unsettledOrders.length > 0 ? `
-              <div class="space-y-1.5 pt-2 border-t border-amber-200 text-xs">${unsettledOrders.map(o => `<div class="flex flex-wrap justify-between gap-1"><span>• ${esc(o.orderId)} (${esc(o.customerName)})</span><b class="code-font">${formatCOP(o.codCashInPocketCop)}</b></div>`).join('')}</div>
-              <button onclick="settleCashToStoreRegister()" class="touch-btn w-full py-3.5 px-3 rounded-2xl bg-stone-900 text-white font-extrabold text-xs shadow-md"><i class="fa-solid fa-cash-register mr-1.5"></i> Entregar ${formatCOP(cashInPocket)} en Caja</button>
-            ` : `<p class="text-xs text-stone-500">Ya entregaste todo el efectivo recaudado. Total ya cuadrado: <b class="code-font text-emerald-700">${formatCOP(settledTotal)}</b>.</p>`}
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div class="p-3.5 rounded-3xl bg-white border border-stone-200 shadow-2xs"><span class="text-stone-500 font-bold block">Mis Entregas</span><span class="text-2xl font-extrabold text-emerald-700 mt-1 block">${myDelivered.length}</span></div>
-            <div class="p-3.5 rounded-3xl bg-white border border-stone-200 shadow-2xs"><span class="text-stone-500 font-bold block">Mis Recogidas</span><span class="text-2xl font-extrabold brand-text mt-1 block">${myReturns.length}</span></div>
-          </div>`;
-
-        const historyFiltered = [...myDelivered].reverse().filter(o => !q || `${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress}`.toLowerCase().includes(q)).slice(0, 12);
-        document.getElementById('completedHistoryList').innerHTML = historyFiltered.map(o => `
-          <div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><b class="code-font text-stone-900 break-all">${esc(o.orderId)}</b><span class="code-font text-[10px] text-amber-800 bg-amber-50 px-1.5 rounded break-all">${esc(o.paymentRef)}</span></div>
-              <div class="font-bold text-stone-800 break-words mt-0.5">${esc(o.customerName)} • ${esc(o.shippingAddress)}</div>
-              <div class="text-[11px] text-stone-500">${esc(o.deliveredAt || o.createdAt)} ${o.codCashInPocketCop > 0 ? (o.codSettledToStore ? '• 🏦 Cuadrado' : '• 💵 Por cuadrar') : ''}</div>
-            </div>
-            <span class="code-font font-extrabold text-stone-800 shrink-0">${formatCOP(o.totalCop)}</span>
-          </div>`).join('') || `<div class="p-6 rounded-2xl bg-white border border-stone-200 text-center text-xs text-stone-400">Aún no tienes entregas cerradas.</div>`;
+        const myDel=db.orders.filter(o=>o.status==='Entregado'&&o.deliveryType!=='pos'&&isMyOrder(o));
+        const unsettled=myDel.filter(o=>(o.codCashInPocketCop||0)>0&&!o.codSettledToStore), cash=unsettled.reduce((a,o)=>a+(o.codCashInPocketCop||0),0);
+        const settled=myDel.filter(o=>(o.codCashInPocketCop||0)>0&&o.codSettledToStore).reduce((a,o)=>a+(o.codCashInPocketCop||0),0);
+        const myRet=(db.tickets||[]).filter(t=>t.returnedBy===activeCourier.name).length;
+        document.getElementById('walletSummaryBox').innerHTML=`<div class="p-4 rounded-3xl ${cash>0?'bg-amber-50 border-2 border-amber-400':'bg-white border'} shadow-sm space-y-3"><div class="text-[11px] font-bold text-stone-500">👤 <b>${esc(activeCourier.name)}</b></div><div class="code-font text-3xl font-extrabold">${formatCOP(cash)}</div>${unsettled.length?`<button onclick="settleCashToStoreRegister()" class="w-full py-3 rounded-2xl bg-stone-900 text-white font-extrabold text-xs">Entregar ${formatCOP(cash)} en Caja</button>`:`<p class="text-xs text-stone-500">Al día. Ya cuadrado: <b class="text-emerald-700">${formatCOP(settled)}</b></p>`}</div><div class="grid grid-cols-2 gap-3 text-xs"><div class="p-3.5 rounded-3xl bg-white border"><span class="text-stone-500 font-bold block">Mis Entregas</span><span class="text-2xl font-extrabold text-emerald-700">${myDel.length}</span></div><div class="p-3.5 rounded-3xl bg-white border"><span class="text-stone-500 font-bold block">Mis Recogidas</span><span class="text-2xl font-extrabold brand-text">${myRet}</span></div></div>`;
+        const h=[...myDel].reverse().filter(o=>!q||`${o.orderId} ${o.paymentRef} ${o.customerName}`.toLowerCase().includes(q)).slice(0,12);
+        document.getElementById('completedHistoryList').innerHTML=h.map(o=>`<div class="p-3 rounded-2xl bg-white border flex justify-between items-center text-xs"><div class="min-w-0"><b class="code-font">${esc(o.orderId)}</b> ${o.deliveryPhotoKey?'<span class="text-emerald-700 font-bold">📷</span>':''}<div class="text-stone-600 truncate">${esc(o.customerName)} • ${esc(o.shippingAddress)}</div></div><span class="code-font font-extrabold shrink-0">${formatCOP(o.totalCop)}</span></div>`).join('')||`<div class="p-6 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin entregas aún.</div>`;
       }
 
       applyBrandTheme();
       Object.assign(window, {
-        loginCourier, logoutCourier, toggleCourierShiftState,
-        claimOrderByCourier, releaseOrderByCourier,
+        loginCourier, logoutCourier, toggleCourierShiftState, claimOrderByCourier, releaseOrderByCourier,
         switchTab, setStorePickupScope, renderActiveTab, clearMobileSearch,
         toggleCourierCheckItem, markOrderPickedUpFromStore,
-        openDeliverSheet, selectCodMode, selectRecipientRole, closeDeliverSheet, confirmOrderDelivered,
+        openDeliverSheet, handleDeliveryPhotoSelect, selectCodMode, selectRecipientRole, closeDeliverSheet, confirmOrderDelivered,
         openIncidentSheet, pickIncidentPreset, closeIncidentSheet, saveOrderIncident,
+        claimReturnByCourier, releaseReturnByCourier, openPickupCheckSheet, closePickupCheckSheet, confirmReturnPickedWithChecklist, dropReturnAtStoreForReview,
         openNewReturnPickupSheet, closeNewReturnPickupSheet, autofillReturnFromRef, saveNewReturnPickup,
-        markReturnPickedFromCustomer, completeReturnDropAtStore,
         settleCashToStoreRegister
       });
     })();
