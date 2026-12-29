@@ -116,7 +116,6 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
     <!-- VIEW 1: CLEAN STOREFRONT -->
     <section id="view-store" class="space-y-6">
-      <!-- COMPACT HERO -->
       <div class="hero-boutique rounded-3xl px-6 py-7 sm:px-10 sm:py-9 border border-violet-200/60 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-3 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-stone-200/80 text-[11px] font-bold text-stone-700">
@@ -169,7 +168,7 @@
         </div>
       </div>
 
-      <!-- UNCLUTTERED CATALOG GRID -->
+      <!-- CATALOG GRID -->
       <div id="catalogContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
 
       <!-- DISCREET CUSTOM ORDER BAR -->
@@ -198,7 +197,7 @@
         <div class="space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-xs font-bold border border-amber-200"><i class="fa-solid fa-crown text-amber-600"></i> <span data-i18n="club_badge">Club VIP Millon Shopping</span></div>
           <h2 class="serif-display text-2xl sm:text-3xl font-bold text-stone-900" data-i18n="club_title">Un Detalle Especial para Tu Compra</h2>
-          <p class="text-sm text-stone-600 leading-relaxed" data-i18n="club_desc">Inscríbete gratis al Club para recibir 1 giro de descuento en tu primera compra y sumar +1 nuevo giro cada vez que recibas un pedido.</p>
+          <p class="text-sm text-stone-600 leading-relaxed" data-i18n="club_desc">Inscríbete gratis con Google o WhatsApp para recibir 1 giro de bienvenida y +1 giro con cada compra.</p>
           <div id="rouletteAccountCard" class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"></div>
         </div>
       </div>
@@ -210,7 +209,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-5">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 flex items-center gap-2"><i class="fa-solid fa-box-open accent-text"></i> <span data-i18n="orders_title">Estado de Mi Pedido y Pago</span></h2>
-            <p class="text-xs sm:text-sm text-stone-500 mt-1 max-w-xl" data-i18n="orders_sub">Ingresa tu código REF-PAY para reportar tu comprobante de transferencia o rastrear tu guía.</p>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1 max-w-xl" data-i18n="orders_sub">Ingresa tu código REF-PAY para reportar tu comprobante, rastrear tu guía o solicitar un cambio / garantía.</p>
           </div>
           <div class="flex items-center gap-2">
             <input id="orderSearchRef" onkeydown="if(event.key==='Enter')lookupOrderByRef()" type="text" placeholder="REF-PAY-000000" autocomplete="off" class="w-full sm:w-60 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm code-font uppercase text-stone-900 focus:outline-none focus:bg-white focus:border-violet-700" />
@@ -234,6 +233,16 @@
         <div id="freeShippingBarBox" class="p-3 rounded-2xl accent-soft-bg border accent-border space-y-1.5 text-xs"></div>
         <div id="cartItemsContainer" class="space-y-2 max-h-[25vh] overflow-y-auto pr-1"></div>
         <div id="cartLuckBox" class="text-xs"></div>
+
+        <!-- STORE CREDIT / BONO-XXXXXX REDEMPTION -->
+        <div id="cartCreditBox" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
+          <div class="font-bold text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-ticket text-amber-600"></i> ¿Tienes un bono de saldo a favor?</div>
+          <div id="cartCreditInputRow" class="flex gap-1.5">
+            <input id="cartCreditInput" type="text" placeholder="BONO-XXXXXX" class="flex-1 min-w-0 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs code-font uppercase text-stone-900" />
+            <button type="button" onclick="applyStoreCreditCode()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold text-[11px] shrink-0">Aplicar</button>
+          </div>
+          <div id="cartCreditAppliedRow" class="hidden flex items-center justify-between gap-2 text-emerald-800 font-bold"></div>
+        </div>
 
         <div class="space-y-3 pt-3 border-t border-stone-100 text-xs">
           <div class="flex items-center justify-between">
@@ -276,6 +285,127 @@
         <button id="btnConfirmCheckout" onclick="processWhatsappOrder()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition">
           <i class="fa-brands fa-whatsapp text-lg"></i> <span data-i18n="btn_checkout_wa">Confirmar Pedido</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXCHANGE / WARRANTY / CREDIT / REFUND MODAL -->
+  <div id="exchangeModal" onclick="if(event.target===this)closeExchangeModal()" class="fixed inset-0 z-[65] hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4 text-xs">
+      <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider accent-text">Cambios, Garantías & Reembolsos</span>
+          <h3 id="exModalTitle" class="text-lg font-extrabold text-stone-900">Solicitar Cambio / Garantía</h3>
+          <p id="exModalSub" class="text-[11px] text-stone-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeExchangeModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- FORM STEP -->
+      <div id="exFormStep" class="space-y-3.5">
+        <div id="exEligibilityBanner" class="p-3 rounded-2xl border text-[11px] font-semibold"></div>
+
+        <div class="grid sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-9">
+            <label class="font-bold text-stone-700 block mb-1">¿Cuál artículo del pedido? *</label>
+            <select id="exItemSelect" onchange="updateExchangeSummary()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 font-semibold text-stone-900"></select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="font-bold text-stone-700 block mb-1">Cantidad *</label>
+            <input id="exQtyInput" type="number" min="1" value="1" oninput="updateExchangeSummary()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font font-bold text-stone-900" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-bold text-stone-700 block">Motivo principal *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="exBtnReasonTalla" onclick="setExchangeReasonType('talla_gusto')" class="p-2.5 rounded-xl border font-bold text-left"></button>
+            <button type="button" id="exBtnReasonDefecto" onclick="setExchangeReasonType('defecto')" class="p-2.5 rounded-xl border font-bold text-left"></button>
+          </div>
+        </div>
+
+        <div id="exShippingPolicyBox" class="p-3 rounded-2xl border text-[11px] space-y-0.5"></div>
+
+        <div class="space-y-1.5">
+          <label class="font-bold text-stone-700 block">¿Qué prefieres recibir? *</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="exResCambio" onclick="setExchangeResolution('cambio')" class="p-2.5 rounded-xl border font-bold text-center">🔄 Cambio</button>
+            <button type="button" id="exResBono" onclick="setExchangeResolution('bono')" class="p-2.5 rounded-xl border font-bold text-center">🎟️ Bono 360d</button>
+            <button type="button" id="exResReembolso" onclick="setExchangeResolution('reembolso')" class="p-2.5 rounded-xl border font-bold text-center">💸 Reembolso</button>
+          </div>
+          <p id="exResHint" class="text-[11px] text-stone-500"></p>
+        </div>
+
+        <div id="exDesiredVariantBox" class="space-y-1">
+          <label class="font-bold text-stone-700 block">¿Qué talla, color o producto nuevo prefieres?</label>
+          <input id="exDesiredVariantInp" type="text" placeholder="Ej: Talla L en color Negro" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900" />
+        </div>
+
+        <div id="exRefundBankBox" class="hidden p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+          <div class="font-extrabold text-sky-950">Datos para devolución de dinero (solo tras revisión en tienda):</div>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <select id="exRefundBank" class="bg-white border border-sky-200 rounded-xl px-2.5 py-2 font-semibold text-stone-800">
+              <option value="Nequi">Nequi</option>
+              <option value="Daviplata">Daviplata</option>
+              <option value="Bancolombia Ahorros">Bancolombia Ahorros</option>
+              <option value="Otro banco">Otro banco</option>
+            </select>
+            <input id="exRefundAccount" type="text" placeholder="Nro. cuenta / celular *" class="bg-white border border-sky-200 rounded-xl px-3 py-2 code-font text-stone-900" />
+            <input id="exRefundHolder" type="text" placeholder="Nombre titular *" class="bg-white border border-sky-200 rounded-xl px-3 py-2 text-stone-900" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="font-bold text-stone-700 block">¿Cómo nos entregas el producto?</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="exDelPickup" onclick="setExchangeDelivery('pickup')" class="p-2.5 rounded-xl border font-bold text-center">🏬 Lo llevo a la tienda</button>
+            <button type="button" id="exDelCourier" onclick="setExchangeDelivery('courier')" class="p-2.5 rounded-xl border font-bold text-center">🛵 Recogida a domicilio</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            <input id="exCustName" type="text" placeholder="Tu nombre *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900" />
+            <input id="exCustPhone" type="tel" placeholder="Tu WhatsApp *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font text-stone-900" />
+          </div>
+          <input id="exPickupAddr" type="text" placeholder="Dirección exacta de recogida (barrio, apto) *" class="hidden w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900" />
+        </div>
+
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Cuéntanos brevemente el motivo *</label>
+          <textarea id="exReasonText" rows="2" placeholder="Ej: Me quedó pequeña / llegó con un hilo suelto en la costura..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900"></textarea>
+        </div>
+
+        <!-- WARRANTY PHOTO UPLOAD (SEPARATE PRIVATE NODE, 30 DAYS AFTER CLOSE) -->
+        <div class="p-3.5 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-stone-800"><i class="fa-solid fa-camera accent-text mr-1"></i> Foto del producto (opcional • recomendada para defecto)</span>
+            <input id="exPhotoFile" type="file" accept="image/*" class="hidden" onchange="handleExchangePhotoSelect(event)" />
+            <button type="button" onclick="document.getElementById('exPhotoFile').click()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold text-[11px]">Subir Foto</button>
+          </div>
+          <div id="exPhotoPreviewWrap" class="hidden flex items-center gap-3 pt-1">
+            <img id="exPhotoPreviewImg" src="" alt="" class="w-16 h-16 rounded-xl object-cover border border-stone-200 bg-white shrink-0" />
+            <div class="min-w-0 flex-1 space-y-1">
+              <div id="exPhotoStats" class="text-[11px] font-bold text-emerald-700"></div>
+              <button type="button" onclick="clearExchangePhoto()" class="text-[11px] font-bold text-rose-600 hover:underline">Quitar foto</button>
+            </div>
+          </div>
+          <p class="text-[10px] text-stone-500">🔒 Privacidad: se optimiza automáticamente, solo la ve el equipo de la tienda y se auto-elimina <b>30 días después de cerrar el caso</b>. También puedes enviarla por WhatsApp al finalizar.</p>
+        </div>
+
+        <button id="btnSubmitExchange" type="button" onclick="submitExchangeRequest()" class="w-full py-3.5 rounded-2xl accent-bg text-white font-extrabold text-sm shadow-sm">
+          Enviar Solicitud
+        </button>
+      </div>
+
+      <!-- CONFIRMATION STEP -->
+      <div id="exDoneStep" class="hidden space-y-4 text-center py-2">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="space-y-1">
+          <h4 class="font-extrabold text-base text-stone-900">¡Solicitud Registrada!</h4>
+          <p class="text-stone-600">Tu número de caso es <b id="exDoneTicketId" class="code-font accent-text">CAM-000000</b>. Puedes ver su avance en <b>Mi Pedido</b>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 justify-center">
+          <a id="exDoneWaBtn" href="#" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Enviar también por WhatsApp</a>
+          <button onclick="closeExchangeModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-bold">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -336,12 +466,11 @@
     </div>
   </div>
 
-  <!-- CLUB VIP AUTH MODAL WITH GOOGLE SIGN-IN & WHATSAPP TEMPORARY CODE FLOW -->
+  <!-- CLUB VIP AUTH MODAL -->
   <div id="authModal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-stone-200 rounded-3xl p-6 space-y-5 relative shadow-2xl">
       <button onclick="toggleAuthModal(false)" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
 
-      <!-- STEP 1: REGISTER FORM -->
       <div id="authStepForm" class="space-y-4">
         <div class="space-y-1">
           <span class="text-[11px] font-bold uppercase tracking-wider accent-text" data-i18n="club_badge">Club VIP</span>
@@ -367,7 +496,6 @@
         </button>
       </div>
 
-      <!-- STEP 2A: STAFF / WEBHOOK OTP VERIFICATION -->
       <div id="authStepVerify" class="hidden space-y-4 text-xs">
         <div class="space-y-1">
           <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px] uppercase">Código Temporal (15 min)</span>
@@ -387,7 +515,6 @@
         <button type="button" onclick="resetClubJoinStep()" class="text-[11px] text-stone-500 hover:underline" data-i18n="otp_back">← Cambiar número</button>
       </div>
 
-      <!-- STEP 2B: INSTANT WELCOME -->
       <div id="authStepInstant" class="hidden space-y-4 text-xs">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl"><i class="fa-solid fa-crown"></i></div>
@@ -556,7 +683,7 @@
           req_banner_title:'¿Buscas otra talla o un encargo especial?', req_banner_sub:'Déjanos tu solicitud y te avisamos por WhatsApp apenas llegue.', req_banner_btn:'Hacer Encargo',
           spin_btn:'Girar', club_badge:'Club VIP Millon Shopping', club_title:'Un Detalle Especial para Tu Compra',
           club_desc:'Inscríbete gratis con Google o WhatsApp para recibir 1 giro de bienvenida y +1 giro con cada compra.',
-          orders_title:'Estado de Mi Pedido y Pago', orders_sub:'Ingresa tu código REF-PAY para reportar tu comprobante de transferencia o rastrear tu guía.', btn_check:'Consultar',
+          orders_title:'Estado de Mi Pedido y Pago', orders_sub:'Ingresa tu código REF-PAY para reportar tu comprobante, rastrear tu guía o solicitar un cambio / garantía.', btn_check:'Consultar',
           bag_title:'Tu Bolsa', delivery_q:'Entrega y Datos', bag_extras_btn:'¿Es regalo o deseas agregar una nota?', gift_label:'🎀 Empaque de regalo & tarjeta', btn_checkout_wa:'Confirmar Pedido',
           ph_name:'Nombre completo *', ph_phone:'Celular / WhatsApp *', ph_wa_club:'Tu WhatsApp (ej: 3001234567) *', ph_email_opt:'Tu Correo (opcional)',
           ph_city:'Ciudad y Departamento *', ph_addr:'Dirección exacta (Calle/Cra, #, Barrio) *', ph_gift_msg:'Dedicatoria para la tarjeta...', ph_notes:'Observación opcional...', ph_custom_text:'Iniciales o texto corto...',
@@ -576,8 +703,8 @@
           no_results:'No encontramos coincidencias', join_club_prompt:'🎁 Gana hasta 15% OFF', join_btn:'Unirme', active_bonus:'🎉 Bono Club (-{pct}%) aplicado', spins_left:'Giros disponibles: {n}',
           step_pickup:['1. Recibido','2. Alistando','3. Listo en Local','4. Entregado'], step_ship:['1. Recibido','2. Empacando','3. En Ruta','4. Entregado'],
           pay_confirmed:'✅ Pago Confirmado', pay_cod_note:'💵 Contra Entrega: pagas {amt} al recibir.', pay_pending:'⏳ Pago pendiente por confirmar', pay_rejected:'❌ Pago no verificado aún', pay_accounts_lbl:'Cuentas para transferir:', pay_btn_confirm:'Ya Pagué', pay_reported:'📩 Comprobante reportado:',
-          req_change:'Solicitar Cambio', cancel_order:'Cancelar', close_btn:'Cerrar', copy_btn:'Copiar', unique_pay_code:'Tu Código Único de Pago', order_lbl:'Orden:',
-          lookup_empty_title:'Ingresa tu código REF-PAY', lookup_empty_sub:'Consulta tu pago, sube tu comprobante o rastrea tu envío de forma privada.'
+          req_change:'Solicitar Cambio / Garantía', cancel_order:'Cancelar', close_btn:'Cerrar', copy_btn:'Copiar', unique_pay_code:'Tu Código Único de Pago', order_lbl:'Orden:',
+          lookup_empty_title:'Ingresa tu código REF-PAY', lookup_empty_sub:'Consulta tu pago, sube tu comprobante o solicita cambios / garantías.'
         },
         en: {
           nav_shop:'Shop', nav_club:'VIP Club', nav_orders:'My Order', nav_bag:'Bag', nav_join:'Club',
@@ -589,7 +716,7 @@
           req_banner_title:'Looking for another size or special order?', req_banner_sub:'Send your request and we will notify you on WhatsApp as soon as it arrives.', req_banner_btn:'Request Item',
           spin_btn:'Spin', club_badge:'Millon Shopping VIP Club', club_title:'A Special Reward for Your Order',
           club_desc:'Join free with Google or WhatsApp to get 1 welcome spin and +1 spin per delivered order.',
-          orders_title:'Order & Payment Status', orders_sub:'Enter your REF-PAY code to report your transfer receipt or track your shipment.', btn_check:'Check',
+          orders_title:'Order & Payment Status', orders_sub:'Enter your REF-PAY code to report transfer proof, track delivery or request an exchange / warranty.', btn_check:'Check',
           bag_title:'Your Shopping Bag', delivery_q:'Delivery & Details', bag_extras_btn:'Add gift wrap or order note?', gift_label:'🎀 Gift wrap & printed card', btn_checkout_wa:'Confirm Order',
           ph_name:'Full name *', ph_phone:'Phone / WhatsApp *', ph_wa_club:'Your WhatsApp (e.g. 3001234567) *', ph_email_opt:'Email (optional)',
           ph_city:'City & State *', ph_addr:'Exact street address *', ph_gift_msg:'Card message...', ph_notes:'Optional delivery note...', ph_custom_text:'Initials or short text...',
@@ -609,8 +736,8 @@
           no_results:'No matching items found', join_club_prompt:'🎁 Win up to 15% OFF', join_btn:'Join Free', active_bonus:'🎉 Club Bonus (-{pct}%) applied', spins_left:'Spins left: {n}',
           step_pickup:['1. Received','2. Preparing','3. Ready at Store','4. Delivered'], step_ship:['1. Received','2. Packing','3. On the Way','4. Delivered'],
           pay_confirmed:'✅ Payment Confirmed', pay_cod_note:'💵 Cash on Delivery: pay {amt} upon arrival.', pay_pending:'⏳ Awaiting payment verification', pay_rejected:'❌ Payment not verified yet', pay_accounts_lbl:'Transfer accounts:', pay_btn_confirm:'I Paid', pay_reported:'📩 Receipt reported:',
-          req_change:'Request Exchange', cancel_order:'Cancel', close_btn:'Close', copy_btn:'Copy', unique_pay_code:'Your Unique Payment Code', order_lbl:'Order:',
-          lookup_empty_title:'Enter your REF-PAY code', lookup_empty_sub:'Check payment status, submit transfer proof or track delivery privately.'
+          req_change:'Request Exchange / Warranty', cancel_order:'Cancel', close_btn:'Close', copy_btn:'Copy', unique_pay_code:'Your Unique Payment Code', order_lbl:'Order:',
+          lookup_empty_title:'Enter your REF-PAY code', lookup_empty_sub:'Check payment status, submit transfer proof or request exchanges.'
         },
         pt: {
           nav_shop:'Loja', nav_club:'Clube VIP', nav_orders:'Meu Pedido', nav_bag:'Sacola', nav_join:'Clube',
@@ -622,7 +749,7 @@
           req_banner_title:'Procura outro tamanho ou encomenda?', req_banner_sub:'Envie seu pedido e avisaremos no WhatsApp assim que chegar.', req_banner_btn:'Encomendar',
           spin_btn:'Girar', club_badge:'Clube VIP Millon Shopping', club_title:'Um Presente Especial para Sua Compra',
           club_desc:'Cadastre-se grátis com Google ou WhatsApp para ganhar 1 giro inicial e +1 giro por entrega.',
-          orders_title:'Status do Pedido e Pagamento', orders_sub:'Digite seu código REF-PAY para informar comprovante ou rastrear seu envio.', btn_check:'Consultar',
+          orders_title:'Status do Pedido e Pagamento', orders_sub:'Digite seu código REF-PAY para informar comprovante, rastrear envio ou solicitar troca.', btn_check:'Consultar',
           bag_title:'Sua Sacola', delivery_q:'Entrega e Dados', bag_extras_btn:'Adicionar embalagem de presente ou nota?', gift_label:'🎀 Embalagem de presente e cartão', btn_checkout_wa:'Confirmar Pedido',
           ph_name:'Nome completo *', ph_phone:'Celular / WhatsApp *', ph_wa_club:'Seu WhatsApp (ex: 3001234567) *', ph_email_opt:'Seu E-mail (opcional)',
           ph_city:'Cidade e Estado *', ph_addr:'Endereço completo *', ph_gift_msg:'Mensagem para o cartão...', ph_notes:'Observação opcional...', ph_custom_text:'Iniciais ou texto curto...',
@@ -642,8 +769,8 @@
           no_results:'Nenhum item encontrado', join_club_prompt:'🎁 Ganhe até 15% OFF', join_btn:'Entrar', active_bonus:'🎉 Bônus Clube (-{pct}%) aplicado', spins_left:'Giros disponíveis: {n}',
           step_pickup:['1. Recebido','2. Separando','3. Pronto na Loja','4. Entregue'], step_ship:['1. Recebido','2. Embalando','3. A Caminho','4. Entregue'],
           pay_confirmed:'✅ Pagamento Confirmado', pay_cod_note:'💵 Na Entrega: pague {amt} ao receber.', pay_pending:'⏳ Aguardando confirmação', pay_rejected:'❌ Pagamento não verificado', pay_accounts_lbl:'Contas para transferência:', pay_btn_confirm:'Já Paguei', pay_reported:'📩 Comprovante enviado:',
-          req_change:'Solicitar Troca', cancel_order:'Cancelar', close_btn:'Fechar', copy_btn:'Copiar', unique_pay_code:'Seu Código Único de Pagamento', order_lbl:'Pedido:',
-          lookup_empty_title:'Digite seu código REF-PAY', lookup_empty_sub:'Consulte seu pagamento, envie comprovante ou rastreie o pedido.'
+          req_change:'Solicitar Troca / Garantia', cancel_order:'Cancelar', close_btn:'Fechar', copy_btn:'Copiar', unique_pay_code:'Seu Código Único de Pagamento', order_lbl:'Pedido:',
+          lookup_empty_title:'Digite seu código REF-PAY', lookup_empty_sub:'Consulte seu pagamento, envie comprovante ou solicite troca.'
         },
         fr: {
           nav_shop:'Boutique', nav_club:'Club VIP', nav_orders:'Ma Commande', nav_bag:'Panier', nav_join:'Club',
@@ -655,7 +782,7 @@
           req_banner_title:'Une autre taille ou commande spéciale ?', req_banner_sub:'Laissez votre demande, nous vous prévenons sur WhatsApp dès réception.', req_banner_btn:'Commander',
           spin_btn:'Tourner', club_badge:'Club VIP Millon Shopping', club_title:'Une Attention Spéciale pour Votre Achat',
           club_desc:'Inscrivez-vous avec Google ou WhatsApp pour obtenir 1 tour offert et +1 tour par commande livrée.',
-          orders_title:'Suivi de Commande & Paiement', orders_sub:'Saisissez votre code REF-PAY pour signaler un virement ou suivre votre colis.', btn_check:'Vérifier',
+          orders_title:'Suivi de Commande & Paiement', orders_sub:'Saisissez votre code REF-PAY pour signaler un virement, suivre votre colis ou demander un échange.', btn_check:'Vérifier',
           bag_title:'Votre Panier', delivery_q:'Livraison & Coordonnées', bag_extras_btn:'Ajouter un emballage cadeau ou note ?', gift_label:'🎀 Emballage cadeau & carte', btn_checkout_wa:'Confirmer',
           ph_name:'Nom complet *', ph_phone:'Téléphone / WhatsApp *', ph_wa_club:'Votre WhatsApp (ex: 3001234567) *', ph_email_opt:'E-mail (optionnel)',
           ph_city:'Ville et Région *', ph_addr:'Adresse complète *', ph_gift_msg:'Message pour la carte...', ph_notes:'Remarque optionnelle...', ph_custom_text:'Initiales ou court texte...',
@@ -675,8 +802,8 @@
           no_results:'Aucun article trouvé', join_club_prompt:'🎁 Gagnez jusqu’à -15%', join_btn:'Rejoindre', active_bonus:'🎉 Bonus Club (-{pct}%) appliqué', spins_left:'Tours disponibles : {n}',
           step_pickup:['1. Reçue','2. Préparation','3. Prête Boutique','4. Livrée'], step_ship:['1. Reçue','2. Emballage','3. En Route','4. Livrée'],
           pay_confirmed:'✅ Paiement Confirmé', pay_cod_note:'💵 À la livraison : payez {amt} à réception.', pay_pending:'⏳ En attente de vérification', pay_rejected:'❌ Paiement non vérifié', pay_accounts_lbl:'Comptes de virement :', pay_btn_confirm:'J’ai Payé', pay_reported:'📩 Justificatif envoyé :',
-          req_change:'Demander Échange', cancel_order:'Annuler', close_btn:'Fermer', copy_btn:'Copier', unique_pay_code:'Votre Code Paiement Unique', order_lbl:'Commande :',
-          lookup_empty_title:'Entrez votre code REF-PAY', lookup_empty_sub:'Suivez votre paiement, envoyez votre reçu ou suivez la livraison.'
+          req_change:'Demander Échange / Garantie', cancel_order:'Annuler', close_btn:'Fermer', copy_btn:'Copier', unique_pay_code:'Votre Code Paiement Unique', order_lbl:'Commande :',
+          lookup_empty_title:'Entrez votre code REF-PAY', lookup_empty_sub:'Suivez votre paiement, envoyez votre reçu ou demandez un échange.'
         }
       };
 
@@ -771,7 +898,7 @@
 
       const DEFAULT_SHARED_DB = {
         storeProfile: DEFAULT_STORE_PROFILE,
-        pricingCfg: { taxPct:5.0, paymentGatewayPct:2.5, packagingCop:2500, giftWrapFeeCop:4000, shipLocalCop:7000, shipNationalCop:13500, shipRemoteCop:19500, freeShippingThresholdCop:160000, codFeeCop:5000, whatsappNumber:'573052746651', whatsappWebhookUrl:'', geminiApiKey:'', seasonMode:'auto' },
+        pricingCfg: { taxPct:5.0, paymentGatewayPct:2.5, packagingCop:2500, giftWrapFeeCop:4000, shipLocalCop:7000, shipNationalCop:13500, shipRemoteCop:19500, freeShippingThresholdCop:160000, codFeeCop:5000, whatsappNumber:'573052746651', whatsappWebhookUrl:'', aiProxyUrl:'', seasonMode:'auto' },
         products: DEFAULT_PRODUCTS, users: {}, orders: [], tickets: [], demandTrends: []
       };
 
@@ -807,7 +934,7 @@
         } catch (e) {}
       }
       function loadSession() {
-        const fb = { lang:'es', currentUserEmail:null, cart:[], deliveryMode:'national', activeCategory:'all', sortBy:'featured', cardSwatchIdx:{} };
+        const fb = { lang:'es', currentUserEmail:null, cart:[], deliveryMode:'national', activeCategory:'all', sortBy:'featured', cardSwatchIdx:{}, appliedCredit:null };
         try { const r = localStorage.getItem(SESSION_KEY); const s = r ? Object.assign(fb, JSON.parse(r)) : fb; if (!I18N[s.lang]) s.lang = 'es'; return s; } catch (e) { return fb; }
       }
       function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {} }
@@ -817,6 +944,10 @@
       let currentChatAgent = 'sales';
       let activeQvId = null, activeQvVar1 = '', activeQvSwatchIdx = 0, activeQvPhotoIdx = 0, showSizeChartOpen = false;
       let lastBotProductId = null, pendingClubUserKey = null;
+
+      // Exchange modal state
+      let exOrder = null, exReasonType = 'talla_gusto', exResolution = 'cambio', exDelivery = 'pickup', exPhotoOpt = null, exDaysSince = 0;
+
       const WHEEL_SEGMENTS = [
         { label:'5% OFF', pct:5, bg:'#ede9fe', fg:'#5b21b6' },
         { label:'8% OFF', pct:8, bg:'#fef3c7', fg:'#92400e' },
@@ -872,7 +1003,6 @@
       window.addEventListener('storage', (e) => { if (e.key === DB_KEY) handleExternalSync(); });
       if (syncChannel) syncChannel.onmessage = () => handleExternalSync();
 
-      // Listen to Firebase Auth state changes from sync-nube.js
       window.addEventListener('cloudsync:customerAuth', (e) => {
         const d = e.detail || {};
         if (!d.uid) return;
@@ -886,7 +1016,14 @@
       });
 
       function formatNowStamp(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+      function parseDateMs(ds, fb = 0) {
+        if (typeof fb === 'number' && fb > 0) return fb;
+        const m = String(ds||'').trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?/);
+        if (m) return new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)).getTime();
+        const tt = Date.parse(ds||''); return isNaN(tt) ? 0 : tt;
+      }
       function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+      function normText(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim(); }
       function parseColorToken(rawStr) { const parts = String(rawStr || '').split(':'); return { name:(parts[0]||'').trim(), hex:(parts[1]||'#E5E7EB').trim() }; }
       function computePrice(prod) {
         if (typeof prod.salePrice === 'number' && prod.salePrice > 0) {
@@ -912,7 +1049,7 @@
         const el = document.createElement('div');
         el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-2 ${type==='info'?'bg-emerald-700 text-white':(type==='warn'?'bg-amber-400 text-stone-950':'bg-stone-900 text-white')}`;
         el.innerHTML = `<i class="fa-solid fa-check-circle"></i><span>${msg}</span>`;
-        box.appendChild(el); setTimeout(() => el.remove(), 3200);
+        box.appendChild(el); setTimeout(() => el.remove(), 3600);
       }
 
       function scrollToCatalog() { document.getElementById('catalogAnchor')?.scrollIntoView({ behavior:'smooth', block:'start' }); }
@@ -1201,6 +1338,27 @@
         }
         it.qty += delta; if (it.qty <= 0) session.cart.splice(idx, 1); saveSession(); renderCart();
       }
+
+      // STORE CREDIT BONO-XXXXXX IN BAG
+      async function applyStoreCreditCode() {
+        const inp = document.getElementById('cartCreditInput');
+        const code = (inp?.value || '').trim().toUpperCase();
+        if (!/^BONO-[A-Z0-9]{4,10}$/.test(code)) { showToast('Formato inválido. Usa BONO-XXXXXX.', 'warn'); return; }
+        if (!window.CloudSync?.fetchStoreCredit) { showToast('No se pudo validar el bono ahora.', 'warn'); return; }
+        const info = await window.CloudSync.fetchStoreCredit(code);
+        if (!info) { showToast('Bono no encontrado.', 'warn'); return; }
+        if (info.status !== 'active') { showToast('Este bono ya fue usado o convertido a reembolso.', 'warn'); return; }
+        if (Date.now() > (info.expiresAt || 0)) { showToast('Este bono venció. Escríbenos por WhatsApp para gestionar la devolución.', 'warn'); return; }
+        session.appliedCredit = { code: info.code, amountCop: info.amountCop, expiresAt: info.expiresAt };
+        saveSession();
+        if (inp) inp.value = '';
+        renderCart();
+        showToast(`¡Bono ${info.code} aplicado (${formatCOP(info.amountCop)})!`, 'success');
+      }
+      function removeStoreCredit() {
+        session.appliedCredit = null; saveSession(); renderCart();
+      }
+
       function setDeliveryMode(mode) { session.deliveryMode = mode; saveSession(); renderCart(); }
       function toggleCartExtras() { document.getElementById('cartExtrasPanel')?.classList.toggle('hidden'); }
       function onToggleGiftWrap() { document.getElementById('chkGiftMsg').classList.toggle('hidden', !document.getElementById('chkIsGift').checked); renderCart(); }
@@ -1223,7 +1381,10 @@
         const codFeeCop = (items.length && payVal === 'cod' && session.deliveryMode !== 'pickup') ? (parseFloat(c.codFeeCop)||5000) : 0;
         const isGift = sp.allowGiftWrap !== false && document.getElementById('chkIsGift')?.checked;
         const giftFeeCop = (items.length && isGift) ? (parseFloat(c.giftWrapFeeCop)||0) : 0;
-        return { items, subtotal, discount, discPct, shippingCop, codFeeCop, giftFeeCop, isGift, total: afterDisc + shippingCop + codFeeCop + giftFeeCop, totalCost, freeTop };
+        const beforeCredit = afterDisc + shippingCop + codFeeCop + giftFeeCop;
+        const validCredit = (items.length && session.appliedCredit && Date.now() < (session.appliedCredit.expiresAt || 0)) ? session.appliedCredit : null;
+        const creditAmountCop = validCredit ? Math.min(beforeCredit, validCredit.amountCop || 0) : 0;
+        return { items, subtotal, discount, discPct, shippingCop, codFeeCop, giftFeeCop, isGift, creditCode: validCredit?.code || '', creditAmountCop, creditFaceCop: validCredit?.amountCop || 0, total: Math.max(0, beforeCredit - creditAmountCop), totalCost, freeTop };
       }
 
       function renderCart() {
@@ -1257,11 +1418,23 @@
 
         document.getElementById('cartItemsContainer').innerHTML = fin.items.length ? fin.items.map(it => `<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold text-stone-900 truncate">${esc(pLoc(it.product).name)}</div><div class="text-[11px] text-stone-500">${esc(it.variant)}</div>${it.customText?`<div class="text-[10px] font-bold accent-text">✨ "${esc(it.customText)}"</div>`:''}<div class="code-font font-bold accent-text">${formatCOP(it.unitPrice)}</div></div><div class="flex items-center gap-1 shrink-0"><button onclick="changeCartQty(${it.idx},-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">-</button><span class="w-5 text-center font-extrabold">${it.qty}</span><button onclick="changeCartQty(${it.idx},1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">+</button></div></div>`).join('') : `<div class="p-6 text-center text-xs text-stone-400 bg-stone-50 rounded-2xl border border-dashed border-stone-200">${t('empty_bag')}</div>`;
 
+        // Credit row UI
+        const cInRow = document.getElementById('cartCreditInputRow'), cApRow = document.getElementById('cartCreditAppliedRow');
+        if (session.appliedCredit) {
+          cInRow?.classList.add('hidden');
+          cApRow?.classList.remove('hidden');
+          const warnUnused = fin.items.length && fin.creditFaceCop > fin.creditAmountCop ? `<div class="text-[10px] text-amber-800">⚠️ Uso único: tu bono es de ${formatCOP(fin.creditFaceCop)}</div>` : '';
+          cApRow.innerHTML = `<div class="min-w-0"><span class="code-font">${esc(session.appliedCredit.code)}</span> (-${formatCOP(fin.creditAmountCop)})${warnUnused}</div><button type="button" onclick="removeStoreCredit()" class="text-rose-600 text-[11px] font-bold hover:underline shrink-0">Quitar</button>`;
+        } else {
+          cInRow?.classList.remove('hidden');
+          cApRow?.classList.add('hidden');
+        }
+
         const u = currentUser();
         document.getElementById('checkoutAccountMode').textContent = u ? `Club: ${u.name.split(' ')[0]}` : t('guest');
         document.getElementById('cartLuckBox').innerHTML = !u ? `<div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between"><span>${t('join_club_prompt')}</span><button onclick="toggleAuthModal(true)" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[11px]">${t('join_btn')}</button></div>` : (u.activeDiscountPct > 0 ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${t('active_bonus',{pct:u.activeDiscountPct})}</div>` : `<div class="text-stone-500 px-1">${t('spins_left',{n:u.spinsAvailable||0})}</div>`);
 
-        document.getElementById('cartTotalsBreakdown').innerHTML = `<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>${fin.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${fin.shippingCop===0&&fin.items.length?t('free'):formatCOP(fin.shippingCop)}</span></div>${fin.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>`:''}${fin.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(fin.total)}</span></div>`;
+        document.getElementById('cartTotalsBreakdown').innerHTML = `<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>${fin.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${fin.shippingCop===0&&fin.items.length?t('free'):formatCOP(fin.shippingCop)}</span></div>${fin.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>`:''}${fin.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>`:''}${fin.creditAmountCop>0?`<div class="flex justify-between text-amber-900 font-bold"><span>Bono (${esc(fin.creditCode)}):</span><span class="code-font">-${formatCOP(fin.creditAmountCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(fin.total)}</span></div>`;
       }
 
       async function processWhatsappOrder() {
@@ -1273,7 +1446,7 @@
         const address = isPickup ? sp.physicalAddress : (document.getElementById('chkAddress').value || '').trim();
         if (!name || !contact || (!isPickup && (!cityExact || !address))) { showToast('Completa tus datos de entrega.', 'warn'); return; }
         const payMode = document.getElementById('chkPayMode').value;
-        const payLabel = payMode === 'cod' ? 'Contra Entrega (Efectivo)' : (payMode === 'pay_at_store' ? 'Paga al Recoger en Tienda' : (payMode === 'gateway' ? 'Pasarela Online' : 'Anticipado (Nequi / PSE / Bancolombia)'));
+        const payLabel = fin.total === 0 && fin.creditCode ? `Pagado con Bono ${fin.creditCode}` : (payMode === 'cod' ? 'Contra Entrega (Efectivo)' : (payMode === 'pay_at_store' ? 'Paga al Recoger en Tienda' : (payMode === 'gateway' ? 'Pasarela Online' : 'Anticipado (Nequi / PSE / Bancolombia)')));
         const giftMessage = fin.isGift ? (document.getElementById('chkGiftMsg').value || '').trim() : '';
         const notes = (document.getElementById('chkNotes').value || '').trim();
         db = loadDB();
@@ -1298,11 +1471,12 @@
         const newOrder = {
           orderId, paymentRef, ownerUid, createdAt: formatNowStamp(now), createdTs: now.getTime(),
           customerName: name, customerContact: contact, deliveryType: session.deliveryMode, shippingCity: cityExact, shippingAddress: address,
-          paymentMethod: payLabel, paymentStatus: payMode === 'cod' ? 'Contra Entrega' : (payMode === 'pay_at_store' ? 'Por Pagar en Tienda' : 'Por Verificar'),
+          paymentMethod: payLabel, paymentStatus: (fin.total === 0 && fin.creditCode) ? 'Confirmado' : (payMode === 'cod' ? 'Contra Entrega' : (payMode === 'pay_at_store' ? 'Por Pagar en Tienda' : 'Por Verificar')),
           carrier: isPickup ? 'Recogida en Local' : '', trackingGuide: '', userEmail: u ? u.email : null, isGuest: !u, isGift: fin.isGift, giftMessage,
-          status: 'Pendiente', stockDeducted: true,
+          status: 'Pendiente', stockDeducted: true, exchangeCount: 0,
+          creditCode: fin.creditCode || '', creditAmountCop: fin.creditAmountCop || 0,
           items: fin.items.map(it => ({ productId: it.product.id, sku: it.product.sku, shelf: it.product.shelf || '', name: it.product.name, variant: it.variant, customText: it.customText, picked: false, qty: it.qty, weightKg: it.product.weightKg || 0.4, unitPrice: it.unitPrice, unitCost: it.unitCost })),
-          subtotal: fin.subtotal, discountCop: fin.discount, shippingCop: fin.shippingCop, codFeeCop: fin.codFeeCop, giftFeeCop: fin.giftFeeCop, totalCop: fin.total, totalCostCop: fin.totalCost, netProfitCop: Math.max(0, (fin.subtotal - fin.discount) - fin.totalCost),
+          subtotal: fin.subtotal, discountCop: fin.discount, shippingCop: fin.shippingCop, codFeeCop: fin.codFeeCop, giftFeeCop: fin.giftFeeCop, totalCop: fin.total, totalCostCop: fin.totalCost, netProfitCop: Math.max(0, (fin.subtotal - fin.discount - (fin.creditAmountCop||0)) - fin.totalCost),
           rewardGranted: false, handledBy: 'Pedido Vitrina Online', notes
         };
 
@@ -1310,11 +1484,11 @@
         if (btn) btn.disabled = true;
         try {
           if (window.CloudSync?.pushOrderFromCustomer) {
-            await window.CloudSync.pushOrderFromCustomer(newOrder, updatedProducts);
+            await window.CloudSync.pushOrderFromCustomer(newOrder, updatedProducts, fin.creditCode || null);
           }
         } catch (err) {
           console.warn('Error guardando pedido en la nube:', err);
-          showToast('Pedido registrado localmente. Confírmalo por WhatsApp.', 'warn');
+          showToast('Error guardando en la nube. Si usaste un bono, verifica que esté vigente.', 'warn');
         } finally {
           if (btn) btn.disabled = false;
         }
@@ -1326,18 +1500,19 @@
         }
         saveDB();
         window.__lastTrackedOrder = newOrder;
-        session.cart = []; saveSession(); toggleCart(false); renderCatalog(); renderUserWidgets(); renderCart();
+        session.cart = []; session.appliedCredit = null; saveSession(); toggleCart(false); renderCatalog(); renderUserWidgets(); renderCart();
 
         if (payMode === 'gateway' && FuturePaymentGateways.startOnlinePayment(newOrder)) return;
 
         const phone = (db.pricingCfg.whatsappNumber || '573052746651').replace(/\D/g, '');
         const lines = newOrder.items.map(i => `• ${i.qty}x ${i.name} (${i.variant})${i.customText?` [${i.customText}]`:''} — ${formatCOP(i.unitPrice * i.qty)}`).join('\n');
-        const waMsg = `🛍️ *NUEVO PEDIDO EN ${sp.storeName.toUpperCase()}*\n🔖 *Código de Pago:* ${paymentRef}\n🆔 *Orden:* ${orderId}\n👤 *Cliente:* ${name} (${contact})\n🚚 *Entrega:* ${isPickup ? `Tienda (${sp.physicalAddress})` : `${cityExact} — ${address}`}\n💳 *Pago:* ${payLabel}\n${lines}\n💰 *TOTAL: ${formatCOP(fin.total)}*`;
+        const creditLine = fin.creditCode ? `\n🎟️ *Bono aplicado:* ${fin.creditCode} (-${formatCOP(fin.creditAmountCop)})` : '';
+        const waMsg = `🛍️ *NUEVO PEDIDO EN ${sp.storeName.toUpperCase()}*\n🔖 *Código de Pago:* ${paymentRef}\n🆔 *Orden:* ${orderId}\n👤 *Cliente:* ${name} (${contact})\n🚚 *Entrega:* ${isPickup ? `Tienda (${sp.physicalAddress})` : `${cityExact} — ${address}`}\n💳 *Pago:* ${payLabel}${creditLine}\n${lines}\n💰 *TOTAL A PAGAR: ${formatCOP(fin.total)}*`;
         window.__lastWaBase = waMsg; window.__lastWaPhone = phone;
 
         document.getElementById('orderConfirmedDetails').innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-bold text-amber-800 block">${t('unique_pay_code')}</span><b class="code-font text-base accent-text">${paymentRef}</b></div><button type="button" onclick="navigator.clipboard?.writeText('${paymentRef}');showToast('OK','info')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold">${t('copy_btn')}</button></div><div class="flex justify-between"><span>${t('order_lbl')}</span><b class="code-font">${orderId}</b></div><div class="flex justify-between text-sm pt-2 border-t border-stone-200"><span>${t('total')}</span><b class="code-font text-stone-900">${formatCOP(fin.total)}</b></div>`;
         const payBox = document.getElementById('orderConfirmedPayBox');
-        if (payMode === 'prepaid') {
+        if (payMode === 'prepaid' && fin.total > 0) {
           const accInfo = cleanPaymentAccountsText(sp.paymentAccountsText, phone);
           payBox.classList.remove('hidden');
           payBox.innerHTML = `<div class="font-extrabold text-violet-950"><i class="fa-solid fa-money-check-dollar accent-text mr-1"></i> ${t('pay_accounts_lbl')}</div><div class="p-2.5 rounded-xl bg-white border accent-border text-stone-800 font-semibold">${esc(accInfo)}</div><div class="flex gap-2"><input id="modalProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border accent-border rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${paymentRef}','modalProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold whitespace-nowrap">${t('pay_btn_confirm')}</button></div><div id="modalProofStatusMsg" class="text-[11px] font-bold text-emerald-700 hidden"></div>`;
@@ -1359,13 +1534,13 @@
 
       function downloadOrderReceipt(paymentRef) {
         db = loadDB();
-        const o = findTrackedOrLocalOrder(paymentRef);
-        if (!o) return;
+        const o = findTrackedOrLocalOrder(paymentRef); if (!o) return;
         const sp = db.storeProfile;
         const custLabel = esc(o.customerName || o.customerFirstName || 'Cliente');
         const contactPart = o.customerContact ? ` (${esc(o.customerContact)})` : '';
         const addrPart = o.shippingAddress ? ` — ${esc(o.shippingAddress)}` : '';
-        const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}</div><div style="font-size:13px"><b>Cliente:</b> ${custLabel}${contactPart}<br><b>Entrega:</b> ${esc(o.shippingCity)}${addrPart}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">Conserva este comprobante para garantías o cambios dentro de los primeros 15 días.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
+        const creditPart = o.creditCode ? `<br><b>Bono aplicado:</b> ${esc(o.creditCode)} (-${formatCOP(o.creditAmountCop||0)})` : '';
+        const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}${creditPart}</div><div style="font-size:13px"><b>Cliente:</b> ${custLabel}${contactPart}<br><b>Entrega:</b> ${esc(o.shippingCity)}${addrPart}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total Pagado: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">1er cambio gratis en Pereira/Dosquebradas (15 días). Garantía por defecto: envío gratis.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
         a.download = `Comprobante-${o.paymentRef}.html`;
@@ -1377,20 +1552,14 @@
         const refTxt = (document.getElementById(inputId)?.value || '').trim();
         if (!refTxt) { showToast('Escribe el número del comprobante.', 'warn'); return; }
         db = loadDB();
-        const ord = findTrackedOrLocalOrder(paymentRef);
-        if (!ord) return;
+        const ord = findTrackedOrLocalOrder(paymentRef); if (!ord) return;
         const proofObj = { text: refTxt, reportedAt: formatNowStamp() };
         ord.paymentProof = proofObj;
         if (ord.paymentStatus === 'Rechazado') ord.paymentStatus = 'Por Verificar';
         saveDB();
         try {
-          if (window.CloudSync?.reportPaymentProof) {
-            await window.CloudSync.reportPaymentProof(ord.paymentRef, ord.orderId, proofObj);
-          }
-        } catch (err) {
-          console.warn('Error enviando comprobante:', err);
-          showToast('Guardado localmente. Envía tu comprobante también por WhatsApp.', 'warn');
-        }
+          if (window.CloudSync?.reportPaymentProof) await window.CloudSync.reportPaymentProof(ord.paymentRef, ord.orderId, proofObj);
+        } catch (err) { showToast('Guardado localmente. Envía tu comprobante también por WhatsApp.', 'warn'); }
         const stEl = document.getElementById('modalProofStatusMsg');
         if (stEl) { stEl.textContent = `✓ "${refTxt}" enviado.`; stEl.classList.remove('hidden'); }
         if (window.__lastWaBase && window.__lastWaPhone) document.getElementById('orderWhatsappDirectBtn').href = `https://wa.me/${window.__lastWaPhone}?text=${encodeURIComponent(window.__lastWaBase + `\n📩 *Comprobante:* ${refTxt}`)}`;
@@ -1399,7 +1568,234 @@
       }
 
       // ============================================================
-      // CLUB VIP + GOOGLE SIGN-IN + WHATSAPP TEMPORARY CODE FLOW
+      // EXCHANGE / WARRANTY / CREDIT / REFUND MODAL
+      // ============================================================
+      function isLocalTwinCity(order) {
+        const cityNorm = normText(order?.shippingCity || '');
+        return order?.deliveryType === 'pickup' || order?.deliveryType === 'local' || /pereira|dosquebradas/.test(cityNorm);
+      }
+      function computeExchangeShippingPolicy(order, reasonType) {
+        const isFirst = (order?.exchangeCount || 0) === 0;
+        const isLocal = isLocalTwinCity(order);
+        const natFee = parseFloat(db.pricingCfg.shipNationalCop) || 13500;
+        const locFee = parseFloat(db.pricingCfg.shipLocalCop) || 7000;
+        if (reasonType === 'defecto') {
+          return { costCop: 0, paidBy: 'store', label: 'Envío GRATIS (Garantía / Defecto asumido por la tienda)' };
+        }
+        if (isLocal && isFirst) {
+          return { costCop: 0, paidBy: 'store', label: 'Envío GRATIS (1er cambio en Pereira / Dosquebradas)' };
+        }
+        if (isLocal) {
+          return { costCop: locFee, paidBy: 'customer', label: `Domicilio local ${formatCOP(locFee)} (ya usaste tu 1er cambio gratis)` };
+        }
+        return { costCop: natFee, paidBy: 'customer', label: `Cliente paga solo el reenvío nacional: ${formatCOP(natFee)}` };
+      }
+
+      function openExchangeModal(paymentRef) {
+        db = loadDB();
+        const o = findTrackedOrLocalOrder(paymentRef);
+        if (!o) { showToast('Consulta primero tu pedido con REF-PAY.', 'warn'); return; }
+        if (o.status !== 'Entregado') {
+          showToast('Solo puedes solicitar cambios o garantías sobre pedidos en estado Entregado.', 'warn');
+          return;
+        }
+        exOrder = o;
+        const baseMs = parseDateMs(o.deliveredAt || o.createdAt, o.createdTs);
+        exDaysSince = baseMs > 0 ? Math.max(0, Math.floor((Date.now() - baseMs) / 86400000)) : 0;
+        exReasonType = exDaysSince <= 15 ? 'talla_gusto' : 'defecto';
+        exResolution = 'cambio';
+        exDelivery = isLocalTwinCity(o) ? 'courier' : 'pickup';
+        exPhotoOpt = null;
+
+        document.getElementById('exModalTitle').textContent = `Cambio / Garantía • ${o.orderId}`;
+        document.getElementById('exModalSub').textContent = `${o.paymentRef} • ${o.shippingCity || ''}`;
+        document.getElementById('exFormStep').classList.remove('hidden');
+        document.getElementById('exDoneStep').classList.add('hidden');
+        document.getElementById('exDesiredVariantInp').value = '';
+        document.getElementById('exReasonText').value = '';
+        document.getElementById('exRefundAccount').value = '';
+        document.getElementById('exRefundHolder').value = '';
+        document.getElementById('exCustName').value = o.customerName || o.customerFirstName || '';
+        document.getElementById('exCustPhone').value = o.customerContact || '';
+        document.getElementById('exPickupAddr').value = o.shippingAddress || '';
+        clearExchangePhoto();
+
+        const sel = document.getElementById('exItemSelect');
+        sel.innerHTML = (o.items || []).map((it, idx) => `<option value="${idx}">${esc(it.name)} (${esc(it.variant || '')}) — x${it.qty} • ${formatCOP(it.unitPrice)}</option>`).join('');
+
+        const banner = document.getElementById('exEligibilityBanner');
+        if (exDaysSince <= 15) {
+          banner.className = 'p-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-[11px] font-semibold';
+          banner.innerHTML = `✅ Han pasado <b>${exDaysSince} día(s)</b> desde la entrega (dentro de los 15 días). Cambios realizados en este pedido: <b>${o.exchangeCount || 0}</b>.`;
+        } else {
+          banner.className = 'p-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 text-[11px] font-semibold';
+          banner.innerHTML = `⚠️ Han pasado <b>${exDaysSince} días</b> desde la entrega: el plazo de 15 días para talla/gusto venció. Solo está habilitada la <b>Garantía por defecto</b>.`;
+        }
+
+        renderExchangeUI();
+        document.getElementById('exchangeModal').classList.remove('hidden');
+      }
+      function closeExchangeModal() { exOrder = null; document.getElementById('exchangeModal')?.classList.add('hidden'); }
+      function setExchangeReasonType(rt) {
+        if (rt === 'talla_gusto' && exDaysSince > 15) { showToast('El cambio por talla/gusto solo aplica hasta 15 días.', 'warn'); return; }
+        exReasonType = rt; renderExchangeUI();
+      }
+      function setExchangeResolution(res) {
+        if (res === 'reembolso' && exOrder?.paymentStatus !== 'Confirmado') {
+          showToast('El reembolso en dinero solo aplica para pedidos con pago confirmado.', 'warn'); return;
+        }
+        exResolution = res; renderExchangeUI();
+      }
+      function setExchangeDelivery(dm) { exDelivery = dm; renderExchangeUI(); }
+      function updateExchangeSummary() {
+        if (!exOrder) return;
+        const idx = parseInt(document.getElementById('exItemSelect').value, 10) || 0;
+        const it = exOrder.items?.[idx];
+        const qtyInp = document.getElementById('exQtyInput');
+        if (it) {
+          const maxQ = Math.max(1, parseInt(it.qty, 10) || 1);
+          qtyInp.max = String(maxQ);
+          if ((parseInt(qtyInp.value, 10) || 1) > maxQ) qtyInp.value = String(maxQ);
+          if ((parseInt(qtyInp.value, 10) || 1) < 1) qtyInp.value = '1';
+        }
+        renderExchangeUI();
+      }
+      function renderExchangeUI() {
+        if (!exOrder) return;
+        const btnT = document.getElementById('exBtnReasonTalla'), btnD = document.getElementById('exBtnReasonDefecto');
+        btnT.disabled = exDaysSince > 15;
+        btnT.className = `p-2.5 rounded-xl border font-bold text-left ${exDaysSince>15?'opacity-45 cursor-not-allowed bg-stone-50 border-stone-200':(exReasonType==='talla_gusto'?'accent-soft-bg border-violet-700 text-violet-950':'bg-white border-stone-200 text-stone-700')}`;
+        btnT.innerHTML = `👕 Talla / Color / Gusto<div class="text-[10px] font-normal opacity-80">Hasta 15 días • sin uso, con etiqueta</div>`;
+        btnD.className = `p-2.5 rounded-xl border font-bold text-left ${exReasonType==='defecto'?'accent-soft-bg border-violet-700 text-violet-950':'bg-white border-stone-200 text-stone-700'}`;
+        btnD.innerHTML = `🛠️ Defecto / Garantía<div class="text-[10px] font-normal opacity-80">Envío siempre gratis</div>`;
+
+        const pol = computeExchangeShippingPolicy(exOrder, exReasonType);
+        const polBox = document.getElementById('exShippingPolicyBox');
+        polBox.className = `p-3 rounded-2xl border text-[11px] space-y-0.5 ${pol.costCop===0?'bg-emerald-50 border-emerald-200 text-emerald-950':'bg-amber-50 border-amber-200 text-amber-950'}`;
+        polBox.innerHTML = `<div class="font-extrabold">${pol.costCop===0?'🚚':'💵'} Flete de cambio: ${esc(pol.label)}</div>`;
+
+        const resMap = { cambio:'exResCambio', bono:'exResBono', reembolso:'exResReembolso' };
+        Object.entries(resMap).forEach(([k, id]) => {
+          document.getElementById(id).className = `p-2.5 rounded-xl border font-bold text-center text-[11px] ${exResolution===k?'accent-bg text-white border-transparent':'bg-white border-stone-200 text-stone-700'}`;
+        });
+        const idx = parseInt(document.getElementById('exItemSelect').value, 10) || 0;
+        const it = exOrder.items?.[idx];
+        const qty = Math.max(1, parseInt(document.getElementById('exQtyInput').value, 10) || 1);
+        const amt = (it?.unitPrice || 0) * qty;
+        document.getElementById('exResHint').textContent = exResolution === 'cambio'
+          ? 'Te cambiamos por otra talla/color o producto. Si hay diferencia de precio, te avisamos por WhatsApp.'
+          : (exResolution === 'bono'
+              ? `Recibirás un código único BONO-XXXXXX por ${formatCOP(amt)} válido por 360 días (si no lo usas, te devolvemos el dinero).`
+              : `Reembolso estimado de ${formatCOP(amt)} a tu cuenta bancaria tras revisar el producto en tienda.`);
+
+        document.getElementById('exDesiredVariantBox').classList.toggle('hidden', exResolution !== 'cambio');
+        document.getElementById('exRefundBankBox').classList.toggle('hidden', exResolution !== 'reembolso');
+
+        document.getElementById('exDelPickup').className = `p-2.5 rounded-xl border font-bold text-center ${exDelivery==='pickup'?'bg-stone-900 text-white border-stone-900':'bg-white border-stone-200 text-stone-700'}`;
+        document.getElementById('exDelCourier').className = `p-2.5 rounded-xl border font-bold text-center ${exDelivery==='courier'?'bg-stone-900 text-white border-stone-900':'bg-white border-stone-200 text-stone-700'}`;
+        document.getElementById('exPickupAddr').classList.toggle('hidden', exDelivery !== 'courier');
+      }
+
+      async function handleExchangePhotoSelect(ev) {
+        const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return;
+        if (!window.CloudSync?.optimizeImageFile) { showToast('No se pudo optimizar la foto.', 'warn'); return; }
+        try {
+          showToast('Optimizando foto...', 'info');
+          const res = await window.CloudSync.optimizeImageFile(f, { maxEdge: 640, targetBytes: 34 * 1024 });
+          exPhotoOpt = res;
+          document.getElementById('exPhotoPreviewImg').src = res.dataUrl;
+          document.getElementById('exPhotoStats').textContent = `✨ ${(res.origBytes/1024).toFixed(0)} KB → ${(res.bytes/1024).toFixed(1)} KB (${res.mime==='image/webp'?'WebP':'JPEG'})`;
+          document.getElementById('exPhotoPreviewWrap').classList.remove('hidden');
+        } catch (err) { showToast('No se pudo procesar esa imagen.', 'warn'); }
+      }
+      function clearExchangePhoto() {
+        exPhotoOpt = null;
+        document.getElementById('exPhotoPreviewWrap')?.classList.add('hidden');
+        const img = document.getElementById('exPhotoPreviewImg'); if (img) img.src = '';
+      }
+
+      async function submitExchangeRequest() {
+        if (!exOrder) return;
+        const idx = parseInt(document.getElementById('exItemSelect').value, 10) || 0;
+        const it = exOrder.items?.[idx];
+        const qty = Math.max(1, parseInt(document.getElementById('exQtyInput').value, 10) || 1);
+        const custName = (document.getElementById('exCustName').value || '').trim();
+        const custPhone = (document.getElementById('exCustPhone').value || '').trim();
+        const pickupAddr = (document.getElementById('exPickupAddr').value || '').trim();
+        const reasonTxt = (document.getElementById('exReasonText').value || '').trim();
+        const desiredVar = (document.getElementById('exDesiredVariantInp').value || '').trim();
+        const refundBank = document.getElementById('exRefundBank').value;
+        const refundAccount = (document.getElementById('exRefundAccount').value || '').trim();
+        const refundHolder = (document.getElementById('exRefundHolder').value || '').trim();
+
+        if (!it || !custName || !custPhone || !reasonTxt) { showToast('Completa artículo, nombre, WhatsApp y motivo.', 'warn'); return; }
+        if (exDelivery === 'courier' && !pickupAddr) { showToast('Escribe la dirección de recogida.', 'warn'); return; }
+        if (exResolution === 'reembolso' && (!refundAccount || !refundHolder)) { showToast('Completa la cuenta y titular para el reembolso.', 'warn'); return; }
+
+        const pol = computeExchangeShippingPolicy(exOrder, exReasonType);
+        const now = new Date(), stamp = formatNowStamp(now);
+        const ticketId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
+        const reqObj = {
+          ticketId,
+          orderId: exOrder.orderId,
+          paymentRef: exOrder.paymentRef,
+          createdAt: stamp,
+          createdTs: now.getTime(),
+          updatedAt: stamp,
+          status: 'Solicitado',
+          type: exReasonType === 'defecto' ? 'Garantía por Defecto' : 'Cambio por Talla / Gusto',
+          reasonType: exReasonType,
+          resolutionType: exResolution,
+          itemProductId: it.productId || '',
+          itemSku: it.sku || '',
+          itemName: it.name,
+          itemVariant: it.variant || '',
+          itemQty: qty,
+          itemUnitPrice: it.unitPrice || 0,
+          refundAmountCop: (it.unitPrice || 0) * qty,
+          desiredVariantNote: exResolution === 'cambio' ? desiredVar : '',
+          refundBank: exResolution === 'reembolso' ? refundBank : '',
+          refundAccount: exResolution === 'reembolso' ? refundAccount : '',
+          refundHolder: exResolution === 'reembolso' ? refundHolder : '',
+          deliveryMode: exDelivery,
+          pickupCustomerName: custName,
+          pickupPhone: custPhone,
+          pickupAddress: exDelivery === 'courier' ? pickupAddr : db.storeProfile.physicalAddress,
+          shippingCity: exOrder.shippingCity || '',
+          shippingCostCop: pol.costCop,
+          shippingPaidBy: pol.paidBy,
+          shippingResponsibilityLabel: pol.label,
+          isFirstExchange: (exOrder.exchangeCount || 0) === 0,
+          reason: reasonTxt
+        };
+
+        const btn = document.getElementById('btnSubmitExchange');
+        btn.disabled = true; btn.textContent = 'Enviando...';
+        try {
+          if (window.CloudSync?.submitTicketRequest) {
+            await window.CloudSync.submitTicketRequest(reqObj, exPhotoOpt);
+          } else {
+            throw new Error('Sincronización no disponible');
+          }
+          exOrder.latestTicket = { ticketId, status:'Solicitado', resolutionType:exResolution, shippingNote:pol.label, bonoCode:'', createdAt:stamp, updatedAt:stamp };
+          document.getElementById('exDoneTicketId').textContent = ticketId;
+          const storePhone = (db.pricingCfg.whatsappNumber || '573052746651').replace(/\D/g, '');
+          const waTxt = `Hola *${db.storeProfile.storeName}*, acabo de abrir la solicitud *${ticketId}* para mi pedido *${exOrder.paymentRef}*:\n• Artículo: ${qty}x ${it.name} (${it.variant})\n• Motivo: ${reqObj.type} — ${reasonTxt}\n• Opción elegida: ${exResolution.toUpperCase()}\n• Flete: ${pol.label}${exPhotoOpt?' (adjunté foto en la web)':' (te envío foto/video aquí si hace falta)'}`;
+          document.getElementById('exDoneWaBtn').href = `https://wa.me/${storePhone}?text=${encodeURIComponent(waTxt)}`;
+          document.getElementById('exFormStep').classList.add('hidden');
+          document.getElementById('exDoneStep').classList.remove('hidden');
+          if (window.__currentlyViewedRef === exOrder.paymentRef) lookupOrderByRef(exOrder.paymentRef);
+          showToast(`¡Solicitud ${ticketId} enviada!`, 'success');
+        } catch (err) {
+          console.warn('Error enviando solicitud:', err);
+          showToast('No se pudo enviar. Intenta por WhatsApp.', 'warn');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Enviar Solicitud';
+        }
+      }
+
+      // ============================================================
+      // CLUB VIP + GOOGLE SIGN-IN + WHATSAPP OTP
       // ============================================================
       function toggleAuthModal(s) {
         document.getElementById('authModal').classList.toggle('hidden', !s);
@@ -1420,54 +1816,30 @@
           const res = await window.CloudSync.signInWithGoogle();
           if (!res.ok) { showToast(res.error || 'No se pudo iniciar con Google.', 'warn'); return; }
           if (res.redirecting) return;
-          const gUser = res.user;
-          if (!gUser) return;
+          const gUser = res.user; if (!gUser) return;
           const uid = gUser.uid;
           db = loadDB();
-          // Give the real-time listener a short chance to pull an existing profile before creating a new one
-          if (!db.users?.[uid]) {
-            await new Promise(r => setTimeout(r, 450));
-            db = loadDB();
-          }
+          if (!db.users?.[uid]) { await new Promise(r => setTimeout(r, 450)); db = loadDB(); }
           if (!db.users?.[uid]) {
             const profile = {
               name: gUser.displayName || (gUser.email || 'Cliente').split('@')[0],
-              email: uid,
-              contactEmail: gUser.email || '',
-              phone: gUser.phoneNumber || '',
-              provider: 'Google',
-              spinsAvailable: 1,
-              spinsUsed: 0,
-              completedPurchases: 0,
-              activeDiscountPct: 0,
-              verified: true,
-              clubOtpCode: `VIP-${Math.floor(100000 + Math.random() * 900000)}`,
-              clubOtpExpiresAt: Date.now() + 24 * 60 * 60 * 1000,
-              joinedAt: formatNowStamp()
+              email: uid, contactEmail: gUser.email || '', phone: gUser.phoneNumber || '',
+              provider: 'Google', spinsAvailable: 1, spinsUsed: 0, completedPurchases: 0, activeDiscountPct: 0,
+              verified: true, clubOtpCode: `VIP-${Math.floor(100000 + Math.random() * 900000)}`,
+              clubOtpExpiresAt: Date.now() + 24 * 60 * 60 * 1000, joinedAt: formatNowStamp()
             };
-            db.users[uid] = profile;
-            saveDB();
+            db.users[uid] = profile; saveDB();
             if (window.CloudSync?.pushClubUser) await window.CloudSync.pushClubUser(uid, profile).catch(() => {});
           }
-          session.currentUserEmail = uid;
-          saveSession();
-          toggleAuthModal(false);
-          renderUserWidgets();
-          renderCart();
-          switchView('roulette');
+          session.currentUserEmail = uid; saveSession();
+          toggleAuthModal(false); renderUserWidgets(); renderCart(); switchView('roulette');
           showToast(`¡Bienvenido/a ${db.users[uid].name.split(' ')[0]}!`, 'success');
-        } finally {
-          if (btn) btn.disabled = false;
-        }
+        } finally { if (btn) btn.disabled = false; }
       }
 
       async function sendClubOtpWebhook(payload) {
-        const url = (db.pricingCfg.whatsappWebhookUrl || '').trim();
-        if (!url) return false;
-        try {
-          await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-          return true;
-        } catch (e) { return false; }
+        const url = (db.pricingCfg.whatsappWebhookUrl || '').trim(); if (!url) return false;
+        try { await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); return true; } catch (e) { return false; }
       }
 
       async function submitClubJoin(provider) {
@@ -1475,12 +1847,7 @@
         const phoneRaw = (document.getElementById('socialPhoneInput').value || '').trim();
         const phoneDigits = phoneRaw.replace(/\D/g, '');
         const emailRaw = (document.getElementById('socialEmailInput').value || '').trim().toLowerCase();
-
-        if (name.length < 2 || phoneDigits.length < 10) {
-          showToast('Ingresa tu nombre y un WhatsApp válido (mín. 10 dígitos).', 'warn');
-          return;
-        }
-
+        if (name.length < 2 || phoneDigits.length < 10) { showToast('Ingresa tu nombre y un WhatsApp válido (mín. 10 dígitos).', 'warn'); return; }
         db = loadDB();
         const activeUid = (window.CloudSync?.getUid && window.CloudSync.getUid()) || '';
         const userKey = activeUid || (emailRaw.includes('@') ? emailRaw : `wa:${phoneDigits}`);
@@ -1493,13 +1860,9 @@
         if (existing && existing.verified !== false && existing.phone === phoneDigits) {
           session.currentUserEmail = userKey; saveSession();
           toggleAuthModal(false); renderUserWidgets(); renderCart();
-          showToast(`¡Bienvenido/a de vuelta, ${existing.name.split(' ')[0]}!`, 'success');
-          return;
+          showToast(`¡Bienvenido/a de vuelta, ${existing.name.split(' ')[0]}!`, 'success'); return;
         }
-
-        if (hasWebhook) {
-          sendClubOtpWebhook({ event:'club_otp', store: db.storeProfile.storeName, name, phone: phoneDigits, code: otp6 });
-        }
+        if (hasWebhook) sendClubOtpWebhook({ event:'club_otp', store: db.storeProfile.storeName, name, phone: phoneDigits, code: otp6 });
 
         if (otpMode === 'staff_whatsapp' || hasWebhook) {
           db.users[userKey] = Object.assign({
@@ -1540,8 +1903,7 @@
       async function verifyClubOtpCode() {
         const entered = (document.getElementById('clubOtpInput').value || '').trim();
         if (!pendingClubUserKey) return;
-        db = loadDB();
-        const u = db.users[pendingClubUserKey];
+        db = loadDB(); const u = db.users[pendingClubUserKey];
         if (!u) { showToast('Registro no encontrado.', 'warn'); return; }
         if (Date.now() > (u.clubOtpExpiresAt || 0)) { showToast('El código venció. Genera uno nuevo.', 'warn'); resetClubJoinStep(); return; }
         if (entered !== String(u.clubOtpCode || '').replace(/^VIP-/, '')) { showToast('Código incorrecto. Revisa tu WhatsApp.', 'warn'); return; }
@@ -1558,9 +1920,7 @@
       async function signOutCustomer() {
         session.currentUserEmail = null; saveSession();
         const au = window.CloudSync?.getAuthUser ? window.CloudSync.getAuthUser() : null;
-        if (au && !au.isAnonymous && window.CloudSync?.signOutCustomerAuth) {
-          try { await window.CloudSync.signOutCustomerAuth(); } catch (e) {}
-        }
+        if (au && !au.isAnonymous && window.CloudSync?.signOutCustomerAuth) { try { await window.CloudSync.signOutCustomerAuth(); } catch (e) {} }
         renderUserWidgets(); renderCart();
       }
       function renderUserWidgets() {
@@ -1598,6 +1958,7 @@
         }, 4300);
       }
 
+      // ORDER TRACKER
       function renderEmptyOrderLookupPrompt() { window.__currentlyViewedRef = null; document.getElementById('orderLookupResult').innerHTML = `<div class="p-8 rounded-3xl bg-stone-50 border border-dashed border-stone-200 text-center max-w-xl mx-auto space-y-2"><div class="w-11 h-11 rounded-2xl accent-soft-bg accent-text flex items-center justify-center text-lg mx-auto"><i class="fa-solid fa-shield-halved"></i></div><h3 class="font-extrabold text-sm text-stone-900">${t('lookup_empty_title')}</h3><p class="text-xs text-stone-500">${t('lookup_empty_sub')}</p></div>`; }
       function clearOrderLookup() { window.__currentlyViewedRef = null; window.__lastTrackedOrder = null; document.getElementById('orderSearchRef').value = ''; renderEmptyOrderLookupPrompt(); }
       function buildOrderCard(o) {
@@ -1608,20 +1969,39 @@
         const accInfo = cleanPaymentAccountsText(db.storeProfile.paymentAccountsText, db.pricingCfg.whatsappNumber);
         const destLabel = isPickup ? '🏬 ' + esc(db.storeProfile.storeName) : `🚚 ${esc(o.shippingCity || '')}`;
         const destSub = o.shippingAddress ? esc(o.shippingAddress) : (isPickup ? esc(db.storeProfile.physicalAddress) : 'Estado privado en ruta');
+        const lt = o.latestTicket;
+        const ticketCard = lt ? `
+          <div class="p-3.5 rounded-2xl border ${lt.status==='Rechazado'?'bg-rose-50 border-rose-200 text-rose-900':'bg-violet-50 border-violet-200 text-violet-950'} space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold"><i class="fa-solid fa-arrows-rotate mr-1"></i> Caso <span class="code-font">${esc(lt.ticketId)}</span> (${esc(String(lt.resolutionType||'cambio').toUpperCase())})</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border font-extrabold text-[10px]">${esc(lt.status)}</span>
+            </div>
+            ${lt.shippingNote?`<div class="text-[11px] opacity-90">${esc(lt.shippingNote)}</div>`:''}
+            ${lt.bonoCode?`<div class="p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2"><span>🎟️ Tu bono saldo a favor (360 días): <b class="code-font">${esc(lt.bonoCode)}</b></span><button type="button" onclick="navigator.clipboard?.writeText('${esc(lt.bonoCode)}');showToast('Bono copiado','info')" class="px-2 py-1 rounded bg-white border border-amber-300 font-bold text-[10px]">Copiar</button></div>`:''}
+            ${lt.refundRef?`<div class="text-[11px] font-bold text-emerald-800">💸 Reembolso enviado • Ref: <span class="code-font">${esc(lt.refundRef)}</span></div>`:''}
+            ${lt.rejectionReason?`<div class="text-[11px] font-semibold text-rose-800">Motivo: ${esc(lt.rejectionReason)}</div>`:''}
+          </div>` : '';
+
         return `
           <div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
               <div class="flex flex-wrap items-center gap-2"><span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span><span class="code-font text-stone-600 font-semibold">${esc(o.orderId)}</span></div>
               <div class="flex items-center gap-2"><span class="code-font font-extrabold text-base text-stone-900">${formatCOP(o.totalCop)}</span><button type="button" onclick="downloadOrderReceipt('${o.paymentRef}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]"><i class="fa-solid fa-file-arrow-down mr-1"></i>${t('btn_receipt')}</button><button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">${t('close_btn')}</button></div>
             </div>
+            ${o.creditCode?`<div class="text-[11px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">🎟️ Bono aplicado: <span class="code-font">${esc(o.creditCode)}</span> (-${formatCOP(o.creditAmountCop||0)})</div>`:''}
             ${(o.status==='Cancelado'||o.status==='Devuelto') ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>` : `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${steps.map((s,i)=>`<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i<=actIdx?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${s}</div>`).join('')}</div>`}
+            ${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada del domicilio (resguardada 30 días en tienda).</div>`:''}
+            ${ticketCard}
             ${ps==='Confirmado' ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">${t('pay_confirmed')} ${o.paymentVerifiedAt?`(${esc(o.paymentVerifiedAt)})`:''}</div>` : (ps==='Contra Entrega' ? `<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">${t('pay_cod_note',{amt:formatCOP(o.totalCop)})}</div>` : `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><div class="font-extrabold text-amber-950">${ps==='Rechazado'?t('pay_rejected'):t('pay_pending')}</div><div class="text-[11px] bg-white p-2 rounded-xl border border-amber-200"><b>${t('pay_accounts_lbl')}</b> ${esc(accInfo)}</div>${o.paymentProof?.text?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}<div class="flex gap-2"><input id="trackProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${o.paymentRef}','trackProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold">${t('pay_btn_confirm')}</button></div></div>`)}
             <div class="grid sm:grid-cols-2 gap-3">
               <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1"><div class="font-extrabold">${destLabel}</div><div class="text-stone-600 text-[11px]">${destSub}</div></div>
               <div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-col justify-center">${o.trackingGuide?`<div class="font-bold accent-text">${esc(o.carrier)} • <span class="code-font">${esc(o.trackingGuide)}</span></div>`:`<div class="font-bold text-stone-700">${esc(o.status)}</div>`}</div>
             </div>
             <div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">${(o.items||[]).map(i=>`<div class="flex justify-between"><span>• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div>
-            <div class="flex flex-wrap justify-between items-center gap-2"><button onclick="requestExchangeViaChat('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 font-bold text-xs">${t('req_change')}</button>${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}</div>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <button onclick="openExchangeModal('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl ${o.status==='Entregado'?'bg-white hover:bg-violet-50 border-violet-300 text-violet-900':'bg-stone-100 border-stone-200 text-stone-500'} border font-bold text-xs"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>
+              ${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${o.paymentRef}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}
+            </div>
           </div>`;
       }
       async function lookupOrderByRef(forced) {
@@ -1631,24 +2011,18 @@
 
         box.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Consultando estado...</div>`;
         let found = null;
-        if (window.CloudSync?.fetchOrderTrack) {
-          try { found = await window.CloudSync.fetchOrderTrack(q); } catch (e) {}
-        }
-        if (!found) {
-          found = db.orders.find(o => (o.paymentRef || '').toUpperCase() === q) || null;
-        }
+        if (window.CloudSync?.fetchOrderTrack) { try { found = await window.CloudSync.fetchOrderTrack(q); } catch (e) {} }
+        if (!found) found = db.orders.find(o => (o.paymentRef || '').toUpperCase() === q) || null;
         if (!found) {
           window.__currentlyViewedRef = null; window.__lastTrackedOrder = null;
           box.innerHTML = `<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">${t('no_results')}: <b>${esc(q)}</b></div>`;
           return;
         }
-        window.__lastTrackedOrder = found;
-        window.__currentlyViewedRef = found.paymentRef;
+        window.__lastTrackedOrder = found; window.__currentlyViewedRef = found.paymentRef;
         box.innerHTML = buildOrderCard(found);
       }
       async function cancelPendingOrder(paymentRef) {
-        db = loadDB();
-        const o = findTrackedOrLocalOrder(paymentRef);
+        db = loadDB(); const o = findTrackedOrLocalOrder(paymentRef);
         if (!o || o.status !== 'Pendiente') return;
         o.status = 'Cancelado';
         if (o.stockDeducted && Array.isArray(o.items)) {
@@ -1656,13 +2030,7 @@
           o.stockDeducted = false;
         }
         saveDB();
-        try {
-          if (window.CloudSync?.cancelPendingOrderCustomer) {
-            await window.CloudSync.cancelPendingOrderCustomer(o.orderId, o.paymentRef);
-          }
-        } catch (err) {
-          console.warn('Error cancelando en nube:', err);
-        }
+        try { if (window.CloudSync?.cancelPendingOrderCustomer) await window.CloudSync.cancelPendingOrderCustomer(o.orderId, o.paymentRef); } catch (err) {}
         lookupOrderByRef(o.paymentRef); renderCatalog(); showToast('Pedido cancelado', 'info');
       }
 
@@ -1671,27 +2039,19 @@
       function renderCommunityTrendingList() { document.getElementById('communityTrendingList').innerHTML = (db.demandTrends||[]).filter(t=>t.status!=='Publicado').slice(0,3).map(tr=>`<div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs"><div><b>${esc(tr.title)}</b><div class="text-[11px] text-stone-500">${esc(tr.platform)}</div></div><button onclick="quickVoteTrend('${tr.id}')" class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text border accent-border font-bold text-[11px]">+1</button></div>`).join(''); }
       async function quickVoteTrend(id) {
         db=loadDB(); const tr=db.demandTrends.find(x=>x.id===id);
-        if (tr) {
-          tr.explicitVotes=(tr.explicitVotes||0)+1;
-          saveDB();
-          if (window.CloudSync?.pushTrendAndLead) await window.CloudSync.pushTrendAndLead(tr, null).catch(() => {});
-          renderCommunityTrendingList(); showToast('+1','info');
-        }
+        if (tr) { tr.explicitVotes=(tr.explicitVotes||0)+1; saveDB(); if (window.CloudSync?.pushTrendAndLead) await window.CloudSync.pushTrendAndLead(tr, null).catch(() => {}); renderCommunityTrendingList(); showToast('+1','info'); }
       }
       async function submitConsumerSuggestion() {
         const title = (document.getElementById('sugTitleInp').value||'').trim(); if (!title) { showToast('Escribe qué buscas.','warn'); return; }
         db=loadDB(); const nowObj=new Date(), now=formatNowStamp(nowObj);
         const newLead = {name:(document.getElementById('sugNameInp').value||'').trim()||'Cliente', contact:(document.getElementById('sugContactInp').value||'').trim(), budgetCop:parseInt(document.getElementById('sugBudgetInp').value,10)||0, note:(document.getElementById('sugNoteInp').value||'').trim(), date:now.slice(0,10)};
         const trendObj = { id:'trd-'+Date.now().toString(36), normKey:title.toLowerCase(), title, platform:document.getElementById('sugPlatformInp').value, category:'ropa', explicitVotes:1, searchMisses:0, status:'Pendiente', linkedProductId:null, linkedPriceCop:0, createdAt:now, createdTs:nowObj.getTime(), lastRequestedAt:now, leads:[newLead] };
-        db.demandTrends.push(trendObj);
-        saveDB();
+        db.demandTrends.push(trendObj); saveDB();
         if (window.CloudSync?.pushTrendAndLead) await window.CloudSync.pushTrendAndLead(trendObj, newLead).catch(() => {});
         closeSuggestionModal(); showToast('✓ Encargo enviado','success');
       }
 
-      // ============================================================
-      // MULTI-LANGUAGE CONTEXT-AWARE AI ASSISTANT
-      // ============================================================
+      // AI ASSISTANT
       const SYNONYM_MAP = {
         ropa:['camisa','camiseta','polo','blusa','chaqueta','abrigo','cortaviento','impermeable','prenda','lino','algodon','ropa','vestir','shirt','jacket','tee','apparel','chemise','vetement'],
         calzado:['tenis','zapato','zapatilla','cuero','gamuza','bolso','tote','cartera','morral','maleta','sneaker','shoe','bag','leather','baskets','sac','cuir'],
@@ -1700,13 +2060,12 @@
         accesorios:['termo','botella','agua','gafas','lente','sol','regalo','obsequio','detalle','personalizable','grabado','flask','bottle','gift','lunette','cadeau']
       };
       const CHAT_PHRASES = {
-        es: { emptyBag:'Tu bolsa está vacía por ahora. Recuerda que desde <b>{amt}</b> tienes <b>Envío Gratis</b>:', inBag:'🛍️ En tu bolsa llevas:', freeOk:'<b>¡Ya tienes Envío Gratis!</b>', freeRem:'Te faltan <b>{amt}</b> para Envío Gratis. Complétalo con:', payTitle:'💳 <b>Formas de Pago:</b>', cod:'Contra Entrega', pickupPay:'Pagar al recoger', ret:'🔄 Tienes <b>15 días para cambios</b>. Escribe tu código <b>REF-PAY-XXXXXX</b>.', clubHas:'Tienes un bono activo del <b>-{pct}%</b>.', clubSpins:'Tienes <b>{n} giro(s)</b> en la Ruleta VIP.', clubJoin:'Únete al <b>Club VIP</b> con Google o WhatsApp y gana hasta <b>15% OFF</b>.', under:'💸 Opciones por <b>{amt} o menos</b>:', gifts:'🎁 Podemos agregar empaque regalo (+{amt}). Recomendados:', found:'✨ Opciones disponibles:', fallback:'No encontré coincidencia exacta para "<i>{q}</i>", pero puedes hacer un encargo o ver estos favoritos:' },
-        en: { emptyBag:'Your bag is empty. Free shipping starts at <b>{amt}</b>:', inBag:'🛍️ In your bag:', freeOk:'<b>Free Shipping unlocked!</b>', freeRem:'Add <b>{amt}</b> for Free Shipping with:', payTitle:'💳 <b>Payment Methods:</b>', cod:'Cash on Delivery', pickupPay:'Pay at store pickup', ret:'🔄 <b>15-day exchange policy</b>. Send your <b>REF-PAY-XXXXXX</b> code here.', clubHas:'You have an active <b>-{pct}%</b> bonus.', clubSpins:'You have <b>{n} spin(s)</b> in VIP Roulette.', clubJoin:'Join the <b>VIP Club</b> with Google or WhatsApp to win up to <b>15% OFF</b>.', under:'💸 Options under <b>{amt}</b>:', gifts:'🎁 Gift wrap available (+{amt}). Top gift picks:', found:'✨ Available matches:', fallback:'No exact match for "<i>{q}</i>", try a custom request or check these favorites:' },
-        pt: { emptyBag:'Sua sacola está vazia. Frete grátis acima de <b>{amt}</b>:', inBag:'🛍️ Na sua sacola:', freeOk:'<b>Frete Grátis liberado!</b>', freeRem:'Faltam <b>{amt}</b> para Frete Grátis. Complete com:', payTitle:'💳 <b>Formas de Pagamento:</b>', cod:'Na Entrega', pickupPay:'Pagar na retirada', ret:'🔄 <b>15 dias para trocas</b>. Envie seu código <b>REF-PAY-XXXXXX</b>.', clubHas:'Bônus ativo de <b>-{pct}%</b>.', clubSpins:'Você tem <b>{n} giro(s)</b> na Roleta VIP.', clubJoin:'Entre no <b>Clube VIP</b> pelo Google ou WhatsApp e ganhe até <b>15% OFF</b>.', under:'💸 Opções até <b>{amt}</b>:', gifts:'🎁 Embalagem de presente disponível (+{amt}). Sugestões:', found:'✨ Opções disponíveis:', fallback:'Não achei "<i>{q}</i>", faça uma encomenda ou veja estes favoritos:' },
-        fr: { emptyBag:'Votre panier est vide. Livraison offerte dès <b>{amt}</b> :', inBag:'🛍️ Dans votre panier :', freeOk:'<b>Livraison offerte !</b>', freeRem:'Plus que <b>{amt}</b> pour la livraison offerte avec :', payTitle:'💳 <b>Moyens de Paiement :</b>', cod:'À la livraison', pickupPay:'Payer en boutique', ret:'🔄 <b>Échanges sous 15 jours</b>. Saisissez votre code <b>REF-PAY-XXXXXX</b>.', clubHas:'Bonus actif de <b>-{pct}%</b>.', clubSpins:'Vous avez <b>{n} tour(s)</b> disponibles.', clubJoin:'Rejoignez le <b>Club VIP</b> via Google ou WhatsApp pour gagner jusqu’à <b>-15%</b>.', under:'💸 Options à <b>{amt} ou moins</b> :', gifts:'🎁 Paquet cadeau (+{amt}). Suggestions :', found:'✨ Articles disponibles :', fallback:'Aucun résultat exact pour "<i>{q}</i>". Découvrez ces favoris :' }
+        es: { emptyBag:'Tu bolsa está vacía por ahora. Recuerda que desde <b>{amt}</b> tienes <b>Envío Gratis</b>:', inBag:'🛍️ En tu bolsa llevas:', freeOk:'<b>¡Ya tienes Envío Gratis!</b>', freeRem:'Te faltan <b>{amt}</b> para Envío Gratis. Complétalo con:', payTitle:'💳 <b>Formas de Pago:</b>', cod:'Contra Entrega', pickupPay:'Pagar al recoger', ret:'🔄 <b>Cambios y Garantías:</b> 1er cambio gratis en Pereira/Dosquebradas (15 días). En nacional solo pagas el reenvío si es talla/gusto; si es defecto siempre es gratis. Escribe tu <b>REF-PAY-XXXXXX</b> para abrir el formulario.', clubHas:'Tienes un bono activo del <b>-{pct}%</b>.', clubSpins:'Tienes <b>{n} giro(s)</b> en la Ruleta VIP.', clubJoin:'Únete al <b>Club VIP</b> con Google o WhatsApp y gana hasta <b>15% OFF</b>.', under:'💸 Opciones por <b>{amt} o menos</b>:', gifts:'🎁 Podemos agregar empaque regalo (+{amt}). Recomendados:', found:'✨ Opciones disponibles:', fallback:'No encontré coincidencia exacta para "<i>{q}</i>", pero puedes hacer un encargo o ver estos favoritos:' },
+        en: { emptyBag:'Your bag is empty. Free shipping starts at <b>{amt}</b>:', inBag:'🛍️ In your bag:', freeOk:'<b>Free Shipping unlocked!</b>', freeRem:'Add <b>{amt}</b> for Free Shipping with:', payTitle:'💳 <b>Payment Methods:</b>', cod:'Cash on Delivery', pickupPay:'Pay at store pickup', ret:'🔄 <b>Exchanges & Warranty:</b> Enter your <b>REF-PAY-XXXXXX</b> code to open the structured form.', clubHas:'You have an active <b>-{pct}%</b> bonus.', clubSpins:'You have <b>{n} spin(s)</b> in VIP Roulette.', clubJoin:'Join the <b>VIP Club</b> with Google or WhatsApp to win up to <b>15% OFF</b>.', under:'💸 Options under <b>{amt}</b>:', gifts:'🎁 Gift wrap available (+{amt}). Top gift picks:', found:'✨ Available matches:', fallback:'No exact match for "<i>{q}</i>", try a custom request or check these favorites:' },
+        pt: { emptyBag:'Sua sacola está vazia. Frete grátis acima de <b>{amt}</b>:', inBag:'🛍️ Na sua sacola:', freeOk:'<b>Frete Grátis liberado!</b>', freeRem:'Faltam <b>{amt}</b> para Frete Grátis. Complete com:', payTitle:'💳 <b>Formas de Pagamento:</b>', cod:'Na Entrega', pickupPay:'Pagar na retirada', ret:'🔄 <b>Trocas e Garantias:</b> Digite seu código <b>REF-PAY-XXXXXX</b> para abrir o formulário.', clubHas:'Bônus ativo de <b>-{pct}%</b>.', clubSpins:'Você tem <b>{n} giro(s)</b> na Roleta VIP.', clubJoin:'Entre no <b>Clube VIP</b> pelo Google ou WhatsApp e ganhe até <b>15% OFF</b>.', under:'💸 Opções até <b>{amt}</b>:', gifts:'🎁 Embalagem de presente disponível (+{amt}). Sugestões:', found:'✨ Opções disponíveis:', fallback:'Não achei "<i>{q}</i>", faça uma encomenda ou veja estes favoritos:' },
+        fr: { emptyBag:'Votre panier est vide. Livraison offerte dès <b>{amt}</b> :', inBag:'🛍️ Dans votre panier :', freeOk:'<b>Livraison offerte !</b>', freeRem:'Plus que <b>{amt}</b> pour la livraison offerte avec :', payTitle:'💳 <b>Moyens de Paiement :</b>', cod:'À la livraison', pickupPay:'Payer en boutique', ret:'🔄 <b>Échanges et Garanties :</b> Saisissez votre <b>REF-PAY-XXXXXX</b> pour ouvrir le formulaire.', clubHas:'Bonus actif de <b>-{pct}%</b>.', clubSpins:'Vous avez <b>{n} tour(s)</b> disponibles.', clubJoin:'Rejoignez le <b>Club VIP</b> via Google ou WhatsApp pour gagner jusqu’à <b>-15%</b>.', under:'💸 Options à <b>{amt} ou moins</b> :', gifts:'🎁 Paquet cadeau (+{amt}). Suggestions :', found:'✨ Articles disponibles :', fallback:'Aucun résultat exact pour "<i>{q}</i>". Découvrez ces favoris :' }
       };
 
-      function normText(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim(); }
       function tokenize(s) {
         const stop = new Set(['el','la','los','las','un','una','de','del','en','y','o','para','por','con','que','me','mi','es','hay','tiene','quiero','busco','hola','the','and','for','with','you','are','have','what','want','need']);
         return normText(s).split(' ').filter(w => w.length >= 2 && !stop.has(w)).map(w => w.length > 4 && w.endsWith('s') ? w.slice(0,-1) : w);
@@ -1731,6 +2090,7 @@
           return { p, score };
         }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score).map(x => x.p);
       }
+
       function renderBotProductCards(items) {
         if (!items.length) return '';
         lastBotProductId = items[0].id;
@@ -1740,15 +2100,22 @@
           return `<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2"><div onclick="openProductQuickView('${p.id}')" class="cursor-pointer min-w-0 flex-1"><div class="font-bold text-stone-900 truncate">${esc(loc.name)}</div><div class="text-[10px] text-stone-500">${st>0?`${st} uds`:t('sold_out')} • ${(p.variantsPrimary||[]).slice(0,3).join(', ')}</div><div class="code-font font-extrabold accent-text">${formatCOP(pr.unitSale)}</div></div><div class="flex flex-col gap-1 shrink-0"><button type="button" onclick="openProductQuickView('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[10px] text-stone-800">${t('qv_price_lbl').split(' ')[0]}</button>${st>0?`<button type="button" onclick="botQuickAdd('${p.id}','${esc(v0+' • '+sw0).replace(/'/g,'')}')" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[10px]">+ ${t('nav_bag')}</button>`:''}</div></div>`;
         }).join('')}</div>`;
       }
+
       function botQuickAdd(prodId, variantStr) {
         addToCart(prodId, variantStr, '');
         const ctx = getLiveStoreContext();
         addChatBubble('ai', ctx.freeRem === 0 ? `✓ ${t('free_ship_unlocked')}` : `✓ <b>${formatCOP(ctx.fin.subtotal)}</b> (${t('free_ship_rem',{amt:formatCOP(ctx.freeRem)})})`);
         renderChatChips();
       }
+
       function buildGreetingMsg() {
         const ctx = getLiveStoreContext();
-        const hello = { es:`¡Hola${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! Soy <b>Sofía</b> de <b>${esc(ctx.sp.storeName)}</b> ✨.`, en:`Hi${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! I’m <b>Sofía</b> from <b>${esc(ctx.sp.storeName)}</b> ✨.`, pt:`Olá${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! Sou a <b>Sofía</b> da <b>${esc(ctx.sp.storeName)}</b> ✨.`, fr:`Bonjour${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''} ! Je suis <b>Sofía</b> de <b>${esc(ctx.sp.storeName)}</b> ✨.` }[session.lang];
+        const hello = {
+          es:`¡Hola${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! Soy <b>Sofía</b> de <b>${esc(ctx.sp.storeName)}</b> ✨.`,
+          en:`Hi${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! I’m <b>Sofía</b> from <b>${esc(ctx.sp.storeName)}</b> ✨.`,
+          pt:`Olá${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! Sou a <b>Sofía</b> da <b>${esc(ctx.sp.storeName)}</b> ✨.`,
+          fr:`Bonjour${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''} ! Je suis <b>Sofía</b> de <b>${esc(ctx.sp.storeName)}</b> ✨.`
+        }[session.lang];
         if (ctx.fin.items.length > 0) return `${hello}<br>🛍️ <b>${ctx.fin.items.reduce((a,i)=>a+i.qty,0)}</b> (${formatCOP(ctx.fin.subtotal)})`;
         if (ctx.focusedProd) return `${hello}<br>✨ <b>${esc(pLoc(ctx.focusedProd).name)}</b>`;
         return `${hello} ${t('hero_sub').split('.')[0]}.`;
@@ -1768,14 +2135,11 @@
           }
           if (!ord) ord = db.orders.find(o => (o.paymentRef||'').toUpperCase() === code || (o.orderId||'').toUpperCase() === code);
           if (!ord) return `${t('no_results')}: <b>${esc(code)}</b>.`;
-          if (/(cambio|talla|garantia|devolu|exchange|troca|retour)/.test(low)) {
-            const now = new Date(), tId = 'CAM-' + Math.floor(100000 + Math.random() * 899999);
-            const newTicket = { ticketId:tId, paymentRef:ord.paymentRef, orderId:ord.orderId, type:'Cambio / Garantía', reason:rawTxt, status:'Abierto', createdAt:formatNowStamp(now), createdTs:now.getTime() };
-            db.tickets.push(newTicket); saveDB();
-            if (window.CloudSync?.pushTicket) window.CloudSync.pushTicket(newTicket).catch(() => {});
-            return `✅ <b>${tId}</b> (${esc(ord.paymentRef)}) — Envía también tu mensaje a WhatsApp si necesitas prioridad.`;
+          window.__lastTrackedOrder = ord;
+          if (/(cambio|talla|garantia|devolu|reembols|bono|exchange|troca|retour)/.test(low)) {
+            return `🔄 Para gestionar el cambio, garantía, bono o reembolso de <b>${esc(ord.paymentRef)}</b>, abre el formulario completo:<div class="pt-1.5"><button type="button" onclick="toggleHumanChat(false);openExchangeModal('${esc(ord.paymentRef)}')" class="w-full py-2 px-3 rounded-xl accent-bg text-white font-bold text-xs">Abrir Formulario de Cambio / Garantía</button></div>`;
           }
-          return `📦 <b>${esc(ord.orderId)}</b> (${esc(ord.paymentRef)})<br>• ${esc(ord.status)} • ${esc(ord.paymentStatus||'Por Verificar')}<br>• ${esc(ord.shippingCity)}${ord.trackingGuide?`<br>• ${esc(ord.carrier)}: <b class="code-font">${esc(ord.trackingGuide)}</b>`:''}`;
+          return `📦 <b>${esc(ord.orderId)}</b> (${esc(ord.paymentRef)})<br>• ${esc(ord.status)} • ${esc(ord.paymentStatus||'Por Verificar')}<br>• ${esc(ord.shippingCity)}${ord.trackingGuide?`<br>• ${esc(ord.carrier)}: <b class="code-font">${esc(ord.trackingGuide)}</b>`:''}${ord.latestTicket?`<br>• Caso ${esc(ord.latestTicket.ticketId)}: <b>${esc(ord.latestTicket.status)}</b>`:''}`;
         }
 
         if (/(bolsa|carrito|llevo|cuanto falta|envio gratis|free ship|bag|cart|sacola|panier)/.test(low)) {
@@ -1809,8 +2173,8 @@
           const acc = cleanPaymentAccountsText(ctx.sp.paymentAccountsText, ctx.c.whatsappNumber);
           return `${cp.payTitle}<br>• ${esc(acc)}<br>${ctx.sp.allowCOD!==false?`• ${cp.cod} (+${formatCOP(ctx.c.codFeeCop||5000)})<br>`:''}${ctx.sp.allowPickup!==false?`• ${cp.pickupPay}`:''}`;
         }
-        if (/(cambio|devolucion|garantia|return|exchange|troca|retour)/.test(low)) { switchChatAgent('support', true); return cp.ret; }
-        if (/(club|ruleta|descuento|bono|promocion|oferta|sale|discount|promo)/.test(low)) {
+        if (/(cambio|devolucion|garantia|reembolso|bono|return|exchange|troca|retour)/.test(low)) { switchChatAgent('support', true); return cp.ret; }
+        if (/(club|ruleta|descuento|promocion|oferta|sale|discount|promo)/.test(low)) {
           const promos = ctx.activeProds.filter(p => (p.promoPct||0) > 0);
           const uMsg = ctx.u ? (ctx.u.activeDiscountPct>0 ? cp.clubHas.replace('{pct}',ctx.u.activeDiscountPct) : cp.clubSpins.replace('{n}',ctx.u.spinsAvailable||0)) : cp.clubJoin;
           return `🎁 ${uMsg}` + (promos.length ? renderBotProductCards(promos) : '');
@@ -1881,7 +2245,7 @@
         if (box) box.innerHTML = window.__chips.map((c,i)=>`<button type="button" onclick="useChip(${i})" class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[11px] font-semibold text-stone-700 shrink-0">${esc(c.lbl)}</button>`).join('');
       }
       function useChip(i) { const c=window.__chips?.[i]; if(!c) return; document.getElementById('humanChatInput').value=c.q; sendHumanChatMsg(); }
-      function requestExchangeViaChat(ref) { openHumanChat('support'); document.getElementById('humanChatInput').value = `Cambio de talla para ${ref}`; sendHumanChatMsg(); }
+      function requestExchangeViaChat(ref) { openExchangeModal(ref); }
       function addChatBubble(who, html) {
         const box=document.getElementById('humanChatMessages');
         const row=document.createElement('div');
@@ -1922,7 +2286,8 @@
         switchView, changeLanguage, selectCategory, onSortChange, reportPaymentProof, scrollToCatalog, downloadOrderReceipt,
         onConsumerSearchFocus, clearConsumerSearch, onConsumerSearchInput,
         pickCardSwatch, openProductQuickView, selectQvPrimary, selectQvSwatch, selectQvPhoto, toggleQvSizeChart, closeProductQuickView,
-        addToCart, changeCartQty, setDeliveryMode, toggleCartExtras, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder, closeOrderConfirmedAndTrack,
+        addToCart, changeCartQty, applyStoreCreditCode, removeStoreCredit, setDeliveryMode, toggleCartExtras, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder, closeOrderConfirmedAndTrack,
+        openExchangeModal, closeExchangeModal, setExchangeReasonType, setExchangeResolution, setExchangeDelivery, updateExchangeSummary, handleExchangePhotoSelect, clearExchangePhoto, submitExchangeRequest,
         toggleAuthModal, googleSignInClub, submitClubJoin, verifyClubOtpCode, resetClubJoinStep, socialSignIn, signOutCustomer, spinRoulette,
         lookupOrderByRef, clearOrderLookup, cancelPendingOrder,
         openSuggestionModal, closeSuggestionModal, quickVoteTrend, submitConsumerSuggestion,
