@@ -1199,6 +1199,10 @@ function saveDB() {
       function markOrderPickedUpFromStore(orderId) {
         const o = db.orders.find(x => x.orderId === orderId);
         if (!o || !activeCourier) return;
+        if (!isCodOrder(o) && o.paymentStatus !== 'Confirmado') {
+          showToast('🔒 Pago anticipado sin confirmar en tienda. No se puede despachar aún.', 'warn');
+          return;
+        }
         (o.items || []).forEach(it => { it.picked = true; });
         if (!o.carrier || o.deliveryType === 'local') {
           o.carrier = o.deliveryType === 'local' ? 'Domiciliario Propio Tienda' : (o.carrier || 'Coordinadora');
@@ -1315,9 +1319,15 @@ function saveDB() {
                     🖐️ Alistando
                   </button>
                 ` : ''}
-                <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3.5 px-4 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-box-open"></i> Recogido en Tienda • Salir
-                </button>
+                ${(!cod && o.paymentStatus !== 'Confirmado') ? `
+                  <button disabled class="flex-1 py-3.5 px-4 rounded-2xl bg-stone-200 text-stone-500 font-extrabold text-xs flex items-center justify-center gap-2 cursor-not-allowed">
+                    <i class="fa-solid fa-lock"></i> Esperando Confirmación de Pago en Tienda
+                  </button>
+                ` : `
+                  <button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3.5 px-4 rounded-2xl brand-bg text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-box-open"></i> Recogido en Tienda • Salir
+                  </button>
+                `}
               </div>
             </div>
           `;
