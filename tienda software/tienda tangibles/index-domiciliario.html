@@ -988,12 +988,48 @@
 
         const mySets = settlements.filter(s => s.courierUid===uid || s.courierUser===courierUser()).sort((a,b)=>(b.createdTs||0)-(a.createdTs||0));
         const myPendingSets = mySets.filter(s => s.status==='Por Confirmar');
-        const myRejectedSets = mySets.filter(s => s.status==='Rechazado').slice(0,2);
+
+        const isUnresolvedRejection = (s) => {
+          if (s.status !== 'Rechazado') return false;
+          const hasPendOrd = (s.orderIds || []).some(oid => {
+            const ord = db.orders.find(x => x.orderId === oid);
+            return ord && !ord.codSettledToStore && ord.codSettlementStatus !== 'Por Confirmar';
+          });
+          const hasPendTk = (s.ticketIds || []).some(tid => {
+            const tk = (db.tickets || []).find(x => x.ticketId === tid);
+            return tk && !tk.freightSettledToStore && tk.freightSettlementStatus !== 'Por Confirmar';
+          });
+          return hasPendOrd || hasPendTk;
+        };
+        const myRejectedSets = mySets.filter(isUnresolvedRejection);
+
         const myCarrierDrops = db.orders.filter(o => isNationalLike(o) && (o.carrierDroppedByUid===uid || o.carrierDroppedByName===activeCourier.name));
         const myRet = (db.tickets||[]).filter(t => t.returnedByUid===uid || t.returnedBy===activeCourier.name).length;
 
+        const closedSets = mySets.filter(s => s.status !== 'Por Confirmar' && !isUnresolvedRejection(s)).slice(0, 8);
+        const closedSetsHtml = closedSets.length ? `
+          <div class="p-3.5 rounded-3xl bg-white border border-stone-200 space-y-2 text-xs">
+            <div class="font-extrabold text-stone-700 text-[11px] uppercase tracking-wider">Historial de Cierres en Caja</div>
+            <div class="space-y-1.5">
+              ${closedSets.map(s => {
+                const isOk = s.status === 'Confirmado';
+                return `<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-0.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="code-font font-bold text-stone-800">${esc(s.settlementId)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOk?'bg-emerald-100 text-emerald-800':'bg-stone-200 text-stone-700'}">${isOk?'✅ Confirmado':'ℹ️ Diferencia ya corregida'}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-stone-500">
+                    <span>${esc(s.confirmedAt || s.createdAt)}</span>
+                    <b class="code-font text-stone-900">${formatCOP(isOk?(s.actualReceivedCop ?? s.totalCop):s.totalCop)}</b>
+                  </div>
+                  ${s.diffNote?`<div class="text-[11px] text-stone-600">📝 Nota caja: ${esc(s.diffNote)}</div>`:''}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>` : '';
+
         document.getElementById('walletSummaryBox').innerHTML=`
-          ${myRejectedSets.map(s=>`<div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 space-y-1"><b>❌ Diferencia en cierre ${esc(s.settlementId)} (${formatCOP(s.totalCop)})</b><div>Caja reportó: ${esc(s.diffNote||'Revisar conteo')}. Los cobros volvieron a tu bolsillo.</div></div>`).join('')}
+          ${myRejectedSets.map(s=>`<div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 space-y-1"><b>❌ Diferencia en cierre ${esc(s.settlementId)} (${formatCOP(s.totalCop)})</b><div>Caja reportó: ${esc(s.diffNote||'Revisar conteo')}. Los cobros volvieron a tu bolsillo para que los reenvíes.</div></div>`).join('')}
           ${myPendingSets.map(s=>`<div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-xs text-amber-950 space-y-1"><div class="flex justify-between"><b>⏳ Esperando confirmación en Caja</b><span class="code-font font-bold">${esc(s.settlementId)}</span></div><div>Declaraste entregar <b>${formatCOP(s.totalCop)}</b> (${(s.orderIds||[]).length} pedido(s)${(s.ticketIds||[]).length?` + ${(s.ticketIds||[]).length} flete(s)`:''}). El asesor/admin debe confirmar recibo.</div></div>`).join('')}
           <div class="p-4 rounded-3xl ${pocketCash>0?'bg-amber-50 border-2 border-amber-400':'bg-white border'} shadow-sm space-y-3">
             <div class="flex justify-between items-center text-[11px] font-bold text-stone-500"><span>👤 <b>${esc(activeCourier.name)}</b></span><span>Efectivo por entregar</span></div>
@@ -1004,10 +1040,20 @@
             <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Locales Hoy</span><span class="text-xl font-extrabold text-emerald-700">${myDel.filter(o=>String(o.deliveredAt||'').startsWith(today)).length}</span><span class="block text-[10px] text-stone-400">Tot: ${myDel.length}</span></div>
             <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Oficinas Nac.</span><span class="text-xl font-extrabold text-indigo-700">${myCarrierDrops.filter(o=>String(o.carrierDroppedAt||'').startsWith(today)).length}</span><span class="block text-[10px] text-stone-400">Tot: ${myCarrierDrops.length}</span></div>
             <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Cambios</span><span class="text-xl font-extrabold brand-text">${myRet}</span></div>
-          </div>`;
+          </div>
+          ${closedSetsHtml}`;
 
-        const mergedHist = [...myDel.map(o=>({id:o.orderId,sub:`${o.customerName} • ${resolveEffectiveAddress(o)}`,amt:o.totalCop,icon:'📷',ts:o.deliveredAt||o.createdAt})), ...myCarrierDrops.map(o=>({id:o.orderId,sub:`Radicado ${o.carrier} (${o.trackingGuide})`,amt:o.totalCop,icon:'🧾',ts:o.carrierDroppedAt||o.createdAt}))].sort((a,b)=>parseDateMs(b.ts)-parseDateMs(a.ts)).filter(h=>!q||`${h.id} ${h.sub}`.toLowerCase().includes(q)).slice(0,12);
-        document.getElementById('completedHistoryList').innerHTML=mergedHist.map(h=>`<div class="p-3 rounded-2xl bg-white border flex justify-between items-center text-xs"><div class="min-w-0"><b class="code-font">${esc(h.id)}</b> <span>${h.icon}</span><div class="text-stone-600 truncate">${esc(h.sub)}</div></div><span class="code-font font-extrabold shrink-0">${formatCOP(h.amt)}</span></div>`).join('')||`<div class="p-6 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin entregas aún.</div>`;
+        const mergedHist = [
+          ...myDel.map(o => {
+            const cashBadge = (o.codCashInPocketCop||0) > 0
+              ? (o.codSettledToStore ? '🏦 En caja' : (o.codSettlementStatus === 'Por Confirmar' ? '⏳ Por confirmar' : '💵 En bolsillo'))
+              : (o.paymentStatus === 'Por Verificar (QR Puerta)' ? '📱 QR puerta' : '✅ Pagado');
+            return { id:o.orderId, sub:`${o.customerName} • ${resolveEffectiveAddress(o)}`, badge:cashBadge, amt:o.totalCop, icon:'📷', ts:o.deliveredAt||o.createdAt };
+          }),
+          ...myCarrierDrops.map(o => ({ id:o.orderId, sub:`Radicado ${o.carrier} (${o.trackingGuide})`, badge:'🚚 Radicado', amt:o.totalCop, icon:'🧾', ts:o.carrierDroppedAt||o.createdAt }))
+        ].sort((a,b)=>parseDateMs(b.ts)-parseDateMs(a.ts)).filter(h=>!q||`${h.id} ${h.sub}`.toLowerCase().includes(q)).slice(0,12);
+
+        document.getElementById('completedHistoryList').innerHTML=mergedHist.map(h=>`<div class="p-3 rounded-2xl bg-white border flex justify-between items-center gap-2 text-xs"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><b class="code-font">${esc(h.id)}</b><span>${h.icon}</span><span class="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-bold text-stone-700">${esc(h.badge)}</span></div><div class="text-stone-600 truncate">${esc(h.sub)}</div></div><span class="code-font font-extrabold shrink-0">${formatCOP(h.amt)}</span></div>`).join('')||`<div class="p-6 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin entregas aún.</div>`;
       }
 
       applyBrandTheme();
