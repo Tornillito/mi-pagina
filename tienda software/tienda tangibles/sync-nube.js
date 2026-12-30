@@ -12,10 +12,21 @@
   };
 
   if (typeof firebase === 'undefined') return;
-  if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-  const auth = firebase.auth();
-  const rtdb = firebase.database();
+  const isDomiApp = /domiciliario/i.test(location.pathname);
+  const isStaffPanel = /panel-staff/i.test(location.pathname);
+  const isStaffApp = isDomiApp || isStaffPanel;
+  const fbAppName = isDomiApp ? 'mshop_domi' : (isStaffPanel ? 'mshop_staff' : '[DEFAULT]');
+
+  let fbApp = null;
+  if (fbAppName === '[DEFAULT]') {
+    fbApp = (firebase.apps && firebase.apps.find(a => a.name === '[DEFAULT]')) || firebase.initializeApp(firebaseConfig);
+  } else {
+    fbApp = (firebase.apps && firebase.apps.find(a => a.name === fbAppName)) || firebase.initializeApp(firebaseConfig, fbAppName);
+  }
+
+  const auth = fbApp.auth();
+  const rtdb = fbApp.database();
   const rootRef = rtdb.ref('tienda_v3');
 
   const DB_KEY = 'tienda_fisica_shared_db_v3';
@@ -32,7 +43,6 @@
   const EVIDENCE_RETENTION_DAYS = 30;
   const CREDIT_VALID_DAYS = 360;
 
-  const isStaffApp = /panel-staff|domiciliario/i.test(location.pathname);
   let activeUid = null;
   let activeStaffProfile = null;
   let privateListenersAttached = false;
@@ -446,7 +456,6 @@
     });
   }
 
-  // Shared WebP/JPEG multi-step optimizer
   async function optimizeImageFile(file, opts = {}) {
     if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Archivo de imagen no válido');
     const maxEdge = opts.maxEdge || 640;
@@ -642,7 +651,6 @@
       }
     },
 
-    // ATOMIC CLAIM / RELEASE FOR COURIERS
     claimOrderAtomic: async function (orderId, courier) {
       const ref = rootRef.child('orders/' + encodeKey(orderId));
       let conflictName = '';
@@ -730,7 +738,6 @@
       return { ok: res.committed };
     },
 
-    // DOUBLE-CONFIRMED COD CASH & RETURN-FREIGHT SETTLEMENTS
     submitCodSettlement: async function (settlementObj, orderIds, ticketIds = []) {
       const sid = encodeKey(settlementObj.settlementId);
       const updates = {};
@@ -749,6 +756,9 @@
     },
 
     resolveCodSettlement: async function (settlementObj, action, { staffUid, staffName, actualReceivedCop, diffNote }) {
+      if (!auth.currentUser || !activeStaffProfile || auth.currentUser.uid !== activeStaffProfile.uid) {
+        throw new Error('Sesión desactualizada. Recarga e inicia sesión nuevamente.');
+      }
       const sid = encodeKey(settlementObj.settlementId);
       const stamp = formatNowStamp();
       const confirmed = action === 'confirm';
@@ -857,12 +867,10 @@
       await rootRef.update(updates);
     },
 
-    // ATOMIC STOCK TRANSACTION + ORDER CREATION FROM CUSTOMER
     pushOrderFromCustomer: async function (fullOrder, updatedProducts, redeemedCreditCode) {
       const uid = await ensureAuthUid();
       fullOrder.ownerUid = uid;
 
-      // Agrupar cantidades solicitadas por (productId, variant)
       const byPid = {};
       (fullOrder.items || []).forEach(it => {
         if (!byPid[it.productId]) byPid[it.productId] = { name: it.name, totalQty: 0, byVariant: {} };
@@ -873,7 +881,6 @@
         byPid[it.productId].byVariant[vKey] = (byPid[it.productId].byVariant[vKey] || 0) + q;
       });
 
-      // Paso 1: Pre-verificación rápida en RTDB para evitar transacciones parciales
       const cloudSnaps = {};
       for (const [pid, req] of Object.entries(byPid)) {
         const snap = await rootRef.child('public/products/' + encodeKey(pid)).once('value');
@@ -892,7 +899,6 @@
         }
       }
 
-      // Paso 2: Transacciones atómicas de descuento por variante y stock total
       for (const [pid, req] of Object.entries(byPid)) {
         const pData = cloudSnaps[pid];
         if (!pData) continue;
@@ -922,7 +928,6 @@
         }
       }
 
-      // Paso 3: Guardar orden, tracker público, bono y anexo atómicamente
       const updates = {};
       updates['orders/' + encodeKey(fullOrder.orderId)] = cleanForFirebase(fullOrder);
       updates['orderTrack/' + encodeKey(fullOrder.paymentRef)] = sanitizeOrderForPublicTrack(fullOrder, uid);
@@ -971,7 +976,6 @@
       await rootRef.update(updates);
     },
 
-    // EVIDENCE PHOTOS (LAZY LOADED, 30-DAY RETENTION)
     uploadEvidencePhoto: async function ({ photoKey, kind, refId, orderId, paymentRef, label, dataUrl, mime, bytes, width, height, expiresAt, uploadedByName }) {
       const uid = await ensureAuthUid();
       const uploadedAt = formatNowStamp();
@@ -1032,7 +1036,6 @@
       return { count, freedBytes };
     },
 
-    // CUSTOMER EXCHANGE / WARRANTY / REFUND REQUESTS
     submitTicketRequest: async function (reqObj, evidenceOpt) {
       const uid = await ensureAuthUid();
       reqObj.ownerUid = uid;
@@ -1126,7 +1129,6 @@
         'public/pricingPublic': pub,
         'private/adminConfig': cleanForFirebase({ whatsappWebhookUrl: cfg.whatsappWebhookUrl || '' })
       };
-      // Actualiza únicamente salePrice/regularSale de cada producto sin re-subir imágenes
       (updatedProducts || []).forEach(p => {
         const encId = encodeKey(p.id);
         if (typeof p.salePrice === 'number') updates[`public/products/${encId}/salePrice`] = p.salePrice;
