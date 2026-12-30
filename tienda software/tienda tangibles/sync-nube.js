@@ -24,6 +24,10 @@
   const TICKET_REQS_KEY = 'tienda_fisica_ticket_reqs_v3';
   const CREDITS_KEY = 'tienda_fisica_credits_v3';
   const EVIDENCE_IDX_KEY = 'tienda_fisica_evidence_idx_v3';
+  const ROSTER_KEY = 'tienda_fisica_courier_roster_v3';
+  const SETTLEMENTS_KEY = 'tienda_fisica_settlements_v3';
+  const CASH_LEDGER_KEY = 'tienda_fisica_cash_ledger_v3';
+  const STOCK_MOVES_KEY = 'tienda_fisica_stock_moves_v3';
 
   const EVIDENCE_RETENTION_DAYS = 30;
   const CREDIT_VALID_DAYS = 360;
@@ -38,6 +42,11 @@
   const encodeKey = (k) => encodeURIComponent(String(k)).replace(/\./g, '%2E');
   const decodeKey = (k) => { try { return decodeURIComponent(String(k)); } catch (e) { return String(k); } };
   const cleanForFirebase = (obj) => JSON.parse(JSON.stringify(obj));
+
+  function formatNowStamp(d = new Date()) {
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
 
   function cleanPaymentAccountsText(raw, wa) {
     let s = String(raw || '').trim();
@@ -84,6 +93,7 @@
   function readLocalDb() {
     try { return JSON.parse(localStorage.getItem(DB_KEY) || '{}'); } catch (e) { return {}; }
   }
+
   function writeLocalDb(patch) {
     const cur = readLocalDb();
     const next = Object.assign({}, cur, patch);
@@ -96,6 +106,7 @@
       notifyLocalStorageUpdate(DB_KEY);
     }
   }
+
   function writeLocalAux(key, value) {
     const json = JSON.stringify(value);
     if (localStorage.getItem(key) !== json) {
@@ -175,6 +186,54 @@
     customerListener = { ref, handler };
   }
 
+  async function ensureSelfRosterEntry(uid, prof) {
+    if (!uid || !prof) return;
+    try {
+      const ref = rootRef.child('private/courierRoster/' + uid);
+      const snap = await ref.once('value');
+      if (!snap.exists()) {
+        await ref.set(cleanForFirebase({
+          uid,
+          user: prof.user || '',
+          name: prof.name || 'Colaborador',
+          role: prof.role || 'DOMI',
+          active: prof.active === true,
+          shiftStatus: 'active',
+          shiftNote: 'Disponible',
+          updatedAt: formatNowStamp()
+        }));
+      }
+    } catch (e) {}
+  }
+
+  async function syncRosterFromStaffDirectory(staffList) {
+    if (!activeStaffProfile || activeStaffProfile.role !== 'ADMIN') return;
+    try {
+      const snap = await rootRef.child('private/courierRoster').once('value');
+      const cur = snap.val() || {};
+      const updates = {};
+      let hasChanges = false;
+      (staffList || []).forEach(s => {
+        if (!s || !s.uid) return;
+        const ex = cur[s.uid];
+        if (!ex || ex.name !== s.name || ex.role !== s.role || ex.active !== s.active || ex.user !== s.user) {
+          updates[s.uid] = cleanForFirebase({
+            uid: s.uid,
+            user: s.user || '',
+            name: s.name || '',
+            role: s.role || 'AUX',
+            active: s.active === true,
+            shiftStatus: ex?.shiftStatus || 'active',
+            shiftNote: ex?.shiftNote || 'Disponible',
+            updatedAt: ex?.updatedAt || formatNowStamp()
+          });
+          hasChanges = true;
+        }
+      });
+      if (hasChanges) await rootRef.child('private/courierRoster').update(updates);
+    } catch (e) {}
+  }
+
   function attachPrivateStaffListeners(role) {
     if (privateListenersAttached) return;
     privateListenersAttached = true;
@@ -197,6 +256,14 @@
       const val = snap.val();
       if (val) writeLocalAux(TALENT_KEY, val);
     });
+    listen(rootRef.child('private/courierRoster'), (snap) => {
+      const val = snap.val();
+      writeLocalAux(ROSTER_KEY, val ? Object.values(val) : []);
+    });
+    listen(rootRef.child('private/codSettlements'), (snap) => {
+      const val = snap.val();
+      writeLocalAux(SETTLEMENTS_KEY, val ? Object.values(val) : []);
+    });
 
     if (role === 'ADMIN' || role === 'AUX') {
       listen(rootRef.child('ticketRequests'), (snap) => {
@@ -205,13 +272,20 @@
       });
       listen(rootRef.child('private/storeCredits'), (snap) => {
         const val = snap.val();
-        const list = val ? Object.values(val) : [];
-        writeLocalAux(CREDITS_KEY, list);
+        writeLocalAux(CREDITS_KEY, val ? Object.values(val) : []);
       });
       listen(rootRef.child('private/evidenceIndex'), (snap) => {
         const val = snap.val();
         const list = val ? Object.entries(val).map(([photoKey, item]) => Object.assign({ photoKey: decodeKey(photoKey) }, item)) : [];
         writeLocalAux(EVIDENCE_IDX_KEY, list);
+      });
+      listen(rootRef.child('private/cashLedger'), (snap) => {
+        const val = snap.val();
+        writeLocalAux(CASH_LEDGER_KEY, val ? Object.values(val) : []);
+      });
+      listen(rootRef.child('private/stockMoves'), (snap) => {
+        const val = snap.val();
+        writeLocalAux(STOCK_MOVES_KEY, val ? Object.values(val) : []);
       });
       listen(rootRef.child('private/productCosts'), (snap) => {
         const costsRaw = snap.val() || {};
@@ -244,6 +318,7 @@
         if (val) {
           const list = Object.entries(val).map(([uid, item]) => Object.assign({ uid }, item));
           writeLocalAux(STAFF_KEY, list);
+          syncRosterFromStaffDirectory(list);
         }
       });
     }
@@ -284,6 +359,7 @@
       if (prof && prof.active === true) {
         activeStaffProfile = Object.assign({ uid: user.uid }, prof);
         attachPrivateStaffListeners(prof.role);
+        ensureSelfRosterEntry(user.uid, activeStaffProfile);
         window.dispatchEvent(new CustomEvent('cloudsync:staffAuth', { detail: { user: activeStaffProfile } }));
       } else {
         activeStaffProfile = null;
@@ -322,12 +398,21 @@
       carrier: o.carrier || '',
       trackingGuide: o.trackingGuide || '',
       status: o.status || 'Pendiente',
+      packedReady: !!o.packedReady,
       totalCop: o.totalCop || 0,
       discountCop: o.discountCop || 0,
       creditCode: o.creditCode || '',
       creditAmountCop: o.creditAmountCop || 0,
+      isLayaway: !!o.isLayaway,
+      paidCop: typeof o.paidCop === 'number' ? o.paidCop : (o.paymentStatus === 'Confirmado' ? (o.totalCop || 0) : 0),
+      balanceCop: typeof o.balanceCop === 'number' ? o.balanceCop : 0,
+      bundledWithOrderId: o.bundledWithOrderId || '',
+      bundledWithRef: o.bundledWithRef || '',
+      bundledRefs: o.bundledRefs || null,
       exchangeCount: o.exchangeCount || 0,
       hasDeliveryPhoto: !!o.deliveryPhotoKey,
+      hasCarrierReceiptPhoto: !!o.carrierReceiptPhotoKey,
+      activeIncidentText: o.activeIncident?.text || '',
       latestTicket: o.latestTicket || null,
       items: (o.items || []).map(i => ({
         productId: i.productId || '',
@@ -340,7 +425,7 @@
     });
   }
 
-  // Shared WebP/JPEG multi-step optimizer (catalog + warranties + delivery proofs)
+  // Shared WebP/JPEG multi-step optimizer
   async function optimizeImageFile(file, opts = {}) {
     if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Archivo de imagen no válido');
     const maxEdge = opts.maxEdge || 640;
@@ -397,11 +482,6 @@
     return Object.assign(res, { origBytes, savingPct });
   }
 
-  function formatNowStamp(d = new Date()) {
-    const p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
-
   window.CloudSync = {
     EVIDENCE_RETENTION_DAYS,
     CREDIT_VALID_DAYS,
@@ -444,6 +524,7 @@
         }
         activeStaffProfile = Object.assign({ uid: cred.user.uid }, prof);
         attachPrivateStaffListeners(prof.role);
+        await ensureSelfRosterEntry(cred.user.uid, activeStaffProfile);
         return { ok: true, staff: activeStaffProfile };
       } catch (err) {
         return { ok: false, error: 'Usuario/correo o contraseña incorrectos.' };
@@ -453,14 +534,9 @@
     signOutStaff: async function () {
       detachAllListeners();
       activeStaffProfile = null;
-      try {
-        localStorage.removeItem(DB_KEY);
-        localStorage.removeItem(STAFF_KEY);
-        localStorage.removeItem(TALENT_KEY);
-        localStorage.removeItem(TICKET_REQS_KEY);
-        localStorage.removeItem(CREDITS_KEY);
-        localStorage.removeItem(EVIDENCE_IDX_KEY);
-      } catch (e) {}
+      [DB_KEY, STAFF_KEY, TALENT_KEY, TICKET_REQS_KEY, CREDITS_KEY, EVIDENCE_IDX_KEY, ROSTER_KEY, SETTLEMENTS_KEY, CASH_LEDGER_KEY, STOCK_MOVES_KEY].forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
       await auth.signOut();
       attachPublicListeners();
     },
@@ -475,13 +551,13 @@
       try {
         const res = await helperApp.auth().createUserWithEmailAndPassword(cleanEmail, password);
         const newUid = res.user.uid;
-        await rootRef.child('staffDirectory/' + newUid).set({
-          user: user.trim().toLowerCase(),
-          email: cleanEmail,
-          name: name.trim(),
-          role: role || 'AUX',
-          active: true
-        });
+        const cleanUser = user.trim().toLowerCase();
+        const cleanName = name.trim();
+        const cleanRole = role || 'AUX';
+        const updates = {};
+        updates['staffDirectory/' + newUid] = { user: cleanUser, email: cleanEmail, name: cleanName, role: cleanRole, active: true };
+        updates['private/courierRoster/' + newUid] = { uid: newUid, user: cleanUser, name: cleanName, role: cleanRole, active: true, shiftStatus: 'active', shiftNote: 'Disponible', updatedAt: formatNowStamp() };
+        await rootRef.update(updates);
         await helperApp.auth().signOut();
         return { ok: true, uid: newUid, email: cleanEmail };
       } catch (err) {
@@ -493,7 +569,180 @@
 
     toggleStaffActive: async function (uid, active) {
       if (!activeStaffProfile || activeStaffProfile.role !== 'ADMIN') return;
-      await rootRef.child(`staffDirectory/${uid}/active`).set(!!active);
+      const updates = {};
+      updates[`staffDirectory/${uid}/active`] = !!active;
+      updates[`private/courierRoster/${uid}/active`] = !!active;
+      await rootRef.update(updates);
+    },
+
+    updateCourierShift: async function (uid, { name, user, role, shiftStatus, shiftNote }) {
+      const targetUid = uid || activeUid;
+      if (!targetUid) return;
+      const ref = rootRef.child('private/courierRoster/' + targetUid);
+      const snap = await ref.once('value');
+      if (snap.exists()) {
+        await ref.update(cleanForFirebase({
+          shiftStatus: shiftStatus || 'active',
+          shiftNote: shiftNote || '',
+          updatedAt: formatNowStamp()
+        }));
+      } else {
+        await ref.set(cleanForFirebase({
+          uid: targetUid,
+          user: user || '',
+          name: name || 'Domiciliario',
+          role: role || 'DOMI',
+          active: true,
+          shiftStatus: shiftStatus || 'active',
+          shiftNote: shiftNote || '',
+          updatedAt: formatNowStamp()
+        }));
+      }
+    },
+
+    // ATOMIC CLAIM / RELEASE FOR COURIERS
+    claimOrderAtomic: async function (orderId, courier) {
+      const ref = rootRef.child('orders/' + encodeKey(orderId));
+      let conflictName = '';
+      const res = await ref.transaction((cur) => {
+        if (!cur) return cur;
+        if (cur.assignedCourierUid && cur.assignedCourierUid !== courier.uid) {
+          conflictName = cur.assignedCourierName || 'otro compañero';
+          return;
+        }
+        if (!cur.assignedCourierUid && cur.assignedCourierUser && cur.assignedCourierUser !== courier.user && cur.assignedCourierUser !== courier.uid) {
+          conflictName = cur.assignedCourierName || 'otro compañero';
+          return;
+        }
+        cur.assignedCourierUid = courier.uid;
+        cur.assignedCourierUser = courier.user || courier.uid;
+        cur.assignedCourierName = courier.name;
+        cur.assignedAt = formatNowStamp();
+        cur.handledBy = courier.name;
+        if (cur.status === 'Pendiente') cur.status = 'En Preparación';
+        return cur;
+      });
+      if (!res.committed) return { ok: false, conflictName: conflictName || 'otro compañero' };
+      const val = res.snapshot.val();
+      if (val && val.paymentRef) {
+        await rootRef.child('orderTrack/' + encodeKey(val.paymentRef)).set(sanitizeOrderForPublicTrack(val, val.ownerUid || '')).catch(() => {});
+      }
+      return { ok: true, order: val };
+    },
+
+    releaseOrderAtomic: async function (orderId, courierUid) {
+      const ref = rootRef.child('orders/' + encodeKey(orderId));
+      const res = await ref.transaction((cur) => {
+        if (!cur) return cur;
+        if (cur.assignedCourierUid && cur.assignedCourierUid !== courierUid) return;
+        delete cur.assignedCourierUid;
+        delete cur.assignedCourierUser;
+        delete cur.assignedCourierName;
+        delete cur.assignedAt;
+        cur.handledBy = 'Liberado';
+        return cur;
+      });
+      if (!res.committed) return { ok: false };
+      const val = res.snapshot.val();
+      if (val && val.paymentRef) {
+        await rootRef.child('orderTrack/' + encodeKey(val.paymentRef)).set(sanitizeOrderForPublicTrack(val, val.ownerUid || '')).catch(() => {});
+      }
+      return { ok: true, order: val };
+    },
+
+    claimTicketAtomic: async function (ticketId, courier) {
+      const ref = rootRef.child('private/tickets/' + encodeKey(ticketId));
+      let conflictName = '';
+      const res = await ref.transaction((cur) => {
+        if (!cur) return cur;
+        if (cur.assignedCourierUid && cur.assignedCourierUid !== courier.uid) {
+          conflictName = cur.assignedCourierName || 'otro compañero';
+          return;
+        }
+        if (!cur.assignedCourierUid && cur.assignedCourierUser && cur.assignedCourierUser !== courier.user && cur.assignedCourierUser !== courier.uid) {
+          conflictName = cur.assignedCourierName || 'otro compañero';
+          return;
+        }
+        cur.assignedCourierUid = courier.uid;
+        cur.assignedCourierUser = courier.user || courier.uid;
+        cur.assignedCourierName = courier.name;
+        cur.assignedAt = formatNowStamp();
+        cur.updatedAt = formatNowStamp();
+        return cur;
+      });
+      return res.committed ? { ok: true, ticket: res.snapshot.val() } : { ok: false, conflictName: conflictName || 'otro compañero' };
+    },
+
+    releaseTicketAtomic: async function (ticketId, courierUid) {
+      const ref = rootRef.child('private/tickets/' + encodeKey(ticketId));
+      const res = await ref.transaction((cur) => {
+        if (!cur) return cur;
+        if (cur.assignedCourierUid && cur.assignedCourierUid !== courierUid) return;
+        delete cur.assignedCourierUid;
+        delete cur.assignedCourierUser;
+        delete cur.assignedCourierName;
+        delete cur.assignedAt;
+        cur.updatedAt = formatNowStamp();
+        return cur;
+      });
+      return { ok: res.committed };
+    },
+
+    // DOUBLE-CONFIRMED COD CASH SETTLEMENTS
+    submitCodSettlement: async function (settlementObj, orderIds) {
+      const sid = encodeKey(settlementObj.settlementId);
+      const updates = {};
+      updates['private/codSettlements/' + sid] = cleanForFirebase(settlementObj);
+      (orderIds || []).forEach(oid => {
+        const ok = encodeKey(oid);
+        updates[`orders/${ok}/codSettlementStatus`] = 'Por Confirmar';
+        updates[`orders/${ok}/codSettlementId`] = settlementObj.settlementId;
+      });
+      await rootRef.update(updates);
+    },
+
+    resolveCodSettlement: async function (settlementObj, action, { staffUid, staffName, actualReceivedCop, diffNote }) {
+      const sid = encodeKey(settlementObj.settlementId);
+      const stamp = formatNowStamp();
+      const confirmed = action === 'confirm';
+      const updates = {};
+      updates[`private/codSettlements/${sid}/status`] = confirmed ? 'Confirmado' : 'Rechazado';
+      updates[`private/codSettlements/${sid}/confirmedByUid`] = staffUid || '';
+      updates[`private/codSettlements/${sid}/confirmedByName`] = staffName || 'Staff';
+      updates[`private/codSettlements/${sid}/confirmedAt`] = stamp;
+      updates[`private/codSettlements/${sid}/actualReceivedCop`] = typeof actualReceivedCop === 'number' ? actualReceivedCop : (settlementObj.totalCop || 0);
+      updates[`private/codSettlements/${sid}/diffNote`] = diffNote || '';
+
+      (settlementObj.orderIds || []).forEach(oid => {
+        const ok = encodeKey(oid);
+        if (confirmed) {
+          updates[`orders/${ok}/codSettledToStore`] = true;
+          updates[`orders/${ok}/codSettlementStatus`] = 'Confirmado';
+          updates[`orders/${ok}/codSettledAt`] = stamp;
+          updates[`orders/${ok}/codSettledByUid`] = staffUid || '';
+          updates[`orders/${ok}/codSettledByName`] = staffName || 'Staff';
+        } else {
+          updates[`orders/${ok}/codSettledToStore`] = false;
+          updates[`orders/${ok}/codSettlementStatus`] = 'Rechazado';
+          updates[`orders/${ok}/codSettlementId`] = '';
+        }
+      });
+      await rootRef.update(updates);
+    },
+
+    pushCashLedgerEntry: async function (entry) {
+      if (!entry || !entry.entryId) return;
+      await rootRef.child('private/cashLedger/' + encodeKey(entry.entryId)).set(cleanForFirebase(entry));
+    },
+
+    deleteCashLedgerEntry: async function (entryId) {
+      if (!entryId) return;
+      await rootRef.child('private/cashLedger/' + encodeKey(entryId)).set(null);
+    },
+
+    pushStockMove: async function (move) {
+      if (!move || !move.moveId) return;
+      await rootRef.child('private/stockMoves/' + encodeKey(move.moveId)).set(cleanForFirebase(move));
     },
 
     fetchOrderTrack: async function (paymentRef) {
@@ -552,6 +801,16 @@
         updates['creditLookup/' + cKey + '/usedOrderId'] = fullOrder.orderId;
         updates['creditLookup/' + cKey + '/usedAt'] = fullOrder.createdAt;
       }
+      if (fullOrder.bundledWithOrderId && fullOrder.bundledWithRef) {
+        const childSum = cleanForFirebase({
+          orderId: fullOrder.orderId,
+          paymentRef: fullOrder.paymentRef,
+          createdAt: fullOrder.createdAt,
+          totalCop: fullOrder.totalCop || 0
+        });
+        updates[`orders/${encodeKey(fullOrder.bundledWithOrderId)}/bundledRefs/${encodeKey(fullOrder.paymentRef)}`] = childSum;
+        updates[`orderTrack/${encodeKey(fullOrder.bundledWithRef)}/bundledRefs/${encodeKey(fullOrder.paymentRef)}`] = childSum;
+      }
       await rootRef.update(updates);
     },
 
@@ -580,7 +839,7 @@
       await rootRef.update(updates);
     },
 
-    // EVIDENCE PHOTOS (SEPARATE NODE — LAZY LOADED, 30-DAY RETENTION)
+    // EVIDENCE PHOTOS (LAZY LOADED, 30-DAY RETENTION)
     uploadEvidencePhoto: async function ({ photoKey, kind, refId, orderId, paymentRef, label, dataUrl, mime, bytes, width, height, expiresAt, uploadedByName }) {
       const uid = await ensureAuthUid();
       const uploadedAt = formatNowStamp();
@@ -611,8 +870,7 @@
 
     setEvidenceExpiry: async function (photoKey, expiresAt) {
       if (!photoKey) return;
-      const k = encodeKey(photoKey);
-      await rootRef.child('private/evidenceIndex/' + k + '/expiresAt').set(expiresAt || 0);
+      await rootRef.child('private/evidenceIndex/' + encodeKey(photoKey) + '/expiresAt').set(expiresAt || 0);
     },
 
     deleteEvidencePhoto: async function (photoKey, deletedReason = 'Eliminada por Admin') {
@@ -649,18 +907,11 @@
       if (evidenceOpt && evidenceOpt.dataUrl) {
         const photoKey = `ticket_${reqObj.ticketId}`;
         await window.CloudSync.uploadEvidencePhoto({
-          photoKey,
-          kind: 'ticket',
-          refId: reqObj.ticketId,
-          orderId: reqObj.orderId || '',
-          paymentRef: reqObj.paymentRef || '',
+          photoKey, kind: 'ticket', refId: reqObj.ticketId,
+          orderId: reqObj.orderId || '', paymentRef: reqObj.paymentRef || '',
           label: `${reqObj.ticketId} • ${reqObj.itemName || 'Garantía/Cambio'}`,
-          dataUrl: evidenceOpt.dataUrl,
-          mime: evidenceOpt.mime,
-          bytes: evidenceOpt.bytes,
-          width: evidenceOpt.width,
-          height: evidenceOpt.height,
-          expiresAt: 0, // Starts 30-day countdown ONLY after Staff closes the ticket
+          dataUrl: evidenceOpt.dataUrl, mime: evidenceOpt.mime, bytes: evidenceOpt.bytes,
+          width: evidenceOpt.width, height: evidenceOpt.height, expiresAt: 0,
           uploadedByName: reqObj.pickupCustomerName || 'Cliente'
         });
         reqObj.evidencePhotoKey = photoKey;
@@ -686,9 +937,7 @@
       if (!ticket || !ticket.ticketId) return;
       const updates = {};
       updates['private/tickets/' + encodeKey(ticket.ticketId)] = cleanForFirebase(ticket);
-      if (removeFromRequests) {
-        updates['ticketRequests/' + encodeKey(ticket.ticketId)] = null;
-      }
+      if (removeFromRequests) updates['ticketRequests/' + encodeKey(ticket.ticketId)] = null;
       if (ticket.paymentRef) {
         updates['orderTrack/' + encodeKey(ticket.paymentRef) + '/latestTicket'] = cleanForFirebase({
           ticketId: ticket.ticketId,
