@@ -429,6 +429,7 @@
       trackingGuide: o.trackingGuide || '',
       status: o.status || 'Pendiente',
       packedReady: !!o.packedReady,
+      packedReadyAt: o.packedReadyAt || 0,
       inCourierTransitToCarrier: !!o.inCourierTransitToCarrier,
       totalCop: o.totalCop || 0,
       discountCop: o.discountCop || 0,
@@ -550,7 +551,7 @@
     },
 
     checkAndClaimPhoneWelcome: async function (phoneDigits) {
-      const clean = String(phoneDigits || '').replace(/\D/g, '');
+      const clean = String(phoneDigits || '').replace(/\D/g, '').replace(/^0+/, '');
       if (clean.length < 10) return false;
       try {
         await ensureAuthUid();
@@ -560,6 +561,31 @@
         await ref.set(Date.now());
         return true;
       } catch (e) { return false; }
+    },
+
+    // RUULETA SIMPLIFICADA: 1 ciclo = máximo 1 turno disponible (atómico, sin carreras)
+    grantClubTurnOnDelivery: async function (userKey) {
+      if (!userKey) return { ok: false, grantedSpin: false };
+      let grantedSpin = false;
+      const ref = rootRef.child('clubUsers/' + encodeKey(userKey));
+      try {
+        const res = await ref.transaction((cur) => {
+          if (!cur) return cur;
+          cur.completedPurchases = (cur.completedPurchases || 0) + 1;
+          const hasTurn = (cur.spinsAvailable || 0) > 0;
+          const hasBonus = (cur.activeDiscountPct || 0) > 0;
+          if (!hasTurn && !hasBonus) {
+            cur.spinsAvailable = 1;
+            grantedSpin = true;
+          } else {
+            cur.spinsAvailable = hasTurn ? 1 : 0;
+          }
+          return cur;
+        });
+        return { ok: !!res.committed, grantedSpin, user: res.snapshot ? res.snapshot.val() : null };
+      } catch (e) {
+        return { ok: false, grantedSpin: false, error: e };
+      }
     },
 
     signInStaff: async function (userOrEmail, password) {
@@ -624,6 +650,26 @@
       updates[`staffDirectory/${uid}/active`] = !!active;
       updates[`private/courierRoster/${uid}/active`] = !!active;
       await rootRef.update(updates);
+    },
+
+    updateStaffProfile: async function (uid, { name, role }) {
+      if (!activeStaffProfile || activeStaffProfile.role !== 'ADMIN') {
+        return { ok: false, error: 'Solo Gerencia (ADMIN) puede editar cuentas.' };
+      }
+      const validRoles = ['ADMIN', 'AUX', 'DOMI'];
+      if (!uid || !validRoles.includes(role)) {
+        return { ok: false, error: 'Datos o rol inválidos.' };
+      }
+      const updates = {};
+      if (name && name.trim()) {
+        updates[`staffDirectory/${uid}/name`] = name.trim();
+        updates[`private/courierRoster/${uid}/name`] = name.trim();
+      }
+      updates[`staffDirectory/${uid}/role`] = role;
+      updates[`private/courierRoster/${uid}/role`] = role;
+      updates[`private/courierRoster/${uid}/updatedAt`] = formatNowStamp();
+      await rootRef.update(updates);
+      return { ok: true };
     },
 
     updateCourierShift: async function (uid, { name, user, role, shiftStatus, shiftNote }) {
@@ -801,6 +847,11 @@
       await rootRef.update(updates);
     },
 
+    pushCodSettlementRaw: async function (settlementObj) {
+      if (!settlementObj || !settlementObj.settlementId) return;
+      await rootRef.child('private/codSettlements/' + encodeKey(settlementObj.settlementId)).set(cleanForFirebase(settlementObj));
+    },
+
     pushCashLedgerEntry: async function (entry) {
       if (!entry || !entry.entryId) return;
       await rootRef.child('private/cashLedger/' + encodeKey(entry.entryId)).set(cleanForFirebase(entry));
@@ -870,6 +921,15 @@
     pushOrderFromCustomer: async function (fullOrder, updatedProducts, redeemedCreditCode) {
       const uid = await ensureAuthUid();
       fullOrder.ownerUid = uid;
+
+      // Validar ANTES de descontar stock si el paquete padre aún admite anexos
+      if (fullOrder.bundledWithOrderId && fullOrder.bundledWithRef) {
+        const pSnap = await rootRef.child('orderTrack/' + encodeKey(fullOrder.bundledWithRef)).once('value');
+        const pVal = pSnap.val();
+        if (!pVal || !['Pendiente', 'En Preparación'].includes(pVal.status) || pVal.inCourierTransitToCarrier === true) {
+          return { ok: false, bundleClosed: true };
+        }
+      }
 
       const byPid = {};
       (fullOrder.items || []).forEach(it => {
@@ -942,6 +1002,7 @@
           orderId: fullOrder.orderId,
           paymentRef: fullOrder.paymentRef,
           createdAt: fullOrder.createdAt,
+          createdTs: fullOrder.createdTs || Date.now(),
           totalCop: fullOrder.totalCop || 0
         });
         updates[`orders/${encodeKey(fullOrder.bundledWithOrderId)}/bundledRefs/${encodeKey(fullOrder.paymentRef)}`] = childSum;
@@ -1158,6 +1219,70 @@
 
     pushTalent: async function (talentObj) {
       await rootRef.child('private/talentOrg').set(cleanForFirebase(talentObj));
+    },
+
+    restoreBackupToCloud: async function ({ db, storeCredits, codSettlements, cashLedger, stockMoves, talentOrg }, withPublicPricesFn) {
+      if (!activeStaffProfile || activeStaffProfile.role !== 'ADMIN') {
+        throw new Error('Solo Gerencia (ADMIN) puede restaurar respaldos en la nube.');
+      }
+      const updates = {};
+      if (db?.storeProfile) {
+        const cleanSp = cleanForFirebase(db.storeProfile);
+        cleanSp.paymentAccountsText = cleanPaymentAccountsText(cleanSp.paymentAccountsText, db.pricingCfg?.whatsappNumber);
+        updates['public/storeProfile'] = cleanSp;
+      }
+      if (db?.pricingCfg) {
+        const c = db.pricingCfg;
+        updates['public/pricingPublic'] = cleanForFirebase({
+          taxPct: c.taxPct, paymentGatewayPct: c.paymentGatewayPct,
+          packagingCop: c.packagingCop, giftWrapFeeCop: c.giftWrapFeeCop,
+          shipLocalCop: c.shipLocalCop, shipNationalCop: c.shipNationalCop,
+          shipRemoteCop: c.shipRemoteCop, freeShippingThresholdCop: c.freeShippingThresholdCop,
+          codFeeCop: c.codFeeCop, whatsappNumber: c.whatsappNumber,
+          seasonMode: c.seasonMode || 'auto', aiProxyUrl: c.aiProxyUrl || ''
+        });
+        updates['private/adminConfig'] = cleanForFirebase({ whatsappWebhookUrl: c.whatsappWebhookUrl || '' });
+      }
+      (db?.products || []).forEach(pr => {
+        if (!pr?.id) return;
+        const pub = typeof withPublicPricesFn === 'function' ? withPublicPricesFn(pr) : pr;
+        updates['public/products/' + encodeKey(pr.id)] = encodeProductForCloud(pub);
+        updates['private/productCosts/' + encodeKey(pr.id)] = cleanForFirebase({ costCop: pr.costCop || 0, tier: pr.tier || 'estandar' });
+      });
+      (db?.orders || []).forEach(o => {
+        if (!o?.orderId) return;
+        updates['orders/' + encodeKey(o.orderId)] = cleanForFirebase(o);
+        if (o.paymentRef) updates['orderTrack/' + encodeKey(o.paymentRef)] = sanitizeOrderForPublicTrack(o, o.ownerUid || '');
+      });
+      (db?.tickets || []).forEach(t => {
+        if (!t?.ticketId) return;
+        updates['private/tickets/' + encodeKey(t.ticketId)] = cleanForFirebase(t);
+      });
+      (storeCredits || []).forEach(cr => {
+        if (!cr?.code) return;
+        const ck = encodeKey(String(cr.code).toUpperCase());
+        updates['private/storeCredits/' + ck] = cleanForFirebase(cr);
+        updates['creditLookup/' + ck] = cleanForFirebase({
+          code: cr.code, amountCop: cr.amountCop || 0, expiresAt: cr.expiresAt || 0,
+          status: cr.status || 'active', usedOrderId: cr.usedOrderId || '', usedAt: cr.usedAt || ''
+        });
+      });
+      (codSettlements || []).forEach(s => {
+        if (!s?.settlementId) return;
+        updates['private/codSettlements/' + encodeKey(s.settlementId)] = cleanForFirebase(s);
+      });
+      (cashLedger || []).forEach(e => {
+        if (!e?.entryId) return;
+        updates['private/cashLedger/' + encodeKey(e.entryId)] = cleanForFirebase(e);
+      });
+      (stockMoves || []).forEach(m => {
+        if (!m?.moveId) return;
+        updates['private/stockMoves/' + encodeKey(m.moveId)] = cleanForFirebase(m);
+      });
+      if (talentOrg) {
+        updates['private/talentOrg'] = cleanForFirebase(talentOrg);
+      }
+      await rootRef.update(updates);
     },
 
     seedInitialCatalogIfEmpty: async function (dbObj) {
