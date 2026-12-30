@@ -2004,5 +2004,304 @@
       });
     })();
   </script>
+  <!-- TOUR SPOTLIGHT + NUBES CONTEXTUALES (INDEX CLIENTE) -->
+<script>
+(function () {
+  if (window.__mshopStoreTourLoaded) return;
+  window.__mshopStoreTourLoaded = true;
+
+  const KEY_SPOT = 'mshop_idx_spotlight_v2';
+  const KEY_BUBBLE_PREFIX = 'mshop_idx_bubble_v2_';
+
+  const css = document.createElement('style');
+  css.textContent = `
+    #storeQuickGuideCard { display: none !important; }
+    .mst-blocker { position: fixed; inset: 0; z-index: 88; background: transparent; }
+    .mst-ring { position: fixed; z-index: 89; border-radius: 16px; border: 2.5px solid #e7c25b; box-shadow: 0 0 0 9999px rgba(17, 12, 28, 0.60), 0 0 24px rgba(231, 194, 91, 0.55); pointer-events: none; transition: top .28s ease, left .28s ease, width .28s ease, height .28s ease; }
+    .mst-card { position: fixed; z-index: 90; width: min(330px, calc(100vw - 24px)); background: #ffffff; color: #1c1917; border: 1.5px solid #ddd6fe; border-radius: 22px; padding: 16px; box-shadow: 0 20px 45px rgba(28, 25, 23, 0.35); transition: top .28s ease, left .28s ease; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mst-bubble { position: fixed; z-index: 72; width: min(310px, calc(100vw - 24px)); background: #2e1065; color: #faf5ff; border: 1.5px solid #e7c25b; border-radius: 20px; padding: 13px 14px; box-shadow: 0 16px 36px rgba(17, 12, 28, 0.30); font-family: 'Plus Jakarta Sans', sans-serif; animation: mstPop .25s ease; }
+    .mst-bubble::after { content: ''; position: absolute; width: 12px; height: 12px; background: #2e1065; border-left: 1.5px solid #e7c25b; border-top: 1.5px solid #e7c25b; transform: rotate(45deg); top: -7px; left: 24px; display: var(--mst-arrow, none); }
+    @keyframes mstPop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  `;
+  document.head.appendChild(css);
+
+  const COPY = {
+    es: {
+      skip: 'Saltar', back: 'Atrás', next: 'Siguiente', done: '¡Empezar!', ok: 'Entendido',
+      stepLbl: 'Paso {i} de {n}', hintReplay: 'Puedes repetir esta ayuda en el botón ?',
+      steps: [
+        { sel: '#catalogAnchor', t: '🛍️ Filtra y elige tu talla', d: 'Usa categorías o el buscador. Toca cualquier producto para ver tallas, colores y stock real al instante.' },
+        { sel: '#nav-roulette,#mnav-roulette', t: '🎁 Club VIP y Ruleta', d: 'Únete gratis con Google o WhatsApp. Cada pedido entregado activa 1 turno aquí para descontar hasta 15%.' },
+        { sel: 'header button[onclick="toggleCart(true)"]', t: '👜 Tu Bolsa y envío', d: 'Recoge gratis en tienda o escribe tu ciudad dentro de la bolsa para calcular la tarifa exacta.' }
+      ],
+      bubbles: {
+        roulette: { sel: '#rouletteCanvas', t: '🎁 Tu Ruleta VIP', d: 'Cuando tengas 1 turno disponible, toca "Girar" para ganar hasta 15% OFF aplicable en tu bolsa.' },
+        orders: { sel: '#orderSearchRef', t: '🔎 Sigue tu pedido aquí', d: 'Pega tu código REF-PAY (está en tu recibo o WhatsApp) para ver tu guía, reportar pago o pedir cambios.' },
+        cart: { sel: null, t: '🚚 Envío y pago fácil', d: 'Recoge gratis en tienda o escribe tu ciudad para ver el flete exacto. Si ya tienes otro pedido sin enviar, puedes anexarlo con $0 envío extra.' }
+      }
+    },
+    en: {
+      skip: 'Skip', back: 'Back', next: 'Next', done: 'Start!', ok: 'Got it',
+      stepLbl: 'Step {i} of {n}', hintReplay: 'Replay anytime with the ? button',
+      steps: [
+        { sel: '#catalogAnchor', t: '🛍️ Filter & pick your size', d: 'Use categories or search. Tap any item to view sizes, colors and live stock.' },
+        { sel: '#nav-roulette,#mnav-roulette', t: '🎁 VIP Club & Roulette', d: 'Join free with Google or WhatsApp. Each delivered order unlocks 1 turn for up to 15% OFF.' },
+        { sel: 'header button[onclick="toggleCart(true)"]', t: '👜 Your Bag & shipping', d: 'Pick up free at store or type your city inside the bag for exact shipping rates.' }
+      ],
+      bubbles: {
+        roulette: { sel: '#rouletteCanvas', t: '🎁 Your VIP Roulette', d: 'Whenever you have 1 turn ready, tap "Spin" for up to 15% OFF in your bag.' },
+        orders: { sel: '#orderSearchRef', t: '🔎 Track your order', d: 'Paste your REF-PAY code (on your receipt or WhatsApp) to track shipping, report payment or request exchanges.' },
+        cart: { sel: null, t: '🚚 Easy shipping & checkout', d: 'Free store pickup or type your city for instant shipping rate. You can also bundle unshipped orders for $0 extra.' }
+      }
+    },
+    pt: {
+      skip: 'Pular', back: 'Voltar', next: 'Próximo', done: 'Começar!', ok: 'Entendi',
+      stepLbl: 'Passo {i} de {n}', hintReplay: 'Rever quando quiser no botão ?',
+      steps: [
+        { sel: '#catalogAnchor', t: '🛍️ Filtre e escolha', d: 'Use categorias ou busca. Toque em qualquer produto para ver tamanhos, cores e estoque real.' },
+        { sel: '#nav-roulette,#mnav-roulette', t: '🎁 Clube VIP e Roleta', d: 'Entre grátis com Google ou WhatsApp. Cada entrega ativa 1 giro de até 15% OFF.' },
+        { sel: 'header button[onclick="toggleCart(true)"]', t: '👜 Sacola e frete', d: 'Retire grátis na loja ou digite sua cidade na sacola para calcular o frete exato.' }
+      ],
+      bubbles: {
+        roulette: { sel: '#rouletteCanvas', t: '🎁 Sua Roleta VIP', d: 'Quando tiver 1 giro disponível, toque em "Girar" para ganhar até 15% OFF na sacola.' },
+        orders: { sel: '#orderSearchRef', t: '🔎 Acompanhe aqui', d: 'Cole seu código REF-PAY (no recibo ou WhatsApp) para ver o envio, pagamento ou pedir trocas.' },
+        cart: { sel: null, t: '🚚 Frete fácil', d: 'Retirada grátis na loja ou digite sua cidade. Você também pode anexar pedidos ainda não enviados ($0 frete extra).' }
+      }
+    },
+    fr: {
+      skip: 'Passer', back: 'Retour', next: 'Suivant', done: 'C’est parti !', ok: 'Compris',
+      stepLbl: 'Étape {i} sur {n}', hintReplay: 'Revoir via le bouton ?',
+      steps: [
+        { sel: '#catalogAnchor', t: '🛍️ Filtrez et choisissez', d: 'Utilisez les catégories ou la recherche. Touchez un produit pour voir tailles, couleurs et stock réel.' },
+        { sel: '#nav-roulette,#mnav-roulette', t: '🎁 Club VIP & Roue', d: 'Inscription gratuite avec Google ou WhatsApp. Chaque livraison active 1 tour jusqu’à -15%.' },
+        { sel: 'header button[onclick="toggleCart(true)"]', t: '👜 Panier & livraison', d: 'Retrait gratuit en boutique ou saisissez votre ville pour calculer le tarif exact.' }
+      ],
+      bubbles: {
+        roulette: { sel: '#rouletteCanvas', t: '🎁 Votre Roue VIP', d: 'Avec 1 tour disponible, touchez « Tourner » pour gagner jusqu’à -15% dans le panier.' },
+        orders: { sel: '#orderSearchRef', t: '🔎 Suivez votre colis', d: 'Collez votre code REF-PAY (sur votre reçu ou WhatsApp) pour suivre, payer ou échanger.' },
+        cart: { sel: null, t: '🚚 Livraison rapide', d: 'Retrait gratuit ou saisissez votre ville. Groupez aussi vos commandes non expédiées (0 $ en plus).' }
+      }
+    }
+  };
+
+  function langCopy() {
+    const l = document.getElementById('langSelect')?.value || 'es';
+    return COPY[l] || COPY.es;
+  }
+  function findVisible(selList) {
+    if (!selList) return null;
+    const parts = String(selList).split(',');
+    for (const s of parts) {
+      const el = document.querySelector(s.trim());
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+      }
+    }
+    return null;
+  }
+
+  let spotIdx = -1, blockerEl = null, ringEl = null, cardEl = null;
+  let activeBubbleKey = null, bubbleEl = null;
+
+  function closeBubble(markDone = false) {
+    if (markDone && activeBubbleKey) {
+      try { localStorage.setItem(KEY_BUBBLE_PREFIX + activeBubbleKey, '1'); } catch (e) {}
+    }
+    if (bubbleEl) { bubbleEl.remove(); bubbleEl = null; }
+    activeBubbleKey = null;
+  }
+
+  function positionBubble() {
+    if (!bubbleEl || !activeBubbleKey) return;
+    const cfg = langCopy().bubbles[activeBubbleKey];
+    if (!cfg) return;
+    if (activeBubbleKey === 'cart' || !cfg.sel || window.innerWidth < 640) {
+      bubbleEl.style.setProperty('--mst-arrow', 'none');
+      bubbleEl.style.left = '12px';
+      bubbleEl.style.right = 'auto';
+      bubbleEl.style.top = 'auto';
+      bubbleEl.style.bottom = window.innerWidth < 640 ? '82px' : '22px';
+      return;
+    }
+    const target = findVisible(cfg.sel);
+    if (!target) {
+      bubbleEl.style.setProperty('--mst-arrow', 'none');
+      bubbleEl.style.left = '16px';
+      bubbleEl.style.bottom = '22px';
+      bubbleEl.style.top = 'auto';
+      return;
+    }
+    const r = target.getBoundingClientRect();
+    const bw = bubbleEl.offsetWidth || 300;
+    const left = Math.max(12, Math.min(window.innerWidth - bw - 12, r.left));
+    let top = r.bottom + 14;
+    if (top + 150 > window.innerHeight) {
+      top = Math.max(12, r.top - 140);
+      bubbleEl.style.setProperty('--mst-arrow', 'none');
+    } else {
+      bubbleEl.style.setProperty('--mst-arrow', 'block');
+    }
+    bubbleEl.style.left = left + 'px';
+    bubbleEl.style.top = top + 'px';
+    bubbleEl.style.bottom = 'auto';
+  }
+
+  function showBubble(key) {
+    if (spotIdx >= 0) return;
+    if (localStorage.getItem(KEY_BUBBLE_PREFIX + key) === '1') return;
+    if (activeBubbleKey === key && bubbleEl) return;
+    closeBubble(false);
+    const c = langCopy(), cfg = c.bubbles[key];
+    if (!cfg) return;
+    activeBubbleKey = key;
+    bubbleEl = document.createElement('div');
+    bubbleEl.className = 'mst-bubble';
+    bubbleEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <b style="font-size:13px;color:#fde68a;line-height:1.3;">${cfg.t}</b>
+        <button type="button" data-mst-close style="background:rgba(255,255,255,.14);color:#fff;border:0;width:24px;height:24px;border-radius:999px;cursor:pointer;font-size:12px;flex-shrink:0;">✕</button>
+      </div>
+      <p style="font-size:11.5px;line-height:1.45;margin:6px 0 10px;color:#f5f3ff;">${cfg.d}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:10px;color:#ddd6fe;">${c.hintReplay}</span>
+        <button type="button" data-mst-close style="background:#e7c25b;color:#1c1917;border:0;padding:6px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;">${c.ok}</button>
+      </div>`;
+    bubbleEl.querySelectorAll('[data-mst-close]').forEach(b => b.onclick = () => closeBubble(true));
+    document.body.appendChild(bubbleEl);
+    positionBubble();
+  }
+
+  function endSpotlight(markDone = true) {
+    spotIdx = -1;
+    if (markDone) { try { localStorage.setItem(KEY_SPOT, '1'); } catch (e) {} }
+    if (blockerEl) { blockerEl.remove(); blockerEl = null; }
+    if (ringEl) { ringEl.remove(); ringEl = null; }
+    if (cardEl) { cardEl.remove(); cardEl = null; }
+  }
+
+  function placeSpotlightElements() {
+    if (spotIdx < 0 || !ringEl || !cardEl) return;
+    const c = langCopy(), step = c.steps[spotIdx];
+    const target = findVisible(step.sel);
+    const pad = 6;
+    if (target) {
+      const r = target.getBoundingClientRect();
+      ringEl.style.top = Math.max(4, r.top - pad) + 'px';
+      ringEl.style.left = Math.max(4, r.left - pad) + 'px';
+      ringEl.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + 'px';
+      ringEl.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + 'px';
+      const cw = cardEl.offsetWidth || 320, ch = cardEl.offsetHeight || 165;
+      const cl = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left + r.width / 2 - cw / 2));
+      let ct = r.bottom + 18;
+      if (ct + ch > window.innerHeight - 12) ct = r.top - ch - 18;
+      if (ct < 12) ct = Math.max(12, window.innerHeight - ch - 16);
+      cardEl.style.left = cl + 'px';
+      cardEl.style.top = ct + 'px';
+    } else {
+      ringEl.style.width = '0px'; ringEl.style.height = '0px';
+      cardEl.style.left = Math.max(12, (window.innerWidth - 320) / 2) + 'px';
+      cardEl.style.top = Math.max(80, (window.innerHeight - 180) / 2) + 'px';
+    }
+  }
+
+  function renderSpotlightStep() {
+    const c = langCopy(), steps = c.steps;
+    if (spotIdx < 0 || spotIdx >= steps.length) { endSpotlight(true); return; }
+    const step = steps[spotIdx];
+    const target = findVisible(step.sel);
+    if (target) {
+      const r = target.getBoundingClientRect();
+      if (r.top < 10 || r.bottom > window.innerHeight - 10) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    const isFirst = spotIdx === 0, isLast = spotIdx === steps.length - 1;
+    cardEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:10px;font-weight:800;text-transform:uppercase;color:#6d28d9;background:#f5f3ff;padding:3px 8px;border-radius:999px;">${c.stepLbl.replace('{i}', spotIdx + 1).replace('{n}', steps.length)}</span>
+        <button type="button" data-mst-skip style="background:transparent;border:0;color:#78716c;font-size:11px;font-weight:700;cursor:pointer;">${c.skip}</button>
+      </div>
+      <div style="font-size:15px;font-weight:800;color:#1c1917;margin-bottom:5px;">${step.t}</div>
+      <p style="font-size:12px;color:#57534e;line-height:1.45;margin:0 0 13px;">${step.d}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;gap:4px;">${steps.map((_, i) => `<span style="width:${i===spotIdx?'16px':'6px'};height:6px;border-radius:999px;background:${i===spotIdx?'#6d28d9':'#e7e5e4'};display:inline-block;transition:all .2s;"></span>`).join('')}</div>
+        <div style="display:flex;gap:6px;">
+          ${!isFirst ? `<button type="button" data-mst-back style="padding:7px 11px;border-radius:11px;background:#f5f5f4;border:1px solid #e7e5e4;color:#44403c;font-size:11.5px;font-weight:700;cursor:pointer;">${c.back}</button>` : ''}
+          <button type="button" data-mst-next style="padding:7px 14px;border-radius:11px;background:#6d28d9;border:0;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">${isLast ? c.done : c.next}</button>
+        </div>
+      </div>`;
+    cardEl.querySelector('[data-mst-skip]').onclick = () => endSpotlight(true);
+    const backBtn = cardEl.querySelector('[data-mst-back]');
+    if (backBtn) backBtn.onclick = () => { spotIdx = Math.max(0, spotIdx - 1); renderSpotlightStep(); };
+    cardEl.querySelector('[data-mst-next]').onclick = () => { if (isLast) endSpotlight(true); else { spotIdx += 1; renderSpotlightStep(); } };
+    setTimeout(placeSpotlightElements, 80);
+    setTimeout(placeSpotlightElements, 340);
+  }
+
+  function startSpotlight() {
+    closeBubble(false);
+    endSpotlight(false);
+    spotIdx = 0;
+    blockerEl = document.createElement('div');
+    blockerEl.className = 'mst-blocker';
+    ringEl = document.createElement('div');
+    ringEl.className = 'mst-ring';
+    cardEl = document.createElement('div');
+    cardEl.className = 'mst-card';
+    document.body.appendChild(blockerEl);
+    document.body.appendChild(ringEl);
+    document.body.appendChild(cardEl);
+    renderSpotlightStep();
+  }
+
+  window.addEventListener('resize', () => { placeSpotlightElements(); positionBubble(); });
+  window.addEventListener('scroll', () => { if (spotIdx >= 0) placeSpotlightElements(); else if (activeBubbleKey) positionBubble(); }, { passive: true });
+
+  // Enganches seguros sobre funciones globales existentes
+  const origSwitchView = window.switchView;
+  if (typeof origSwitchView === 'function') {
+    window.switchView = function (v) {
+      origSwitchView.apply(this, arguments);
+      closeBubble(false);
+      if (v === 'roulette' || v === 'orders') setTimeout(() => showBubble(v), 220);
+    };
+  }
+  const origToggleCart = window.toggleCart;
+  if (typeof origToggleCart === 'function') {
+    window.toggleCart = function (show) {
+      origToggleCart.apply(this, arguments);
+      if (show === true) setTimeout(() => showBubble('cart'), 260);
+      else if (activeBubbleKey === 'cart') closeBubble(false);
+    };
+  }
+  const origChangeLang = window.changeLanguage;
+  if (typeof origChangeLang === 'function') {
+    window.changeLanguage = function (l) {
+      origChangeLang.apply(this, arguments);
+      if (spotIdx >= 0) renderSpotlightStep();
+      else if (activeBubbleKey) { const k = activeBubbleKey; closeBubble(false); showBubble(k); }
+    };
+  }
+  window.toggleStoreQuickGuide = function () {
+    try {
+      localStorage.removeItem(KEY_SPOT);
+      ['roulette', 'orders', 'cart'].forEach(k => localStorage.removeItem(KEY_BUBBLE_PREFIX + k));
+    } catch (e) {}
+    if (typeof origSwitchView === 'function') origSwitchView('store');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(startSpotlight, 260);
+  };
+
+  // Auto-lanzar Spotlight solo en la primera visita directa (no si entra por ?pedido=REF-PAY)
+  const isMagicLink = /^REF-PAY-\d{4,10}$/i.test((new URLSearchParams(location.search).get('pedido') || '').trim());
+  if (!isMagicLink && localStorage.getItem(KEY_SPOT) !== '1') {
+    setTimeout(() => {
+      const storeVisible = !document.getElementById('view-store')?.classList.contains('hidden');
+      if (storeVisible) startSpotlight();
+    }, 650);
+  }
+})();
+</script>
 </body>
 </html>
