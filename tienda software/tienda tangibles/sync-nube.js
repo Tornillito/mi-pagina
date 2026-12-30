@@ -156,7 +156,9 @@
           if (costs[dec.id]) Object.assign(dec, costs[dec.id]);
           return dec;
         });
-        writeLocalDb({ products: list });
+        writeLocalDb({ products: list, __productsLoadedFromCloud: true });
+      } else {
+        writeLocalDb({ __productsLoadedFromCloud: true });
       }
     });
     listen(rootRef.child('public/demandTrends'), (snap) => {
@@ -240,7 +242,7 @@
 
     listen(rootRef.child('orders'), (snap) => {
       const val = snap.val();
-      writeLocalDb({ orders: val ? Object.values(val) : [] });
+      writeLocalDb({ orders: val ? Object.values(val) : [], __ordersLoadedFromCloud: true });
     });
     listen(rootRef.child('private/tickets'), (snap) => {
       const val = snap.val();
@@ -343,7 +345,7 @@
     if (!isStaffApp) {
       attachCustomerUserListener(user.uid);
       window.dispatchEvent(new CustomEvent('cloudsync:customerAuth', {
-        detail: { uid: user.uid, isAnonymous: user.isAnonymous, displayName: user.displayName || '', email: user.email || '' }
+        detail: { uid: user.uid, isAnonymous: user.isAnonymous, displayName: user.displayName || '', email: user.email || '', phoneNumber: user.phoneNumber || '' }
       }));
       return;
     }
@@ -381,6 +383,24 @@
     return activeUid;
   }
 
+  function sanitizeTicketForPublicTrack(tk) {
+    if (!tk) return null;
+    const rawCode = tk.bonoCode || '';
+    const masked = rawCode ? ('BONO-***' + String(rawCode).slice(-3)) : (tk.bonoMasked || '');
+    return cleanForFirebase({
+      ticketId: tk.ticketId || '',
+      status: tk.status || 'En Revisión',
+      resolutionType: tk.resolutionType || 'cambio',
+      shippingNote: tk.shippingNote || tk.shippingResponsibilityLabel || '',
+      hasBono: !!(rawCode || tk.hasBono),
+      bonoMasked: masked,
+      rejectionReason: tk.rejectionReason || '',
+      refundRef: tk.refundRef || '',
+      createdAt: tk.createdAt || '',
+      updatedAt: tk.updatedAt || formatNowStamp()
+    });
+  }
+
   function sanitizeOrderForPublicTrack(o, ownerUid) {
     return cleanForFirebase({
       orderId: o.orderId,
@@ -399,6 +419,7 @@
       trackingGuide: o.trackingGuide || '',
       status: o.status || 'Pendiente',
       packedReady: !!o.packedReady,
+      inCourierTransitToCarrier: !!o.inCourierTransitToCarrier,
       totalCop: o.totalCop || 0,
       discountCop: o.discountCop || 0,
       creditCode: o.creditCode || '',
@@ -413,7 +434,7 @@
       hasDeliveryPhoto: !!o.deliveryPhotoKey,
       hasCarrierReceiptPhoto: !!o.carrierReceiptPhotoKey,
       activeIncidentText: o.activeIncident?.text || '',
-      latestTicket: o.latestTicket || null,
+      latestTicket: sanitizeTicketForPublicTrack(o.latestTicket),
       items: (o.items || []).map(i => ({
         productId: i.productId || '',
         sku: i.sku || '',
@@ -509,6 +530,27 @@
         customerListener = null;
       }
       await auth.signOut();
+    },
+
+    fetchClubUserOnce: async function (uid) {
+      if (!uid) return null;
+      try {
+        const snap = await rootRef.child('clubUsers/' + encodeKey(uid)).once('value');
+        return snap.val() || null;
+      } catch (e) { return null; }
+    },
+
+    checkAndClaimPhoneWelcome: async function (phoneDigits) {
+      const clean = String(phoneDigits || '').replace(/\D/g, '');
+      if (clean.length < 10) return false;
+      try {
+        await ensureAuthUid();
+        const ref = rootRef.child('clubWelcomeClaimed/' + encodeKey(clean));
+        const snap = await ref.once('value');
+        if (snap.exists()) return false;
+        await ref.set(Date.now());
+        return true;
+      } catch (e) { return false; }
     },
 
     signInStaff: async function (userOrEmail, password) {
@@ -688,8 +730,8 @@
       return { ok: res.committed };
     },
 
-    // DOUBLE-CONFIRMED COD CASH SETTLEMENTS
-    submitCodSettlement: async function (settlementObj, orderIds) {
+    // DOUBLE-CONFIRMED COD CASH & RETURN-FREIGHT SETTLEMENTS
+    submitCodSettlement: async function (settlementObj, orderIds, ticketIds = []) {
       const sid = encodeKey(settlementObj.settlementId);
       const updates = {};
       updates['private/codSettlements/' + sid] = cleanForFirebase(settlementObj);
@@ -697,6 +739,11 @@
         const ok = encodeKey(oid);
         updates[`orders/${ok}/codSettlementStatus`] = 'Por Confirmar';
         updates[`orders/${ok}/codSettlementId`] = settlementObj.settlementId;
+      });
+      (ticketIds || []).forEach(tid => {
+        const tk = encodeKey(tid);
+        updates[`private/tickets/${tk}/freightSettlementStatus`] = 'Por Confirmar';
+        updates[`private/tickets/${tk}/freightSettlementId`] = settlementObj.settlementId;
       });
       await rootRef.update(updates);
     },
@@ -725,6 +772,20 @@
           updates[`orders/${ok}/codSettledToStore`] = false;
           updates[`orders/${ok}/codSettlementStatus`] = 'Rechazado';
           updates[`orders/${ok}/codSettlementId`] = '';
+        }
+      });
+
+      (settlementObj.ticketIds || []).forEach(tid => {
+        const tk = encodeKey(tid);
+        if (confirmed) {
+          updates[`private/tickets/${tk}/freightSettledToStore`] = true;
+          updates[`private/tickets/${tk}/freightSettlementStatus`] = 'Confirmado';
+          updates[`private/tickets/${tk}/freightSettledAt`] = stamp;
+          updates[`private/tickets/${tk}/freightSettledByName`] = staffName || 'Staff';
+        } else {
+          updates[`private/tickets/${tk}/freightSettledToStore`] = false;
+          updates[`private/tickets/${tk}/freightSettlementStatus`] = 'Rechazado';
+          updates[`private/tickets/${tk}/freightSettlementId`] = '';
         }
       });
       await rootRef.update(updates);
@@ -781,20 +842,90 @@
       await rootRef.update(updates);
     },
 
+    reactivateStoreCredit: async function (code, note = '') {
+      const clean = String(code || '').trim().toUpperCase();
+      if (!clean) return;
+      const cKey = encodeKey(clean);
+      const updates = {};
+      updates[`private/storeCredits/${cKey}/status`] = 'active';
+      updates[`private/storeCredits/${cKey}/usedOrderId`] = '';
+      updates[`private/storeCredits/${cKey}/usedAt`] = '';
+      if (note) updates[`private/storeCredits/${cKey}/reactivatedNote`] = note;
+      updates[`creditLookup/${cKey}/status`] = 'active';
+      updates[`creditLookup/${cKey}/usedOrderId`] = '';
+      updates[`creditLookup/${cKey}/usedAt`] = '';
+      await rootRef.update(updates);
+    },
+
+    // ATOMIC STOCK TRANSACTION + ORDER CREATION FROM CUSTOMER
     pushOrderFromCustomer: async function (fullOrder, updatedProducts, redeemedCreditCode) {
       const uid = await ensureAuthUid();
       fullOrder.ownerUid = uid;
+
+      // Agrupar cantidades solicitadas por (productId, variant)
+      const byPid = {};
+      (fullOrder.items || []).forEach(it => {
+        if (!byPid[it.productId]) byPid[it.productId] = { name: it.name, totalQty: 0, byVariant: {} };
+        const q = Math.max(1, parseInt(it.qty, 10) || 1);
+        byPid[it.productId].totalQty += q;
+        const pts = String(it.variant || '').split('•').map(s => s.trim());
+        const vKey = `${pts[0] || ''}|${pts[1] || ''}`;
+        byPid[it.productId].byVariant[vKey] = (byPid[it.productId].byVariant[vKey] || 0) + q;
+      });
+
+      // Paso 1: Pre-verificación rápida en RTDB para evitar transacciones parciales
+      const cloudSnaps = {};
+      for (const [pid, req] of Object.entries(byPid)) {
+        const snap = await rootRef.child('public/products/' + encodeKey(pid)).once('value');
+        if (!snap.exists()) continue;
+        const pData = snap.val();
+        cloudSnaps[pid] = pData;
+        if (pData.variantStock && typeof pData.variantStock === 'object') {
+          for (const [vk, q] of Object.entries(req.byVariant)) {
+            const encVk = encodeKey(vk);
+            const av = typeof pData.variantStock[encVk] === 'number' ? pData.variantStock[encVk] : (typeof pData.variantStock[vk] === 'number' ? pData.variantStock[vk] : 0);
+            if (av < q) return { ok: false, outOfStock: true, itemName: `${req.name} (${vk.replace('|', ' • ')})`, available: av };
+          }
+        } else {
+          const av = parseInt(pData.stock, 10) || 0;
+          if (av < req.totalQty) return { ok: false, outOfStock: true, itemName: req.name, available: av };
+        }
+      }
+
+      // Paso 2: Transacciones atómicas de descuento por variante y stock total
+      for (const [pid, req] of Object.entries(byPid)) {
+        const pData = cloudSnaps[pid];
+        if (!pData) continue;
+        const encPid = encodeKey(pid);
+        if (pData.variantStock && typeof pData.variantStock === 'object') {
+          for (const [vk, q] of Object.entries(req.byVariant)) {
+            const encVk = encodeKey(vk);
+            const vRef = rootRef.child(`public/products/${encPid}/variantStock/${encVk}`);
+            const tx = await vRef.transaction(cur => {
+              if (cur === null) return cur;
+              if (typeof cur !== 'number' || cur < q) return;
+              return cur - q;
+            });
+            if (!tx.committed) {
+              return { ok: false, outOfStock: true, itemName: `${req.name} (${vk.replace('|', ' • ')})` };
+            }
+          }
+        }
+        const sRef = rootRef.child(`public/products/${encPid}/stock`);
+        const sTx = await sRef.transaction(cur => {
+          if (cur === null) return cur;
+          if (typeof cur !== 'number' || cur < req.totalQty) return;
+          return cur - req.totalQty;
+        });
+        if (!sTx.committed) {
+          return { ok: false, outOfStock: true, itemName: req.name };
+        }
+      }
+
+      // Paso 3: Guardar orden, tracker público, bono y anexo atómicamente
       const updates = {};
       updates['orders/' + encodeKey(fullOrder.orderId)] = cleanForFirebase(fullOrder);
       updates['orderTrack/' + encodeKey(fullOrder.paymentRef)] = sanitizeOrderForPublicTrack(fullOrder, uid);
-      (updatedProducts || []).forEach(p => {
-        updates['public/products/' + encodeKey(p.id) + '/stock'] = p.stock;
-        if (p.variantStock && typeof p.variantStock === 'object') {
-          Object.entries(p.variantStock).forEach(([vk, qty]) => {
-            updates['public/products/' + encodeKey(p.id) + '/variantStock/' + encodeKey(vk)] = qty;
-          });
-        }
-      });
       if (redeemedCreditCode) {
         const cKey = encodeKey(String(redeemedCreditCode).toUpperCase());
         updates['creditLookup/' + cKey + '/status'] = 'used';
@@ -812,6 +943,7 @@
         updates[`orderTrack/${encodeKey(fullOrder.bundledWithRef)}/bundledRefs/${encodeKey(fullOrder.paymentRef)}`] = childSum;
       }
       await rootRef.update(updates);
+      return { ok: true };
     },
 
     reportPaymentProof: async function (paymentRef, orderId, proofObj) {
@@ -920,12 +1052,11 @@
       const updates = {};
       updates['ticketRequests/' + encodeKey(reqObj.ticketId)] = cleanForFirebase(reqObj);
       if (reqObj.paymentRef) {
-        updates['orderTrack/' + encodeKey(reqObj.paymentRef) + '/latestTicket'] = cleanForFirebase({
+        updates['orderTrack/' + encodeKey(reqObj.paymentRef) + '/latestTicket'] = sanitizeTicketForPublicTrack({
           ticketId: reqObj.ticketId,
           status: reqObj.status || 'Solicitado',
           resolutionType: reqObj.resolutionType || 'cambio',
           shippingNote: reqObj.shippingResponsibilityLabel || '',
-          bonoCode: '',
           createdAt: reqObj.createdAt,
           updatedAt: reqObj.createdAt
         });
@@ -939,17 +1070,7 @@
       updates['private/tickets/' + encodeKey(ticket.ticketId)] = cleanForFirebase(ticket);
       if (removeFromRequests) updates['ticketRequests/' + encodeKey(ticket.ticketId)] = null;
       if (ticket.paymentRef) {
-        updates['orderTrack/' + encodeKey(ticket.paymentRef) + '/latestTicket'] = cleanForFirebase({
-          ticketId: ticket.ticketId,
-          status: ticket.status || 'En Revisión',
-          resolutionType: ticket.resolutionType || 'cambio',
-          shippingNote: ticket.shippingResponsibilityLabel || '',
-          bonoCode: ticket.bonoCode || '',
-          rejectionReason: ticket.rejectionReason || '',
-          refundRef: ticket.refundRef || '',
-          createdAt: ticket.createdAt || '',
-          updatedAt: ticket.updatedAt || formatNowStamp()
-        });
+        updates['orderTrack/' + encodeKey(ticket.paymentRef) + '/latestTicket'] = sanitizeTicketForPublicTrack(ticket);
       }
       await rootRef.update(updates);
     },
@@ -1005,8 +1126,11 @@
         'public/pricingPublic': pub,
         'private/adminConfig': cleanForFirebase({ whatsappWebhookUrl: cfg.whatsappWebhookUrl || '' })
       };
+      // Actualiza únicamente salePrice/regularSale de cada producto sin re-subir imágenes
       (updatedProducts || []).forEach(p => {
-        updates['public/products/' + encodeKey(p.id)] = encodeProductForCloud(p);
+        const encId = encodeKey(p.id);
+        if (typeof p.salePrice === 'number') updates[`public/products/${encId}/salePrice`] = p.salePrice;
+        if (typeof p.regularSale === 'number') updates[`public/products/${encId}/regularSale`] = p.regularSale;
       });
       await rootRef.update(updates);
     },
