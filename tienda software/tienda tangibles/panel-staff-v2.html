@@ -2854,5 +2854,203 @@
       });
     })();
   </script>
+  <!-- TOUR SPOTLIGHT + NUBES CONTEXTUALES (PANEL STAFF) -->
+<script>
+(function () {
+  if (window.__mshopStaffTourLoaded) return;
+  window.__mshopStaffTourLoaded = true;
+
+  const KEY_SPOT = 'mshop_staff_spotlight_v2';
+  const KEY_BUBBLE_PREFIX = 'mshop_staff_bubble_v2_';
+
+  const css = document.createElement('style');
+  css.textContent = `
+    #staffQuickGuideCard { display: none !important; }
+    .msf-blocker { position: fixed; inset: 0; z-index: 88; background: transparent; }
+    .msf-ring { position: fixed; z-index: 89; border-radius: 16px; border: 2.5px solid #e7c25b; box-shadow: 0 0 0 9999px rgba(17, 12, 28, 0.60), 0 0 24px rgba(231, 194, 91, 0.55); pointer-events: none; transition: top .28s ease, left .28s ease, width .28s ease, height .28s ease; }
+    .msf-card { position: fixed; z-index: 90; width: min(350px, calc(100vw - 24px)); background: #ffffff; color: #1c1917; border: 1.5px solid #ddd6fe; border-radius: 22px; padding: 16px; box-shadow: 0 20px 45px rgba(28, 25, 23, 0.35); transition: top .28s ease, left .28s ease; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .msf-bubble { position: fixed; z-index: 72; bottom: 20px; right: 20px; width: min(340px, calc(100vw - 24px)); background: #1c1917; color: #fafaf9; border: 1.5px solid #e7c25b; border-radius: 20px; padding: 14px 15px; box-shadow: 0 18px 38px rgba(17, 12, 28, 0.32); font-family: 'Plus Jakarta Sans', sans-serif; animation: msfPop .25s ease; }
+    @keyframes msfPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  `;
+  document.head.appendChild(css);
+
+  const STEPS = [
+    { sel: '#kpiGrid', t: '📊 Tablero de Tareas en Vivo', d: 'Las 5 tarjetas muestran pendientes reales: pagos por confirmar, paquetes listos para empacar, ruta de hoy, stock bajo y cambios/bonos.' },
+    { sel: '#orderTaskSubTabs', t: '📋 Flujo Progresivo y Paquete Único', d: 'Primero confirma en "Por Confirmar Pago". Si un cliente anexó compras, las verás unidas en una sola bolsa con sus pagos separados.' },
+    { sel: '#menu-pos', t: '💰 Caja, POS & Cuadres', d: 'Registra ventas mostrador, confirma el efectivo que entregan los domiciliarios y revisa la utilidad neta del día.' },
+    { sel: '#menu-products', t: '📦 Inventario & Kardex Diario', d: 'Ajusta stock por talla/color, registra mermas y audita los movimientos de hoy (los anteriores quedan en archivo).' }
+  ];
+
+  const BUBBLES = {
+    pos: { t: '💰 Caja, POS & Domiciliarios', d: 'En "Cuadre Domiciliarios" confirmas el efectivo recibido en caja; en "Cierre de Caja" ves gastos, recaudos nacionales y utilidad neta del día.' },
+    products: { t: '📦 Inventario, Encargos & Kardex', d: 'Al crear una talla o color nuevo en un producto existente inicia en 0 para evitar stock fantasma. El Kardex muestra solo hoy por defecto.' },
+    tickets: { t: '🔄 Cambios, Bonos & Evidencias', d: 'Los casos abiertos y alertas de bonos vencidos siempre aparecen arriba. Casos cerrados, bonos usados y fotos eliminadas se guardan en el archivo.' },
+    customers: { t: '👥 Clientes & Club VIP', d: 'Cada entrega activa máximo 1 turno en la ruleta. Aquí puedes enviar códigos temporales por WhatsApp en 1 clic.' },
+    talent: { t: '🌱 Equipo, Metas & Kudos', d: 'Pulso de energía en vivo del equipo y domiciliarios, metas colectivas (OKRs) y reconocimientos.' },
+    config: { t: '⚙️ Configuración y Respaldos', d: 'Personaliza colores, tarifas, cuentas y webhooks. También puedes editar nombre/rol del personal y restaurar respaldos completos a la nube.' }
+  };
+
+  function isWorkspaceOpen() {
+    const ws = document.getElementById('workspaceScreen');
+    return !!(ws && !ws.classList.contains('hidden'));
+  }
+
+  let spotIdx = -1, blockerEl = null, ringEl = null, cardEl = null;
+  let activeBubbleKey = null, bubbleEl = null;
+
+  function closeBubble(markDone = false) {
+    if (markDone && activeBubbleKey) {
+      try { localStorage.setItem(KEY_BUBBLE_PREFIX + activeBubbleKey, '1'); } catch (e) {}
+    }
+    if (bubbleEl) { bubbleEl.remove(); bubbleEl = null; }
+    activeBubbleKey = null;
+  }
+
+  function showBubble(sec) {
+    if (!isWorkspaceOpen() || spotIdx >= 0) return;
+    if (!BUBBLES[sec]) return;
+    if (localStorage.getItem(KEY_BUBBLE_PREFIX + sec) === '1') return;
+    closeBubble(false);
+    activeBubbleKey = sec;
+    const cfg = BUBBLES[sec];
+    bubbleEl = document.createElement('div');
+    bubbleEl.className = 'msf-bubble';
+    bubbleEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <b style="font-size:13px;color:#fde68a;">${cfg.t}</b>
+        <button type="button" data-msf-close style="background:rgba(255,255,255,.14);color:#fff;border:0;width:24px;height:24px;border-radius:999px;cursor:pointer;font-size:12px;flex-shrink:0;">✕</button>
+      </div>
+      <p style="font-size:11.5px;line-height:1.45;margin:6px 0 11px;color:#e7e5e4;">${cfg.d}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:10px;color:#a8a29e;">Repite esta ayuda en "Guía del Turno"</span>
+        <button type="button" data-msf-close style="background:#e7c25b;color:#1c1917;border:0;padding:6px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;">Entendido</button>
+      </div>`;
+    bubbleEl.querySelectorAll('[data-msf-close]').forEach(b => b.onclick = () => closeBubble(true));
+    document.body.appendChild(bubbleEl);
+  }
+
+  function endSpotlight(markDone = true) {
+    spotIdx = -1;
+    if (markDone) { try { localStorage.setItem(KEY_SPOT, '1'); } catch (e) {} }
+    if (blockerEl) { blockerEl.remove(); blockerEl = null; }
+    if (ringEl) { ringEl.remove(); ringEl = null; }
+    if (cardEl) { cardEl.remove(); cardEl = null; }
+  }
+
+  function placeSpotlight() {
+    if (spotIdx < 0 || !ringEl || !cardEl) return;
+    const target = document.querySelector(STEPS[spotIdx].sel);
+    const pad = 6;
+    if (target) {
+      const r = target.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        ringEl.style.top = Math.max(4, r.top - pad) + 'px';
+        ringEl.style.left = Math.max(4, r.left - pad) + 'px';
+        ringEl.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + 'px';
+        ringEl.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + 'px';
+        const cw = cardEl.offsetWidth || 340, ch = cardEl.offsetHeight || 175;
+        let cl = Math.max(12, Math.min(window.innerWidth - cw - 12, r.left));
+        let ct = r.bottom + 16;
+        if (r.right + cw + 24 < window.innerWidth && r.height < 80) {
+          cl = r.right + 16;
+          ct = Math.max(12, Math.min(window.innerHeight - ch - 12, r.top - 10));
+        } else if (ct + ch > window.innerHeight - 12) {
+          ct = Math.max(12, r.top - ch - 16);
+        }
+        cardEl.style.left = cl + 'px';
+        cardEl.style.top = ct + 'px';
+        return;
+      }
+    }
+    ringEl.style.width = '0px'; ringEl.style.height = '0px';
+    cardEl.style.left = Math.max(12, (window.innerWidth - 340) / 2) + 'px';
+    cardEl.style.top = Math.max(80, (window.innerHeight - 180) / 2) + 'px';
+  }
+
+  function renderStep() {
+    if (spotIdx < 0 || spotIdx >= STEPS.length) { endSpotlight(true); return; }
+    const step = STEPS[spotIdx];
+    const target = document.querySelector(step.sel);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const isFirst = spotIdx === 0, isLast = spotIdx === STEPS.length - 1;
+    cardEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <span style="font-size:10px;font-weight:800;text-transform:uppercase;color:#6d28d9;background:#f5f3ff;padding:3px 8px;border-radius:999px;">Paso ${spotIdx + 1} de ${STEPS.length}</span>
+        <button type="button" data-msf-skip style="background:transparent;border:0;color:#78716c;font-size:11px;font-weight:700;cursor:pointer;">Saltar</button>
+      </div>
+      <div style="font-size:15px;font-weight:800;color:#1c1917;margin-bottom:5px;">${step.t}</div>
+      <p style="font-size:12px;color:#57534e;line-height:1.45;margin:0 0 13px;">${step.d}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;gap:4px;">${STEPS.map((_, i) => `<span style="width:${i===spotIdx?'16px':'6px'};height:6px;border-radius:999px;background:${i===spotIdx?'#6d28d9':'#e7e5e4'};display:inline-block;transition:all .2s;"></span>`).join('')}</div>
+        <div style="display:flex;gap:6px;">
+          ${!isFirst ? `<button type="button" data-msf-back style="padding:7px 11px;border-radius:11px;background:#f5f5f4;border:1px solid #e7e5e4;color:#44403c;font-size:11.5px;font-weight:700;cursor:pointer;">Atrás</button>` : ''}
+          <button type="button" data-msf-next style="padding:7px 14px;border-radius:11px;background:#6d28d9;border:0;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">${isLast ? '¡Listo!' : 'Siguiente'}</button>
+        </div>
+      </div>`;
+    cardEl.querySelector('[data-msf-skip]').onclick = () => endSpotlight(true);
+    const backBtn = cardEl.querySelector('[data-msf-back]');
+    if (backBtn) backBtn.onclick = () => { spotIdx = Math.max(0, spotIdx - 1); renderStep(); };
+    cardEl.querySelector('[data-msf-next]').onclick = () => { if (isLast) endSpotlight(true); else { spotIdx += 1; renderStep(); } };
+    setTimeout(placeSpotlight, 80);
+    setTimeout(placeSpotlight, 300);
+  }
+
+  function startSpotlight() {
+    if (!isWorkspaceOpen()) return;
+    closeBubble(false);
+    endSpotlight(false);
+    spotIdx = 0;
+    blockerEl = document.createElement('div');
+    blockerEl.className = 'msf-blocker';
+    ringEl = document.createElement('div');
+    ringEl.className = 'msf-ring';
+    cardEl = document.createElement('div');
+    cardEl.className = 'msf-card';
+    document.body.appendChild(blockerEl);
+    document.body.appendChild(ringEl);
+    document.body.appendChild(cardEl);
+    renderStep();
+  }
+
+  window.addEventListener('resize', placeSpotlight);
+  window.addEventListener('scroll', () => { if (spotIdx >= 0) placeSpotlight(); }, { passive: true });
+
+  const origSwitchSection = window.switchSection;
+  if (typeof origSwitchSection === 'function') {
+    window.switchSection = function (sec) {
+      origSwitchSection.apply(this, arguments);
+      closeBubble(false);
+      if (BUBBLES[sec]) setTimeout(() => showBubble(sec), 220);
+    };
+  }
+  window.toggleStaffQuickGuide = function () {
+    try {
+      localStorage.removeItem(KEY_SPOT);
+      Object.keys(BUBBLES).forEach(k => localStorage.removeItem(KEY_BUBBLE_PREFIX + k));
+    } catch (e) {}
+    if (typeof origSwitchSection === 'function') origSwitchSection('orders');
+    setTimeout(startSpotlight, 240);
+  };
+
+  // Auto-lanzar Spotlight en primer ingreso tras iniciar sesión
+  let checkedOnce = false;
+  function maybeStartOnLogin() {
+    if (checkedOnce || !isWorkspaceOpen()) return;
+    checkedOnce = true;
+    if (localStorage.getItem(KEY_SPOT) !== '1') {
+      setTimeout(startSpotlight, 500);
+    }
+  }
+  const wsEl = document.getElementById('workspaceScreen');
+  if (wsEl) {
+    const mo = new MutationObserver(() => {
+      if (isWorkspaceOpen()) maybeStartOnLogin();
+      else { checkedOnce = false; endSpotlight(false); closeBubble(false); }
+    });
+    mo.observe(wsEl, { attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('cloudsync:staffAuth', () => setTimeout(maybeStartOnLogin, 450));
+})();
+</script>
 </body>
 </html>
