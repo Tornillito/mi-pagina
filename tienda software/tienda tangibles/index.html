@@ -82,7 +82,7 @@
         <button onclick="switchView('roulette')" id="nav-roulette" class="px-4 py-1.5 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
           <i class="fa-solid fa-gift text-amber-500"></i>
           <span data-i18n="nav_club">Club VIP</span>
-          <span id="spinBadgeNav" class="hidden px-1.5 rounded-full text-[10px] bg-amber-100 text-amber-900 font-extrabold">0</span>
+          <span id="spinBadgeNav" class="hidden px-1.5 rounded-full text-[10px] bg-amber-100 text-amber-900 font-extrabold">1</span>
         </button>
         <button onclick="switchView('orders')" id="nav-orders" class="px-4 py-1.5 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
           <span data-i18n="nav_orders">Mi Pedido</span>
@@ -90,6 +90,7 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleStoreQuickGuide(true)" title="Ayuda rápida" class="hidden sm:flex w-8 h-8 rounded-xl bg-white hover:bg-violet-50 border border-stone-200 accent-text items-center justify-center text-xs font-bold"><i class="fa-regular fa-circle-question"></i></button>
         <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Idioma" class="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs font-bold text-stone-700 focus:outline-none cursor-pointer">
           <option value="es">🇪🇸 ES</option>
           <option value="en">🇺🇸 EN</option>
@@ -113,9 +114,12 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <!-- AVISO VISIBLE DE TURNO DISPONIBLE EN RULETA (1 CICLO = 1 TURNO) -->
+    <div id="spinReadyBanner" class="hidden"></div>
+
     <!-- VIEW 1: CLEAN STOREFRONT -->
-    <section id="view-store" class="space-y-6">
+    <section id="view-store" class="space-y-5">
       <div class="hero-boutique rounded-3xl px-6 py-7 sm:px-10 sm:py-9 border border-violet-200/60 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-3 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-stone-200/80 text-[11px] font-bold text-stone-700">
@@ -146,6 +150,19 @@
           <div class="font-bold text-stone-800"><i class="fa-solid fa-location-dot accent-text mr-1"></i> <span id="heroStoreAddress">Calle 19 # 8-34 Local 102</span></div>
           <div id="heroStoreHours" class="text-stone-500">Lun a Sáb: 9:30 a.m. – 7:30 p.m.</div>
           <div id="heroLuckStatus" class="text-[11px] font-semibold accent-text pt-1"></div>
+        </div>
+      </div>
+
+      <!-- GUÍA RÁPIDA NO INVASIVA DE 3 PASOS -->
+      <div id="storeQuickGuideCard" class="hidden p-4 rounded-2xl bg-white border accent-border shadow-2xs space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-stone-900 flex items-center gap-1.5"><i class="fa-solid fa-sparkles accent-text"></i> <span data-i18n="guide_title">Compra fácil en 3 pasos</span></span>
+          <button type="button" onclick="dismissStoreQuickGuide()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-[11px]" data-i18n="guide_ok">Entendido ✕</button>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-2.5 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100"><b class="text-stone-900" data-i18n="guide_s1_t">🛍️ 1. Elige y personaliza</b><div class="text-stone-600 mt-0.5" data-i18n="guide_s1_d">Toca cualquier producto para ver tallas, colores y stock real.</div></div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100"><b class="text-stone-900" data-i18n="guide_s2_t">🚚 2. Calcula tu envío</b><div class="text-stone-600 mt-0.5" data-i18n="guide_s2_d">En la bolsa, recoge gratis en tienda o escribe tu ciudad.</div></div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100"><b class="text-stone-900" data-i18n="guide_s3_t">🔎 3. Sigue o cambia</b><div class="text-stone-600 mt-0.5" data-i18n="guide_s3_d">Con tu código REF-PAY revisas tu guía o pides cambios.</div></div>
         </div>
       </div>
 
@@ -197,7 +214,7 @@
         <div class="space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-xs font-bold border border-amber-200"><i class="fa-solid fa-crown text-amber-600"></i> <span data-i18n="club_badge">Club VIP Millon Shopping</span></div>
           <h2 class="serif-display text-2xl sm:text-3xl font-bold text-stone-900" data-i18n="club_title">Un Detalle Especial para Tu Compra</h2>
-          <p class="text-sm text-stone-600 leading-relaxed" data-i18n="club_desc">Inscríbete gratis con Google o WhatsApp para recibir 1 giro de bienvenida y +1 giro con cada compra.</p>
+          <p class="text-sm text-stone-600 leading-relaxed" data-i18n="club_desc">Inscríbete gratis con Google o WhatsApp. Al recibir cada entrega se te activa 1 turno en la ruleta para usar en tu próxima compra.</p>
           <div id="rouletteAccountCard" class="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"></div>
         </div>
       </div>
@@ -222,62 +239,35 @@
     </section>
   </main>
 
-  <!-- DATALIST DE CIUDADES COLOMBIA PARA CÁLCULO AUTOMÁTICO DE FLETE -->
   <datalist id="colombiaCitiesList">
-    <option value="Pereira, Risaralda"></option>
-    <option value="Dosquebradas, Risaralda"></option>
-    <option value="Santa Rosa de Cabal, Risaralda"></option>
-    <option value="La Virginia, Risaralda"></option>
-    <option value="Bogotá, D.C."></option>
-    <option value="Medellín, Antioquia"></option>
-    <option value="Cali, Valle del Cauca"></option>
-    <option value="Barranquilla, Atlántico"></option>
-    <option value="Cartagena, Bolívar"></option>
-    <option value="Bucaramanga, Santander"></option>
-    <option value="Manizales, Caldas"></option>
-    <option value="Armenia, Quindío"></option>
-    <option value="Ibagué, Tolima"></option>
-    <option value="Cúcuta, Norte de Santander"></option>
-    <option value="Villavicencio, Meta"></option>
-    <option value="Santa Marta, Magdalena"></option>
-    <option value="Montería, Córdoba"></option>
-    <option value="Neiva, Huila"></option>
-    <option value="Pasto, Nariño"></option>
-    <option value="Popayán, Cauca"></option>
-    <option value="Tunja, Boyacá"></option>
-    <option value="Valledupar, Cesar"></option>
-    <option value="Sincelejo, Sucre"></option>
-    <option value="Riohacha, La Guajira"></option>
-    <option value="Leticia, Amazonas"></option>
-    <option value="San Andrés, Archipiélago"></option>
-    <option value="Providencia, Archipiélago"></option>
-    <option value="Puerto Carreño, Vichada"></option>
-    <option value="Inírida, Guainía"></option>
-    <option value="Mitú, Vaupés"></option>
-    <option value="Quibdó, Chocó"></option>
-    <option value="Tumaco, Nariño"></option>
-    <option value="Bahía Solano, Chocó"></option>
-    <option value="Nuquí, Chocó"></option>
-    <option value="Yopal, Casanare"></option>
-    <option value="Florencia, Caquetá"></option>
-    <option value="Mocoa, Putumayo"></option>
-    <option value="Arauca, Arauca"></option>
+    <option value="Pereira, Risaralda"></option><option value="Dosquebradas, Risaralda"></option><option value="Santa Rosa de Cabal, Risaralda"></option><option value="La Virginia, Risaralda"></option>
+    <option value="Bogotá, D.C."></option><option value="Medellín, Antioquia"></option><option value="Cali, Valle del Cauca"></option><option value="Barranquilla, Atlántico"></option>
+    <option value="Cartagena, Bolívar"></option><option value="Bucaramanga, Santander"></option><option value="Manizales, Caldas"></option><option value="Armenia, Quindío"></option>
+    <option value="Ibagué, Tolima"></option><option value="Cúcuta, Norte de Santander"></option><option value="Villavicencio, Meta"></option><option value="Santa Marta, Magdalena"></option>
+    <option value="Montería, Córdoba"></option><option value="Neiva, Huila"></option><option value="Pasto, Nariño"></option><option value="Popayán, Cauca"></option>
+    <option value="Tunja, Boyacá"></option><option value="Valledupar, Cesar"></option><option value="Sincelejo, Sucre"></option><option value="Riohacha, La Guajira"></option>
+    <option value="Leticia, Amazonas"></option><option value="San Andrés, Archipiélago"></option><option value="Providencia, Archipiélago"></option><option value="Puerto Carreño, Vichada"></option>
+    <option value="Inírida, Guainía"></option><option value="Mitú, Vaupés"></option><option value="Quibdó, Chocó"></option><option value="Tumaco, Nariño"></option>
+    <option value="Bahía Solano, Chocó"></option><option value="Nuquí, Chocó"></option><option value="Yopal, Casanare"></option><option value="Florencia, Caquetá"></option>
+    <option value="Mocoa, Putumayo"></option><option value="Arauca, Arauca"></option>
   </datalist>
 
-  <!-- CALM & CLEAN SHOPPING BAG DRAWER -->
+  <!-- SHOPPING BAG DRAWER -->
   <div id="cartModal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-xs flex justify-end">
     <div class="w-full max-w-md bg-white border-l border-stone-200 h-full flex flex-col justify-between p-5 overflow-y-auto shadow-2xl">
       <div class="space-y-3.5">
         <div class="flex items-center justify-between border-b border-stone-100 pb-3">
           <h3 class="font-extrabold text-lg text-stone-900 flex items-center gap-2"><i class="fa-solid fa-bag-shopping accent-text"></i> <span data-i18n="bag_title">Tu Bolsa</span></h3>
-          <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          <div class="flex items-center gap-2">
+            <button id="btnEmptyBag" type="button" onclick="clearWholeCart()" class="hidden text-[11px] font-bold text-rose-600 hover:underline px-2 py-1" data-i18n="empty_bag_btn">Vaciar</button>
+            <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          </div>
         </div>
 
         <div id="freeShippingBarBox" class="p-3 rounded-2xl accent-soft-bg border accent-border space-y-1.5 text-xs"></div>
         <div id="cartItemsContainer" class="space-y-2 max-h-[24vh] overflow-y-auto pr-1"></div>
         <div id="cartLuckBox" class="text-xs"></div>
 
-        <!-- ENTREGA Y DATOS OBLIGATORIOS (PRIORIDAD 1) -->
         <div class="space-y-3 pt-3 border-t border-stone-100 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-stone-900" data-i18n="delivery_q">1. Entrega y Datos</span>
@@ -302,10 +292,9 @@
           </div>
 
           <div>
-            <select id="chkPayMode" onchange="renderCart()" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-xs text-stone-800 font-semibold focus:outline-none"></select>
+            <select id="chkPayMode" onchange="updateCartShippingAndTotalsOnly()" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-xs text-stone-800 font-semibold focus:outline-none"></select>
           </div>
 
-          <!-- OPCIONES SECUNDARIAS EN ACORDEONES DISCRETOS -->
           <div class="space-y-2 pt-2 border-t border-stone-100">
             <div id="cartBundleAccordionWrap"></div>
 
@@ -410,10 +399,8 @@
         </div>
         <div class="space-y-2">
           <label class="font-bold text-stone-700 block" data-i18n="ex_del_lbl">¿Cómo nos entregas el producto?</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="exDelPickup" onclick="setExchangeDelivery('pickup')" class="p-2.5 rounded-xl border font-bold text-center" data-i18n="ex_del_store">🏬 Lo llevo a la tienda</button>
-            <button type="button" id="exDelCourier" onclick="setExchangeDelivery('courier')" class="p-2.5 rounded-xl border font-bold text-center" data-i18n="ex_del_courier">🛵 Recogida a domicilio</button>
-          </div>
+          <div id="exDeliveryButtonsRow" class="grid grid-cols-2 gap-2"></div>
+          <div id="exCarrierToStoreHint" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-[11px]"></div>
           <div class="grid sm:grid-cols-2 gap-2">
             <input id="exCustName" type="text" data-i18n-ph="ph_name" placeholder="Tu nombre *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900" />
             <input id="exCustPhone" type="tel" data-i18n-ph="ph_phone" placeholder="Tu WhatsApp *" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 code-font text-stone-900" />
@@ -566,7 +553,7 @@
     </div>
   </div>
 
-  <!-- ORDER CONFIRMED + EMBEDDED LIVE STATUS MODAL -->
+  <!-- ORDER CONFIRMED + LIVE STATUS MODAL -->
   <div id="orderConfirmedModal" onclick="if(event.target===this)closeOrderConfirmedModal()" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto relative">
       <button type="button" onclick="closeOrderConfirmedModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
@@ -578,7 +565,7 @@
         </div>
       </div>
       <div id="orderConfirmedDetails" class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs text-stone-800"></div>
-      <div id="orderConfirmedPayBox" class="hidden p-4 rounded-2xl accent-soft-bg border accent-border space-y-2.5 text-xs"></div>
+      <div id="orderConfirmedPayBox" class="hidden p-4 rounded-2xl accent-soft-bg border-2 accent-border space-y-2.5 text-xs"></div>
       <div id="orderConfirmedLiveStatus" class="space-y-2 text-xs"></div>
       <div class="flex flex-wrap gap-2 pt-1">
         <a id="orderWhatsappDirectBtn" href="#" target="_blank" rel="noopener" class="flex-1 min-w-[165px] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm text-center flex items-center justify-center gap-2 shadow-sm"><i class="fa-brands fa-whatsapp text-base"></i> <span data-i18n="ord_send_wa">Enviar por WhatsApp</span></a>
@@ -658,15 +645,19 @@
           <div class="text-[11px] text-stone-500"><span id="footerAddress">Calle 19 # 8-34 Local 102, Pereira</span> • <span id="footerHours">Lun a Sáb: 9:30 a.m. – 7:30 p.m.</span></div>
         </div>
       </div>
-      <a id="footerWaLink" href="https://wa.me/573052746651" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">
-        <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="footer_wa">Atención WhatsApp</span>
-      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleStoreQuickGuide(true)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold"><i class="fa-regular fa-circle-question mr-1"></i> <span data-i18n="guide_btn">¿Cómo comprar?</span></button>
+        <a id="footerWaLink" href="https://wa.me/573052746651" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">
+          <i class="fa-brands fa-whatsapp text-sm"></i> <span data-i18n="footer_wa">Atención WhatsApp</span>
+        </a>
+      </div>
     </div>
   </footer>
 <script>
     (function () {
       const DB_KEY = 'tienda_fisica_shared_db_v3';
       const SESSION_KEY = 'tienda_fisica_customer_v3';
+      const STORE_GUIDE_KEY = 'mshop_store_guide_dismissed_v1';
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
       const TIER_RATES = { competitivo: 25, estandar: 42, destacado: 58 };
 
@@ -708,22 +699,29 @@
           top_promo:'Envío gratis desde {amt} • Recogida gratis en tienda',
           hero_sub:'Stock real por talla y color. Recoge gratis en tienda o pide envío asegurado con Pago Contra Entrega.',
           hero_cta_shop:'Explorar Colección', hero_cta_bonus:'Bono 1ª Compra', hero_cta_chat:'Asesoría',
+          guide_title:'Compra fácil en 3 pasos', guide_ok:'Entendido ✕', guide_btn:'¿Cómo comprar?',
+          guide_s1_t:'🛍️ 1. Elige y personaliza', guide_s1_d:'Toca cualquier producto para ver tallas, colores y stock real.',
+          guide_s2_t:'🚚 2. Calcula tu envío', guide_s2_d:'En la bolsa, recoge gratis en tienda o escribe tu ciudad.',
+          guide_s3_t:'🔎 3. Sigue o cambia', guide_s3_d:'Con tu código REF-PAY revisas tu guía o pides cambios.',
+          spin_ready_t:'🎁 ¡Tienes 1 turno disponible en la Ruleta!', spin_ready_d:'Úsalo ahora para obtener hasta 15% de descuento en esta compra.', spin_ready_btn:'Girar ahora',
           sort_featured:'Orden: Destacados', sort_asc:'Precio: Menor a Mayor', sort_desc:'Precio: Mayor a Menor', sort_promo:'Con Descuento',
           search_ph:'Buscar prenda, talla, vela, regalo...',
           req_banner_title:'¿Buscas otra talla o un encargo especial?', req_banner_sub:'Déjanos tu solicitud y te avisamos por WhatsApp apenas llegue.', req_banner_btn:'Hacer Encargo',
           spin_btn:'Girar', club_badge:'Club VIP Millon Shopping', club_title:'Un Detalle Especial para Tu Compra',
-          club_desc:'Inscríbete gratis con Google o WhatsApp para recibir 1 giro de bienvenida y +1 giro con cada compra.',
+          club_desc:'Inscríbete gratis con Google o WhatsApp. Al recibir cada entrega se te activa 1 turno en la ruleta para usar en tu próxima compra.',
           orders_title:'Estado de Mi Pedido y Pago', orders_sub:'Consulta tu pedido, reporta tu comprobante o solicita cambios / garantías. Tu último pedido se carga solo en este dispositivo.', btn_check:'Consultar',
-          bag_title:'Tu Bolsa', delivery_q:'1. Entrega y Datos', bag_extras_btn:'¿Es regalo o deseas agregar una nota?', gift_label:'🎀 Empaque de regalo & tarjeta', btn_checkout_wa:'Confirmar Pedido',
+          bag_title:'Tu Bolsa', empty_bag_btn:'Vaciar', delivery_q:'1. Entrega y Datos', bag_extras_btn:'¿Es regalo o deseas agregar una nota?', gift_label:'🎀 Empaque de regalo & tarjeta', btn_checkout_wa:'Confirmar Pedido',
           bono_toggle_btn:'¿Tienes un bono de saldo a favor?', btn_apply:'Aplicar',
           bundle_toggle_btn:'¿Ya hiciste otro pedido sin enviar? Anexar ($0 envío)', bundle_banner_title:'Tienes {ref} aún sin enviar', bundle_banner_sub:'Anexa esta compra para viajar en el mismo paquete con $0 envío adicional.', bundle_attach_btn:'✓ Anexar a {ref}', bundle_attached_tag:'🔗 Mismo Paquete ($0 Envío Extra)', bundle_will_attach:'Se anexará a', bundle_split_btn:'Enviar aparte',
+          bundle_closed_msg:'Tu pedido anterior ya salió o fue enviado con domiciliario. Este saldrá como envío nuevo.',
+          pruned_bag_msg:'Quitamos de tu bolsa un producto que ya no está disponible.',
           ph_name:'Nombre completo *', ph_phone:'Celular / WhatsApp *', ph_wa_club:'Tu WhatsApp (ej: 3001234567) *', ph_email_opt:'Tu Correo (opcional)',
           ph_city:'Ciudad y Departamento (ej: Bogotá, Pereira) *', ph_addr:'Dirección exacta (Calle/Cra, #, Barrio) *', ph_gift_msg:'Dedicatoria para la tarjeta...', ph_notes:'Observación opcional...', ph_custom_text:'Iniciales o texto corto (opcional)...',
           custom_no_exchange:'Los productos personalizados con nombre no tienen cambio por gusto.',
           ph_sug_item:'¿Qué artículo buscas? *', ph_sug_budget:'Presupuesto COP (opcional)', ph_sug_note:'Talla, color o detalle especial...',
           qv_price_lbl:'Precio Tienda', btn_ask:'Consultar', btn_add_bag:'Agregar a la Bolsa', btn_preorder:'Hacer Encargo', btn_receipt:'Recibo',
           size_guide:'Guía de Tallas', hide:'Ocultar', free_pickup:'Recogida gratis', fast_dispatch:'Despacho rápido', avail_units:'{n} disponibles', sold_out:'Agotado', sold_out_variant:'Agotado en esta opción', last_units:'Últimas {n}',
-          auth_title:'Únete al Club de la Tienda', auth_sub:'Ingresa con Google o con tu WhatsApp para desbloquear tu giro.', auth_google_btn:'Continuar con Google', auth_or_wa:'o con tu WhatsApp', auth_btn:'Generar Código VIP',
+          auth_title:'Únete al Club de la Tienda', auth_sub:'Ingresa con Google o con tu WhatsApp para desbloquear tu turno.', auth_google_btn:'Continuar con Google', auth_or_wa:'o con tu WhatsApp', auth_btn:'Generar Código VIP',
           otp_badge:'Código Temporal (15 min)', otp_title:'Verifica tu WhatsApp', otp_ask_wa:'Pedir mi código por WhatsApp', otp_enter_lbl:'Ingresa el código de 6 dígitos que te enviamos:', otp_verify_btn:'Activar', otp_back:'← Cambiar número',
           club_welcome_title:'¡Ya eres Miembro VIP!', club_welcome_sub:'Tu cuenta está activa. Guarda tu código temporal:', club_temp_code_lbl:'Código Temporal Club VIP (Válido 24h)', club_save_wa_btn:'Guardar mi Código en WhatsApp', club_go_spin:'Ir a Girar la Ruleta',
           ord_conf_title:'¡Tu Pedido Fue Registrado!', ord_conf_sub:'Ya quedó guardado en tienda. Puedes enviar el resumen por WhatsApp o seguirlo aquí abajo.', ord_send_wa:'Enviar por WhatsApp', keep_shopping:'Seguir comprando',
@@ -731,20 +729,25 @@
           chat_role_sales:'Tallas, colores, regalos y bolsa en vivo', chat_role_support:'Rastreo REF-PAY, pagos y cambios', chat_tab_sales:'Compras & Tallas', chat_tab_support:'Guías & Cambios', chat_ph:'Pregunta por tallas, tu bolsa, envíos o REF-PAY...', chat_fab:'Asesora M-Shop', footer_wa:'Atención WhatsApp',
           empty_bag:'Tu bolsa está vacía.', pickup_free_ship:'🏬 Recogida en tienda: $0 envío', free_ship_unlocked:'🚚 ¡Tienes Envío Gratis!', free_ship_rem:'Faltan {amt} para Envío Gratis',
           subtotal:'Subtotal:', club_bonus:'Bono Club:', shipping:'Envío:', free:'GRATIS', gift_wrap:'Empaque Regalo:', cod_fee:'Contra Entrega:', total:'Total:',
-          pay_prepaid:'💳 Pago Anticipado (Nequi / PSE / Bancolombia)', pay_store:'🏬 Pagar al Recoger en Tienda', pay_cod:'💵 Pago Contra Entrega (+{amt})',
+          pay_prepaid:'💳 Pago Anticipado (Nequi / PSE / Bancolombia)', pay_store:'🏬 Pagar al Recoger en Tienda', pay_cod:'💵 Pago Contra Entrega (+{amt})', pay_bono_full:'🎟️ Cubierto 100% con Bono ($0)',
           del_pickup:'Recoger en Tienda', del_pickup_sub:'Gratis', del_ship:'Envío a Domicilio', del_ship_sub:'Local / Nacional',
           rate_local:'Tarifa Local', rate_national:'Tarifa Nacional', rate_remote:'Trayecto Especial', rate_change_btn:'Cambiar zona',
-          guest:'Invitado', custom_badge:'Personalizable', no_results:'No encontramos coincidencias', join_club_prompt:'🎁 Gana hasta 15% OFF', join_btn:'Unirme', active_bonus:'🎉 Bono Club (-{pct}%) aplicado', spins_left:'Giros disponibles: {n}',
+          guest:'Invitado', custom_badge:'Personalizable', no_results:'No encontramos coincidencias', join_club_prompt:'🎁 Gana hasta 15% OFF', join_btn:'Unirme', active_bonus:'🎉 Bono Club (-{pct}%) aplicado', spins_left:'Turno disponible en Ruleta: {n}',
           step_pickup:['1. Recibido','2. Alistando','3. Listo en Local','4. Entregado'], step_ship:['1. Recibido','2. Empacando','3. En Ruta','4. Entregado'],
           pay_confirmed:'✅ Pago Confirmado', pay_cod_note:'💵 Contra Entrega: pagas {amt} al recibir.', pay_pending:'⏳ Pago pendiente por confirmar', pay_rejected:'❌ Pago no verificado aún', pay_accounts_lbl:'Cuentas para transferir:', pay_btn_confirm:'Ya Pagué', pay_reported:'📩 Comprobante reportado:',
+          photo_backed:'📸 Entrega respaldada con foto privada (30 días).', carrier_backed:'🧾 Paquete radicado en transportadora con tirilla respaldada.', bono_sent_wa:'(Enviado a tu WhatsApp)',
+          ord_instead_refpay_t:'ℹ️ Ingresaste el número de orden ({ord})', ord_instead_refpay_d:'Por seguridad, consulta con tu código de pago REF-PAY-XXXXXX (está arriba de tu recibo o en WhatsApp).',
           req_change:'Solicitar Cambio / Garantía', cancel_order:'Cancelar', close_btn:'Cerrar', copy_btn:'Copiar', unique_pay_code:'Tu Código Único de Pago', order_lbl:'Orden:',
           lookup_empty_title:'Ingresa tu código REF-PAY', lookup_empty_sub:'Consulta tu pago, sube tu comprobante o solicita cambios / garantías.',
           hist_show_btn:'Ver mis pedidos anteriores ({n})', hist_hide_btn:'Ocultar pedidos anteriores', hist_filter_lbl:'Mostrar:', hist_all:'Todos ({n})',
           ex_tag:'Cambios, Garantías & Reembolsos', ex_title:'Solicitar Cambio / Garantía', ex_item_lbl:'¿Cuál artículo del pedido? *', ex_qty_lbl:'Cantidad *', ex_reason_lbl:'Motivo principal *',
+          ex_reason_talla:'👕 Talla / Color / Gusto', ex_reason_talla_sub:'15 días • sin uso, con etiqueta',
+          ex_reason_defecto:'🛠️ Defecto / Garantía', ex_reason_defecto_sub:'Envío siempre gratis',
           ex_res_lbl:'¿Qué prefieres recibir? *', ex_opt_cambio:'🔄 Cambio', ex_opt_bono:'🎟️ Bono 360d', ex_opt_refund:'💸 Reembolso',
           ex_desired_lbl:'¿Qué talla, color o producto nuevo prefieres?', ex_desired_ph:'Ej: Talla L en color Negro',
           ex_bank_lbl:'Datos para devolución de dinero (solo tras revisión en tienda):', ex_bank_acc:'Nro. cuenta / celular *', ex_bank_holder:'Nombre titular *',
-          ex_del_lbl:'¿Cómo nos entregas el producto?', ex_del_store:'🏬 Lo llevo a la tienda', ex_del_courier:'🛵 Recogida a domicilio', ex_pickup_addr:'Dirección exacta de recogida (barrio, apto) *',
+          ex_del_lbl:'¿Cómo nos entregas el producto?', ex_del_store:'🏬 Lo llevo a la tienda', ex_del_courier:'🛵 Recogida a domicilio', ex_del_carrier:'📦 Enviar por transportadora a nuestra tienda', ex_del_carrier_hint:'Envía el paquete a: {addr} ({city}). Una vez aprobemos tu caso por WhatsApp te confirmamos la guía de envío.',
+          ex_pickup_addr:'Dirección exacta de recogida (barrio, apto) *',
           ex_note_lbl:'Cuéntanos brevemente el motivo *', ex_note_ph:'Ej: Me quedó pequeña / llegó con un hilo suelto...', ex_photo_lbl:'Foto del producto (opcional • recomendada para defecto)', ex_photo_btn:'Subir Foto', ex_photo_rm:'Quitar foto',
           ex_privacy:'🔒 Privacidad: se optimiza automáticamente, solo la ve el equipo de la tienda y se auto-elimina 30 días después de cerrar el caso.',
           ex_submit:'Enviar Solicitud', ex_done_title:'¡Solicitud Registrada!', ex_done_case:'Tu número de caso es', ex_done_wa:'Enviar también por WhatsApp'
@@ -754,22 +757,29 @@
           top_promo:'Free shipping over {amt} • Free in-store pickup',
           hero_sub:'Live stock by size and color. Free store pickup or insured nationwide shipping with Cash on Delivery.',
           hero_cta_shop:'Shop Collection', hero_cta_bonus:'1st Order Bonus', hero_cta_chat:'Stylist',
+          guide_title:'Shop easily in 3 steps', guide_ok:'Got it ✕', guide_btn:'How to buy?',
+          guide_s1_t:'🛍️ 1. Pick & customize', guide_s1_d:'Tap any product to view sizes, colors and live stock.',
+          guide_s2_t:'🚚 2. Shipping quote', guide_s2_d:'In your bag, choose free pickup or type your city.',
+          guide_s3_t:'🔎 3. Track or exchange', guide_s3_d:'Use your REF-PAY code to track or request exchanges.',
+          spin_ready_t:'🎁 You have 1 Roulette turn ready!', spin_ready_d:'Spin now for up to 15% OFF your next order.', spin_ready_btn:'Spin now',
           sort_featured:'Sort: Featured', sort_asc:'Price: Low to High', sort_desc:'Price: High to Low', sort_promo:'On Sale',
           search_ph:'Search apparel, size, candle, gift...',
           req_banner_title:'Looking for another size or special order?', req_banner_sub:'Send your request and we will notify you on WhatsApp as soon as it arrives.', req_banner_btn:'Request Item',
           spin_btn:'Spin', club_badge:'Millon Shopping VIP Club', club_title:'A Special Reward for Your Order',
-          club_desc:'Join free with Google or WhatsApp to get 1 welcome spin and +1 spin per delivered order.',
+          club_desc:'Join free with Google or WhatsApp. Each delivered order unlocks 1 roulette turn for your next purchase.',
           orders_title:'Order & Payment Status', orders_sub:'Track your order, report transfer proof or request exchanges / warranties.', btn_check:'Check',
-          bag_title:'Your Shopping Bag', delivery_q:'1. Delivery & Details', bag_extras_btn:'Add gift wrap or order note?', gift_label:'🎀 Gift wrap & printed card', btn_checkout_wa:'Confirm Order',
+          bag_title:'Your Shopping Bag', empty_bag_btn:'Clear', delivery_q:'1. Delivery & Details', bag_extras_btn:'Add gift wrap or order note?', gift_label:'🎀 Gift wrap & printed card', btn_checkout_wa:'Confirm Order',
           bono_toggle_btn:'Have a store credit code?', btn_apply:'Apply',
           bundle_toggle_btn:'Already placed an unshipped order? Bundle ($0 extra shipping)', bundle_banner_title:'You have {ref} not shipped yet', bundle_banner_sub:'Bundle this purchase into the same package for $0 extra shipping.', bundle_attach_btn:'✓ Bundle with {ref}', bundle_attached_tag:'🔗 Same Package ($0 Extra Shipping)', bundle_will_attach:'Will bundle with', bundle_split_btn:'Ship separately',
+          bundle_closed_msg:'Your previous order is already in transit or dispatched. This will ship separately.',
+          pruned_bag_msg:'We removed an item from your bag that is no longer available.',
           ph_name:'Full name *', ph_phone:'Phone / WhatsApp *', ph_wa_club:'Your WhatsApp (e.g. 3001234567) *', ph_email_opt:'Email (optional)',
           ph_city:'City & State (e.g. Bogotá, Pereira) *', ph_addr:'Exact street address *', ph_gift_msg:'Card message...', ph_notes:'Optional delivery note...', ph_custom_text:'Initials or short text (optional)...',
           custom_no_exchange:'Personalized items cannot be returned for size/preference.',
           ph_sug_item:'What item are you looking for? *', ph_sug_budget:'Budget COP (optional)', ph_sug_note:'Size, color or special detail...',
           qv_price_lbl:'Store Price', btn_ask:'Ask', btn_add_bag:'Add to Bag', btn_preorder:'Request Item', btn_receipt:'Receipt',
           size_guide:'Size Guide', hide:'Hide', free_pickup:'Free pickup', fast_dispatch:'Fast dispatch', avail_units:'{n} available', sold_out:'Sold out', sold_out_variant:'Sold out in this option', last_units:'Only {n} left',
-          auth_title:'Join the Store Club', auth_sub:'Sign in with Google or WhatsApp to unlock your spin.', auth_google_btn:'Continue with Google', auth_or_wa:'or with WhatsApp', auth_btn:'Generate VIP Code',
+          auth_title:'Join the Store Club', auth_sub:'Sign in with Google or WhatsApp to unlock your turn.', auth_google_btn:'Continue with Google', auth_or_wa:'or with WhatsApp', auth_btn:'Generate VIP Code',
           otp_badge:'Temporary Code (15 min)', otp_title:'Verify your WhatsApp', otp_ask_wa:'Request my code via WhatsApp', otp_enter_lbl:'Enter the 6-digit code we sent you:', otp_verify_btn:'Activate', otp_back:'← Change number',
           club_welcome_title:'Welcome to VIP Club!', club_welcome_sub:'Your account is active. Save your temporary code:', club_temp_code_lbl:'Temporary VIP Code (Valid 24h)', club_save_wa_btn:'Save my Code on WhatsApp', club_go_spin:'Spin the Wheel',
           ord_conf_title:'Your Order is Registered!', ord_conf_sub:'Saved in store! Send via WhatsApp or track live status right below.', ord_send_wa:'Send via WhatsApp', keep_shopping:'Keep shopping',
@@ -777,20 +787,25 @@
           chat_role_sales:'Live help with sizes, bag & gifts', chat_role_support:'Track REF-PAY, payments & exchanges', chat_tab_sales:'Shop & Sizes', chat_tab_support:'Orders & Returns', chat_ph:'Ask about sizes, your bag, shipping or REF-PAY...', chat_fab:'M-Shop Stylist', footer_wa:'WhatsApp Support',
           empty_bag:'Your bag is empty.', pickup_free_ship:'🏬 Store pickup: $0 shipping', free_ship_unlocked:'🚚 Free Shipping Unlocked!', free_ship_rem:'Add {amt} for Free Shipping',
           subtotal:'Subtotal:', club_bonus:'Club Bonus:', shipping:'Shipping:', free:'FREE', gift_wrap:'Gift Wrap:', cod_fee:'Cash on Delivery:', total:'Total:',
-          pay_prepaid:'💳 Prepaid Transfer (Nequi / PSE / Bank)', pay_store:'🏬 Pay at Store Pickup', pay_cod:'💵 Cash on Delivery (+{amt})',
+          pay_prepaid:'💳 Prepaid Transfer (Nequi / PSE / Bank)', pay_store:'🏬 Pay at Store Pickup', pay_cod:'💵 Cash on Delivery (+{amt})', pay_bono_full:'🎟️ 100% Covered by Store Credit ($0)',
           del_pickup:'Store Pickup', del_pickup_sub:'Free', del_ship:'Home Delivery', del_ship_sub:'Local / National',
           rate_local:'Local Rate', rate_national:'National Rate', rate_remote:'Remote Area', rate_change_btn:'Change zone',
-          guest:'Guest', custom_badge:'Customizable', no_results:'No matching items found', join_club_prompt:'🎁 Win up to 15% OFF', join_btn:'Join Free', active_bonus:'🎉 Club Bonus (-{pct}%) applied', spins_left:'Spins left: {n}',
+          guest:'Guest', custom_badge:'Customizable', no_results:'No matching items found', join_club_prompt:'🎁 Win up to 15% OFF', join_btn:'Join Free', active_bonus:'🎉 Club Bonus (-{pct}%) applied', spins_left:'Roulette turn ready: {n}',
           step_pickup:['1. Received','2. Preparing','3. Ready at Store','4. Delivered'], step_ship:['1. Received','2. Packing','3. On the Way','4. Delivered'],
           pay_confirmed:'✅ Payment Confirmed', pay_cod_note:'💵 Cash on Delivery: pay {amt} upon arrival.', pay_pending:'⏳ Awaiting payment verification', pay_rejected:'❌ Payment not verified yet', pay_accounts_lbl:'Transfer accounts:', pay_btn_confirm:'I Paid', pay_reported:'📩 Receipt reported:',
+          photo_backed:'📸 Delivery backed by private photo (30 days).', carrier_backed:'🧾 Package dropped at carrier with receipt photo.', bono_sent_wa:'(Sent to your WhatsApp)',
+          ord_instead_refpay_t:'ℹ️ You entered the order ID ({ord})', ord_instead_refpay_d:'For privacy, track using your REF-PAY-XXXXXX payment code (found on your receipt or WhatsApp).',
           req_change:'Request Exchange / Warranty', cancel_order:'Cancel', close_btn:'Close', copy_btn:'Copy', unique_pay_code:'Your Unique Payment Code', order_lbl:'Order:',
           lookup_empty_title:'Enter your REF-PAY code', lookup_empty_sub:'Check payment status, submit transfer proof or request exchanges.',
           hist_show_btn:'View my previous orders ({n})', hist_hide_btn:'Hide previous orders', hist_filter_lbl:'Show:', hist_all:'All ({n})',
           ex_tag:'Exchanges, Warranty & Refunds', ex_title:'Request Exchange / Warranty', ex_item_lbl:'Which item from your order? *', ex_qty_lbl:'Qty *', ex_reason_lbl:'Main reason *',
+          ex_reason_talla:'👕 Size / Color / Preference', ex_reason_talla_sub:'15 days • unworn, with tags',
+          ex_reason_defecto:'🛠️ Defect / Warranty', ex_reason_defecto_sub:'Shipping always free',
           ex_res_lbl:'Preferred resolution *', ex_opt_cambio:'🔄 Exchange', ex_opt_bono:'🎟️ 360d Credit', ex_opt_refund:'💸 Refund',
           ex_desired_lbl:'Desired size, color or replacement item:', ex_desired_ph:'e.g. Size L in Black',
           ex_bank_lbl:'Bank details for refund (after store inspection):', ex_bank_acc:'Account / phone # *', ex_bank_holder:'Account holder *',
-          ex_del_lbl:'How will you return the item?', ex_del_store:'🏬 Drop off at store', ex_del_courier:'🛵 Courier pickup', ex_pickup_addr:'Exact pickup address *',
+          ex_del_lbl:'How will you return the item?', ex_del_store:'🏬 Drop off at store', ex_del_courier:'🛵 Courier pickup', ex_del_carrier:'📦 Ship via carrier to our store', ex_del_carrier_hint:'Ship the parcel to: {addr} ({city}). We will confirm shipping details via WhatsApp after approval.',
+          ex_pickup_addr:'Exact pickup address *',
           ex_note_lbl:'Briefly describe the reason *', ex_note_ph:'e.g. Too small / loose stitch...', ex_photo_lbl:'Product photo (optional • recommended for defects)', ex_photo_btn:'Upload Photo', ex_photo_rm:'Remove photo',
           ex_privacy:'🔒 Privacy: compressed automatically, staff-only access, auto-deleted 30 days after case closure.',
           ex_submit:'Submit Request', ex_done_title:'Request Registered!', ex_done_case:'Your case number is', ex_done_wa:'Also send via WhatsApp'
@@ -800,15 +815,22 @@
           top_promo:'Frete grátis acima de {amt} • Retirada grátis na loja',
           hero_sub:'Estoque real por tamanho e cor. Retire grátis na loja ou receba em casa com pagamento na entrega.',
           hero_cta_shop:'Ver Coleção', hero_cta_bonus:'Bônus 1ª Compra', hero_cta_chat:'Consultoria',
+          guide_title:'Compre fácil em 3 passos', guide_ok:'Entendi ✕', guide_btn:'Como comprar?',
+          guide_s1_t:'🛍️ 1. Escolha e personalize', guide_s1_d:'Toque no produto para ver tamanhos, cores e estoque real.',
+          guide_s2_t:'🚚 2. Calcule o frete', guide_s2_d:'Na sacola, retire grátis na loja ou digite sua cidade.',
+          guide_s3_t:'🔎 3. Acompanhe ou troque', guide_s3_d:'Com seu código REF-PAY você vê o envio ou pede trocas.',
+          spin_ready_t:'🎁 Você tem 1 giro disponível na Roleta!', spin_ready_d:'Gire agora para ganhar até 15% OFF nesta compra.', spin_ready_btn:'Girar agora',
           sort_featured:'Ordem: Destaques', sort_asc:'Preço: Menor ao Maior', sort_desc:'Preço: Maior ao Menor', sort_promo:'Em Promoção',
           search_ph:'Buscar roupa, tamanho, vela, presente...',
           req_banner_title:'Procura outro tamanho ou encomenda?', req_banner_sub:'Envie seu pedido e avisaremos no WhatsApp assim que chegar.', req_banner_btn:'Encomendar',
           spin_btn:'Girar', club_badge:'Clube VIP Millon Shopping', club_title:'Um Presente Especial para Sua Compra',
-          club_desc:'Cadastre-se grátis com Google ou WhatsApp para ganhar 1 giro inicial e +1 giro por entrega.',
+          club_desc:'Cadastre-se grátis com Google ou WhatsApp. Cada entrega libera 1 giro na roleta para sua próxima compra.',
           orders_title:'Status do Pedido e Pagamento', orders_sub:'Acompanhe seu pedido, envie comprovante ou solicite troca.', btn_check:'Consultar',
-          bag_title:'Sua Sacola', delivery_q:'1. Entrega e Dados', bag_extras_btn:'Adicionar embalagem de presente ou nota?', gift_label:'🎀 Embalagem de presente e cartão', btn_checkout_wa:'Confirmar Pedido',
+          bag_title:'Sua Sacola', empty_bag_btn:'Esvaziar', delivery_q:'1. Entrega e Dados', bag_extras_btn:'Adicionar embalagem de presente ou nota?', gift_label:'🎀 Embalagem de presente e cartão', btn_checkout_wa:'Confirmar Pedido',
           bono_toggle_btn:'Tem um vale de saldo?', btn_apply:'Aplicar',
           bundle_toggle_btn:'Já fez outro pedido ainda não enviado? Anexar ($0 frete)', bundle_banner_title:'Você tem {ref} ainda não enviado', bundle_banner_sub:'Anexe esta compra no mesmo pacote com $0 frete extra.', bundle_attach_btn:'✓ Anexar a {ref}', bundle_attached_tag:'🔗 Mesmo Pacote ($0 Frete Extra)', bundle_will_attach:'Será anexado a', bundle_split_btn:'Enviar separado',
+          bundle_closed_msg:'Seu pedido anterior já saiu para entrega ou transportadora. Este será enviado à parte.',
+          pruned_bag_msg:'Removemos da sacola um item que não está mais disponível.',
           ph_name:'Nome completo *', ph_phone:'Celular / WhatsApp *', ph_wa_club:'Seu WhatsApp (ex: 3001234567) *', ph_email_opt:'Seu E-mail (opcional)',
           ph_city:'Cidade e Estado *', ph_addr:'Endereço completo *', ph_gift_msg:'Mensagem para o cartão...', ph_notes:'Observação opcional...', ph_custom_text:'Iniciais ou texto curto (opcional)...',
           custom_no_exchange:'Itens personalizados com nome não têm troca por gosto.',
@@ -823,20 +845,25 @@
           chat_role_sales:'Tamanhos, cores, presentes e sacola', chat_role_support:'Rastreio REF-PAY, pagamentos e trocas', chat_tab_sales:'Compras & Tamanhos', chat_tab_support:'Envios & Trocas', chat_ph:'Pergunte sobre tamanhos, sacola, frete ou REF-PAY...', chat_fab:'Consultora M-Shop', footer_wa:'Suporte WhatsApp',
           empty_bag:'Sua sacola está vazia.', pickup_free_ship:'🏬 Retirada na loja: Frete $0', free_ship_unlocked:'🚚 Frete Grátis Liberado!', free_ship_rem:'Faltam {amt} para Frete Grátis',
           subtotal:'Subtotal:', club_bonus:'Bônus Clube:', shipping:'Frete:', free:'GRÁTIS', gift_wrap:'Presente:', cod_fee:'Na Entrega:', total:'Total:',
-          pay_prepaid:'💳 Pagamento Antecipado (Nequi / Banco)', pay_store:'🏬 Pagar ao Retirar na Loja', pay_cod:'💵 Pagar na Entrega (+{amt})',
+          pay_prepaid:'💳 Pagamento Antecipado (Nequi / Banco)', pay_store:'🏬 Pagar ao Retirar na Loja', pay_cod:'💵 Pagar na Entrega (+{amt})', pay_bono_full:'🎟️ 100% Coberto pelo Vale ($0)',
           del_pickup:'Retirar na Loja', del_pickup_sub:'Grátis', del_ship:'Entrega em Casa', del_ship_sub:'Local / Nacional',
           rate_local:'Tarifa Local', rate_national:'Tarifa Nacional', rate_remote:'Área Especial', rate_change_btn:'Alterar zona',
-          guest:'Visitante', custom_badge:'Personalizável', no_results:'Nenhum item encontrado', join_club_prompt:'🎁 Ganhe até 15% OFF', join_btn:'Entrar', active_bonus:'🎉 Bônus Clube (-{pct}%) aplicado', spins_left:'Giros disponíveis: {n}',
+          guest:'Visitante', custom_badge:'Personalizável', no_results:'Nenhum item encontrado', join_club_prompt:'🎁 Ganhe até 15% OFF', join_btn:'Entrar', active_bonus:'🎉 Bônus Clube (-{pct}%) aplicado', spins_left:'Giro disponível: {n}',
           step_pickup:['1. Recebido','2. Separando','3. Pronto na Loja','4. Entregue'], step_ship:['1. Recebido','2. Embalando','3. A Caminho','4. Entregue'],
           pay_confirmed:'✅ Pagamento Confirmado', pay_cod_note:'💵 Na Entrega: pague {amt} ao receber.', pay_pending:'⏳ Aguardando confirmação', pay_rejected:'❌ Pagamento não verificado', pay_accounts_lbl:'Contas para transferência:', pay_btn_confirm:'Já Paguei', pay_reported:'📩 Comprovante enviado:',
+          photo_backed:'📸 Entrega respaldada com foto privada (30 dias).', carrier_backed:'🧾 Pacote postado na transportadora com comprovante.', bono_sent_wa:'(Enviado ao seu WhatsApp)',
+          ord_instead_refpay_t:'ℹ️ Você digitou o número do pedido ({ord})', ord_instead_refpay_d:'Por segurança, consulte usando seu código REF-PAY-XXXXXX (no recibo ou WhatsApp).',
           req_change:'Solicitar Troca / Garantia', cancel_order:'Cancelar', close_btn:'Fechar', copy_btn:'Copiar', unique_pay_code:'Seu Código Único de Pagamento', order_lbl:'Pedido:',
           lookup_empty_title:'Digite seu código REF-PAY', lookup_empty_sub:'Consulte seu pagamento, envie comprovante ou solicite troca.',
           hist_show_btn:'Ver pedidos anteriores ({n})', hist_hide_btn:'Ocultar pedidos anteriores', hist_filter_lbl:'Mostrar:', hist_all:'Todos ({n})',
           ex_tag:'Trocas, Garantia & Reembolso', ex_title:'Solicitar Troca / Garantia', ex_item_lbl:'Qual item do pedido? *', ex_qty_lbl:'Qtd *', ex_reason_lbl:'Motivo principal *',
+          ex_reason_talla:'👕 Tamanho / Cor / Gosto', ex_reason_talla_sub:'15 dias • sem uso, com etiqueta',
+          ex_reason_defecto:'🛠️ Defeito / Garantia', ex_reason_defecto_sub:'Frete sempre grátis',
           ex_res_lbl:'O que prefere receber? *', ex_opt_cambio:'🔄 Troca', ex_opt_bono:'🎟️ Vale 360d', ex_opt_refund:'💸 Reembolso',
           ex_desired_lbl:'Tamanho, cor ou produto desejado:', ex_desired_ph:'Ex: Tamanho G Preto',
           ex_bank_lbl:'Dados bancários para devolução (após inspeção):', ex_bank_acc:'Conta / celular *', ex_bank_holder:'Titular *',
-          ex_del_lbl:'Como deseja devolver?', ex_del_store:'🏬 Levo na loja', ex_del_courier:'🛵 Coleta em casa', ex_pickup_addr:'Endereço exato de coleta *',
+          ex_del_lbl:'Como deseja devolver?', ex_del_store:'🏬 Levo na loja', ex_del_courier:'🛵 Coleta em casa', ex_del_carrier:'📦 Enviar por transportadora para a loja', ex_del_carrier_hint:'Envie para: {addr} ({city}). Confirmaremos os detalhes pelo WhatsApp após aprovação.',
+          ex_pickup_addr:'Endereço exato de coleta *',
           ex_note_lbl:'Descreva o motivo *', ex_note_ph:'Ex: Ficou pequeno / costura solta...', ex_photo_lbl:'Foto do produto (opcional)', ex_photo_btn:'Enviar Foto', ex_photo_rm:'Remover foto',
           ex_privacy:'🔒 Privacidade: foto otimizada, acesso apenas da equipe, excluída 30 dias após fechar.',
           ex_submit:'Enviar Solicitação', ex_done_title:'Solicitação Registrada!', ex_done_case:'Número do caso:', ex_done_wa:'Enviar no WhatsApp'
@@ -846,15 +873,22 @@
           top_promo:'Livraison offerte dès {amt} • Retrait gratuit en boutique',
           hero_sub:'Stock réel par taille et couleur. Retrait gratuit en boutique ou livraison assurée avec paiement à la livraison.',
           hero_cta_shop:'Voir la Collection', hero_cta_bonus:'Bonus 1er Achat', hero_cta_chat:'Conseillère',
+          guide_title:'Achetez en 3 étapes', guide_ok:'Compris ✕', guide_btn:'Comment acheter ?',
+          guide_s1_t:'🛍️ 1. Choisissez', guide_s1_d:'Touchez un produit pour voir tailles, couleurs et stock réel.',
+          guide_s2_t:'🚚 2. Livraison', guide_s2_d:'Dans le panier, retrait gratuit ou saisie de votre ville.',
+          guide_s3_t:'🔎 3. Suivi & échanges', guide_s3_d:'Avec votre code REF-PAY, suivez ou demandez un échange.',
+          spin_ready_t:'🎁 1 tour de Roue vous attend !', spin_ready_d:'Tournez maintenant pour obtenir jusqu’à -15%.', spin_ready_btn:'Tourner',
           sort_featured:'Tri : Vedettes', sort_asc:'Prix : Croissant', sort_desc:'Prix : Décroissant', sort_promo:'En Promotion',
           search_ph:'Rechercher vêtement, taille, bougie, cadeau...',
           req_banner_title:'Une autre taille ou commande spéciale ?', req_banner_sub:'Laissez votre demande, nous vous prévenons sur WhatsApp dès réception.', req_banner_btn:'Commander',
           spin_btn:'Tourner', club_badge:'Club VIP Millon Shopping', club_title:'Une Attention Spéciale pour Votre Achat',
-          club_desc:'Inscrivez-vous avec Google ou WhatsApp pour obtenir 1 tour offert et +1 tour par commande livrée.',
+          club_desc:'Inscrivez-vous avec Google ou WhatsApp. Chaque livraison active 1 tour de roue pour votre prochain achat.',
           orders_title:'Suivi de Commande & Paiement', orders_sub:'Suivez votre commande, signalez un virement ou demandez un échange.', btn_check:'Vérifier',
-          bag_title:'Votre Panier', delivery_q:'1. Livraison & Coordonnées', bag_extras_btn:'Ajouter un emballage cadeau ou note ?', gift_label:'🎀 Emballage cadeau & carte', btn_checkout_wa:'Confirmer',
+          bag_title:'Votre Panier', empty_bag_btn:'Vider', delivery_q:'1. Livraison & Coordonnées', bag_extras_btn:'Ajouter un emballage cadeau ou note ?', gift_label:'🎀 Emballage cadeau & carte', btn_checkout_wa:'Confirmer',
           bono_toggle_btn:'Vous avez un bon d’achat ?', btn_apply:'Appliquer',
           bundle_toggle_btn:'Commande précédente non expédiée ? Grouper (0 $ frais)', bundle_banner_title:'Commande {ref} non expédiée', bundle_banner_sub:'Groupez cet achat dans le même colis sans frais de port en plus.', bundle_attach_btn:'✓ Grouper avec {ref}', bundle_attached_tag:'🔗 Même Colis (0 $ Port en plus)', bundle_will_attach:'Groupé avec', bundle_split_btn:'Envoyer à part',
+          bundle_closed_msg:'Votre commande précédente est déjà en transit. Celle-ci sera expédiée séparément.',
+          pruned_bag_msg:'Un article indisponible a été retiré de votre panier.',
           ph_name:'Nom complet *', ph_phone:'Téléphone / WhatsApp *', ph_wa_club:'Votre WhatsApp (ex: 3001234567) *', ph_email_opt:'E-mail (optionnel)',
           ph_city:'Ville et Région *', ph_addr:'Adresse complète *', ph_gift_msg:'Message pour la carte...', ph_notes:'Remarque optionnelle...', ph_custom_text:'Initiales ou court texte (optionnel)...',
           custom_no_exchange:'Les articles personnalisés ne sont ni repris ni échangés par goût.',
@@ -869,20 +903,25 @@
           chat_role_sales:'Tailles, couleurs, cadeaux et panier en direct', chat_role_support:'Suivi REF-PAY, paiements et échanges', chat_tab_sales:'Achats & Tailles', chat_tab_support:'Colis & Échanges', chat_ph:'Question sur tailles, panier, livraison ou REF-PAY...', chat_fab:'Conseillère M-Shop', footer_wa:'Support WhatsApp',
           empty_bag:'Votre panier est vide.', pickup_free_ship:'🏬 Retrait boutique : 0 $ livraison', free_ship_unlocked:'🚚 Livraison Offerte !', free_ship_rem:'Plus que {amt} pour la livraison offerte',
           subtotal:'Sous-total :', club_bonus:'Bonus Club :', shipping:'Livraison :', free:'GRATUIT', gift_wrap:'Paquet Cadeau :', cod_fee:'À la livraison :', total:'Total :',
-          pay_prepaid:'💳 Virement (Nequi / PSE / Banque)', pay_store:'🏬 Payer au Retrait Boutique', pay_cod:'💵 Paiement à la Livraison (+{amt})',
+          pay_prepaid:'💳 Virement (Nequi / PSE / Banque)', pay_store:'🏬 Payer au Retrait Boutique', pay_cod:'💵 Paiement à la Livraison (+{amt})', pay_bono_full:'🎟️ 100% Couvert par Bon ($0)',
           del_pickup:'Retrait Boutique', del_pickup_sub:'Gratuit', del_ship:'Livraison à Domicile', del_ship_sub:'Local / National',
           rate_local:'Tarif Local', rate_national:'Tarif National', rate_remote:'Zone Spéciale', rate_change_btn:'Changer zone',
-          guest:'Invité', custom_badge:'Personnalisable', no_results:'Aucun article trouvé', join_club_prompt:'🎁 Gagnez jusqu’à -15%', join_btn:'Rejoindre', active_bonus:'🎉 Bonus Club (-{pct}%) appliqué', spins_left:'Tours disponibles : {n}',
+          guest:'Invité', custom_badge:'Personnalisable', no_results:'Aucun article trouvé', join_club_prompt:'🎁 Gagnez jusqu’à -15%', join_btn:'Rejoindre', active_bonus:'🎉 Bonus Club (-{pct}%) appliqué', spins_left:'Tour disponible : {n}',
           step_pickup:['1. Reçue','2. Préparation','3. Prête Boutique','4. Livrée'], step_ship:['1. Reçue','2. Emballage','3. En Route','4. Livrée'],
           pay_confirmed:'✅ Paiement Confirmé', pay_cod_note:'💵 À la livraison : payez {amt} à réception.', pay_pending:'⏳ En attente de vérification', pay_rejected:'❌ Paiement non vérifié', pay_accounts_lbl:'Comptes de virement :', pay_btn_confirm:'J’ai Payé', pay_reported:'📩 Justificatif envoyé :',
+          photo_backed:'📸 Livraison confirmée par photo privée (30 jours).', carrier_backed:'🧾 Colis déposé chez le transporteur avec reçu photo.', bono_sent_wa:'(Envoyé sur votre WhatsApp)',
+          ord_instead_refpay_t:'ℹ️ Numéro de commande saisi ({ord})', ord_instead_refpay_d:'Par sécurité, utilisez votre code REF-PAY-XXXXXX (sur votre reçu ou WhatsApp).',
           req_change:'Demander Échange / Garantie', cancel_order:'Annuler', close_btn:'Fermer', copy_btn:'Copier', unique_pay_code:'Votre Code Paiement Unique', order_lbl:'Commande :',
           lookup_empty_title:'Entrez votre code REF-PAY', lookup_empty_sub:'Suivez votre paiement, envoyez votre reçu ou demandez un échange.',
           hist_show_btn:'Voir mes commandes précédentes ({n})', hist_hide_btn:'Masquer mes commandes', hist_filter_lbl:'Afficher :', hist_all:'Toutes ({n})',
           ex_tag:'Échanges, Garantie & Remboursement', ex_title:'Demander Échange / Garantie', ex_item_lbl:'Quel article de la commande ? *', ex_qty_lbl:'Qté *', ex_reason_lbl:'Motif principal *',
+          ex_reason_talla:'👕 Taille / Couleur / Goût', ex_reason_talla_sub:'15 jours • non porté, étiquette intacte',
+          ex_reason_defecto:'🛠️ Défaut / Garantie', ex_reason_defecto_sub:'Port toujours offert',
           ex_res_lbl:'Que souhaitez-vous ? *', ex_opt_cambio:'🔄 Échange', ex_opt_bono:'🎟️ Bon 360j', ex_opt_refund:'💸 Remboursement',
           ex_desired_lbl:'Taille, couleur ou article souhaité :', ex_desired_ph:'Ex : Taille L Noir',
           ex_bank_lbl:'Coordonnées bancaires pour remboursement :', ex_bank_acc:'Compte / tél *', ex_bank_holder:'Titulaire *',
-          ex_del_lbl:'Comment retourner l’article ?', ex_del_store:'🏬 Dépôt en boutique', ex_del_courier:'🛵 Collecte à domicile', ex_pickup_addr:'Adresse exacte de collecte *',
+          ex_del_lbl:'Comment retourner l’article ?', ex_del_store:'🏬 Dépôt en boutique', ex_del_courier:'🛵 Collecte à domicile', ex_del_carrier:'📦 Envoyer par transporteur à la boutique', ex_del_carrier_hint:'Envoyez à : {addr} ({city}). Nous confirmerons via WhatsApp après validation.',
+          ex_pickup_addr:'Adresse exacte de collecte *',
           ex_note_lbl:'Décrivez brièvement le motif *', ex_note_ph:'Ex : Trop petit / défaut couture...', ex_photo_lbl:'Photo du produit (optionnelle)', ex_photo_btn:'Envoyer Photo', ex_photo_rm:'Retirer photo',
           ex_privacy:'🔒 Confidentialité : photo optimisée, accès équipe uniquement, supprimée 30 jours après clôture.',
           ex_submit:'Envoyer la Demande', ex_done_title:'Demande Enregistrée !', ex_done_case:'Numéro de dossier :', ex_done_wa:'Envoyer sur WhatsApp'
@@ -926,6 +965,7 @@
       const DEFAULT_SHARED_DB = { storeProfile:DEFAULT_STORE_PROFILE, pricingCfg:{ taxPct:5, paymentGatewayPct:2.5, packagingCop:2500, giftWrapFeeCop:4000, shipLocalCop:7000, shipNationalCop:13500, shipRemoteCop:19500, freeShippingThresholdCop:160000, codFeeCop:5000, whatsappNumber:'573052746651', whatsappWebhookUrl:'', aiProxyUrl:'', seasonMode:'auto' }, products:DEFAULT_PRODUCTS, users:{}, orders:[], tickets:[], demandTrends:[] };
 
       function cleanPaymentAccountsText(raw, wa) { let s=String(raw||'').trim().replace(/\s*•?\s*Bancolombia\s*Ahorros\s*:\s*\((?:Configurar|Edite)[^)]*\)/gi,'').replace(/\((?:Configurar|Edite)[^)]*\)/gi,'').replace(/edite\s*aqu[ií]/gi,'').replace(/\s*•\s*$/,'').trim(); return s || `Nequi / Daviplata: ${String(wa||'573052746651').replace(/\D/g,'').replace(/^57/,'')}`; }
+      function cleanPhoneDigits(c) { return String(c||'').replace(/\D/g,'').replace(/^0+/,''); }
       function loadDB() {
         try {
           const raw = localStorage.getItem(DB_KEY); if (!raw) { const seed = JSON.parse(JSON.stringify(DEFAULT_SHARED_DB)); localStorage.setItem(DB_KEY, JSON.stringify(seed)); return seed; }
@@ -947,7 +987,7 @@
       let db = loadDB(), session = loadSession(), currentChatAgent = 'sales';
       let cloudCatalogReady = hadCachedProducts || !navigator.onLine || typeof firebase === 'undefined';
       if (!cloudCatalogReady) {
-        setTimeout(() => { if (!cloudCatalogReady) { cloudCatalogReady = true; renderCatalog(); } }, 2000);
+        setTimeout(() => { if (!cloudCatalogReady) { cloudCatalogReady = true; syncCartWithCatalog(false); renderCatalog(); renderCart(); } }, 2000);
       }
 
       let activeQvId = null, activeQvVar1 = '', activeQvSwatchIdx = 0, activeQvPhotoIdx = 0, showSizeChartOpen = false, lastBotProductId = null, pendingClubUserKey = null;
@@ -978,18 +1018,45 @@
       function currentUser() { const u=session.currentUserEmail?(db.users[session.currentUserEmail]||null):null; return (u&&u.verified!==false)?u:null; }
       function showToast(msg,type='success') { const b=document.getElementById('toastContainer'), e=document.createElement('div'); e.className=`pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg font-bold text-xs flex items-center gap-2 ${type==='info'?'bg-emerald-700 text-white':(type==='warn'?'bg-amber-400 text-stone-950':'bg-stone-900 text-white')}`; e.innerHTML=`<i class="fa-solid fa-check-circle"></i><span>${msg}</span>`; b.appendChild(e); setTimeout(()=>e.remove(),3600); }
 
-      function handleExternalSync() { db=loadDB(); if(db.__productsLoadedFromCloud) cloudCatalogReady=true; applyLanguageUI(); renderCategories(); renderCatalog(); renderUserWidgets(); renderCart(); }
+      // GUÍA RÁPIDA NO INVASIVA
+      function syncStoreQuickGuide() {
+        const c = document.getElementById('storeQuickGuideCard');
+        if (!c) return;
+        c.classList.toggle('hidden', localStorage.getItem(STORE_GUIDE_KEY) === '1');
+      }
+      function toggleStoreQuickGuide(forceOpen) {
+        const c = document.getElementById('storeQuickGuideCard');
+        if (!c) return;
+        switchView('store');
+        const show = typeof forceOpen === 'boolean' ? true : c.classList.contains('hidden');
+        c.classList.toggle('hidden', !show);
+        if (show) c.scrollIntoView({ behavior:'smooth', block:'center' });
+      }
+      function dismissStoreQuickGuide() {
+        try { localStorage.setItem(STORE_GUIDE_KEY, '1'); } catch (e) {}
+        document.getElementById('storeQuickGuideCard')?.classList.add('hidden');
+      }
+
+      // FIX: Limpiar productos pausados o eliminados de session.cart
+      function syncCartWithCatalog(notify = true) {
+        if (!cloudCatalogReady || !Array.isArray(session.cart) || !session.cart.length) return;
+        const valid = session.cart.filter(ci => db.products.some(p => p.id === ci.productId && p.active !== false));
+        if (valid.length !== session.cart.length) {
+          session.cart = valid;
+          saveSession();
+          if (notify) showToast(t('pruned_bag_msg'), 'info');
+        }
+      }
+
+      function handleExternalSync() { db=loadDB(); if(db.__productsLoadedFromCloud){ cloudCatalogReady=true; syncCartWithCatalog(true); } applyLanguageUI(); renderCategories(); renderCatalog(); renderUserWidgets(); renderCart(); }
       window.addEventListener('storage', (e) => { if (e.key === DB_KEY) handleExternalSync(); });
       if (syncChannel) syncChannel.onmessage = () => handleExternalSync();
 
-      // GOOGLE SIGN-IN (SOPORTA POPUP Y REDIRECT EN REDES SOCIALES)
       window.addEventListener('cloudsync:customerAuth', async (e) => {
         const d = e.detail || {}; if (!d.uid || d.isAnonymous) return;
         db = loadDB();
         let prof = db.users?.[d.uid];
-        if (!prof && window.CloudSync?.fetchClubUserOnce) {
-          prof = await window.CloudSync.fetchClubUserOnce(d.uid);
-        }
+        if (!prof && window.CloudSync?.fetchClubUserOnce) prof = await window.CloudSync.fetchClubUserOnce(d.uid);
         if (!prof) {
           prof = {
             name: d.displayName || (d.email || 'Cliente').split('@')[0],
@@ -1021,7 +1088,7 @@
         document.getElementById('topPromoNotice').textContent=(sp.promoTopText||'').trim()||t('top_promo',{amt:fa});
         document.getElementById('heroStoreAddress').textContent=`${sp.physicalAddress} (${sp.cityBase})`; document.getElementById('heroStoreHours').textContent=sp.storeHours; document.getElementById('heroSubtitle').textContent=t('hero_sub');
         document.getElementById('footerStoreName').textContent=`${sp.storeName}${sp.storeSuffix??'.CO'}`; document.getElementById('footerAddress').textContent=`${sp.physicalAddress}, ${sp.cityBase}`; document.getElementById('footerHours').textContent=sp.storeHours;
-        document.getElementById('footerWaLink').href=`https://wa.me/${(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,'')}`;
+        document.getElementById('footerWaLink').href=`https://wa.me/${cleanPhoneDigits(db.pricingCfg.whatsappNumber||'573052746651')}`;
         const camp=CAMPAIGNS[detectCampaignKey()]||CAMPAIGNS.nueva_coleccion;
         document.getElementById('seasonEmoji').textContent=camp.emoji; document.getElementById('heroSeasonBadgeIcon').textContent=camp.emoji; document.getElementById('heroSeasonTag').textContent=camp.tag[session.lang]||camp.tag.es; document.getElementById('heroTitle').textContent=camp.title[session.lang]||camp.title.es;
       }
@@ -1084,7 +1151,6 @@
         if(!keep||activeQvId!==prodId){
           activeQvId=prodId; activeQvPhotoIdx=0; showSizeChartOpen=false; document.getElementById('qvCustomTextInput').value='';
           const prefSwIdx = Math.min(sws.length-1, session.cardSwatchIdx?.[prodId]||0);
-          // Autoseleccionar primera variante con stock > 0
           let chosenV1 = v1L.find(v => getVariantStock(p, v, sws[prefSwIdx].name) > 0);
           let chosenSw = prefSwIdx;
           if (!chosenV1) {
@@ -1127,8 +1193,8 @@
       function selectQvPhoto(i) { activeQvPhotoIdx=i; openProductQuickView(activeQvId,true); }
       function toggleQvSizeChart() { showSizeChartOpen=!showSizeChartOpen; openProductQuickView(activeQvId,true); }
       function closeProductQuickView() { activeQvId=null; document.getElementById('productQuickViewModal')?.classList.add('hidden'); }
-      // --- FIN BLOQUE B---
-// ============================================================
+
+      // ============================================================
       // CART, DETECCIÓN INTELIGENTE DE TARIFA, BONOS & ANEXOS
       // ============================================================
       function addToCart(pid,vs,ct='') {
@@ -1145,6 +1211,12 @@
         const p=db.products.find(x=>x.id===it.productId);
         if(d>0&&p){const pts=String(it.variant||'').split('•').map(s=>s.trim()), va=getVariantStock(p,pts[0]||'',pts[1]||''), hm=!!(p.variantStock&&Object.keys(p.variantStock).length), ib=session.cart.filter(i=>i.productId===it.productId&&(!hm||i.variant===it.variant)).reduce((a,i)=>a+i.qty,0); if(ib>=va){showToast(t('avail_units',{n:va}),'warn');return;}}
         it.qty+=d; if(it.qty<=0)session.cart.splice(idx,1); saveSession(); renderCart();
+      }
+      function clearWholeCart() {
+        session.cart = [];
+        session.appliedCredit = null;
+        session.bundleTarget = null;
+        saveSession(); renderCart();
       }
       function toggleCartCreditPanel() { document.getElementById('cartCreditBox')?.classList.toggle('hidden'); }
       async function applyStoreCreditCode() {
@@ -1167,7 +1239,8 @@
           if (!ord) ord = findTrackedOrLocalOrder(ref);
           if (ord) {
             window.__orderTrackCache[ord.paymentRef.toUpperCase()] = ord;
-            if (['Pendiente','En Preparación'].includes(ord.status) && !ord.bundledWithOrderId && ord.deliveryType !== 'pos') {
+            // Bloquear si ya va en moto hacia transportadora (inCourierTransitToCarrier === true)
+            if (['Pendiente','En Preparación'].includes(ord.status) && ord.inCourierTransitToCarrier !== true && !ord.bundledWithOrderId && ord.deliveryType !== 'pos') {
               found.push(ord);
             }
           }
@@ -1177,7 +1250,7 @@
           const liveParent = found.find(x => x.paymentRef === session.bundleTarget.paymentRef);
           if (!liveParent) {
             session.bundleTarget = null; saveSession();
-            showToast('Tu pedido anterior ya fue despachado o cancelado; este saldrá como envío nuevo.', 'info');
+            showToast(t('bundle_closed_msg'), 'info');
           } else {
             session.bundleTarget = { orderId:liveParent.orderId, paymentRef:liveParent.paymentRef, deliveryType:liveParent.deliveryType, shippingCity:liveParent.shippingCity, status:liveParent.status, paymentMethod:liveParent.paymentMethod||'', shippingAddress:session.bundleTarget.shippingAddress || '' };
             saveSession();
@@ -1187,44 +1260,46 @@
       }
       function selectBundleCandidate(ref) {
         const ord = eligibleBundles.find(x => x.paymentRef === ref) || window.__orderTrackCache[String(ref||'').toUpperCase()];
-        if (!ord || !['Pendiente','En Preparación'].includes(ord.status)) { showToast('Este pedido ya no está disponible para anexar.', 'warn'); return; }
+        if (!ord || !['Pendiente','En Preparación'].includes(ord.status) || ord.inCourierTransitToCarrier === true) { showToast(t('bundle_closed_msg'), 'warn'); return; }
         const localFull = db.orders.find(x => x.paymentRef === ord.paymentRef);
         session.bundleTarget = { orderId:ord.orderId, paymentRef:ord.paymentRef, deliveryType:ord.deliveryType, shippingCity:ord.shippingCity, status:ord.status, paymentMethod:ord.paymentMethod||'', shippingAddress:localFull?.shippingAddress || '' };
-        saveSession(); renderCart(); showToast(`Anexado al paquete ${ord.paymentRef} ($0 envío extra)`, 'success');
+        saveSession(); renderCart(); showToast(`${t('bundle_will_attach')} ${ord.paymentRef}`, 'success');
       }
       function clearBundleTarget() { session.bundleTarget = null; saveSession(); renderCart(); }
       function toggleBundleAccordion() { document.getElementById('bundleAccordionBody')?.classList.toggle('hidden'); }
-      function toggleManualBundleInp() { document.getElementById('manualBundleRow')?.classList.toggle('hidden'); }
       async function attachBundleByManualRef() {
         const ref = (document.getElementById('manualBundleRefInp')?.value || '').trim().toUpperCase();
-        if (!/^REF-PAY-\d{4,10}$/.test(ref)) { showToast('Ingresa un REF-PAY-XXXXXX válido.', 'warn'); return; }
+        if (!/^REF-PAY-\d{4,10}$/.test(ref)) { showToast('REF-PAY-XXXXXX', 'warn'); return; }
         let ord = null;
         if (window.CloudSync?.fetchOrderTrack) { try { ord = await window.CloudSync.fetchOrderTrack(ref); } catch(e){} }
         if (!ord) ord = findTrackedOrLocalOrder(ref);
-        if (!ord) { showToast('Pedido no encontrado.', 'warn'); return; }
-        if (!['Pendiente','En Preparación'].includes(ord.status)) { showToast(`El pedido ${ref} está en estado "${ord.status}" y ya no admite anexos.`, 'warn'); return; }
-        if (ord.bundledWithOrderId) { showToast(`Usa el código del paquete principal (${ord.bundledWithRef}).`, 'warn'); return; }
+        if (!ord) { showToast(t('no_results'), 'warn'); return; }
+        if (!['Pendiente','En Preparación'].includes(ord.status) || ord.inCourierTransitToCarrier === true) { showToast(t('bundle_closed_msg'), 'warn'); return; }
+        if (ord.bundledWithOrderId) { showToast(`${ord.bundledWithRef}`, 'warn'); return; }
         window.__orderTrackCache[ord.paymentRef.toUpperCase()] = ord;
         if (!eligibleBundles.some(x => x.paymentRef === ord.paymentRef)) eligibleBundles.unshift(ord);
         selectBundleCandidate(ord.paymentRef);
       }
 
-      // DETECCIÓN AUTOMÁTICA DE ZONA DE ENVÍO SEGÚN CIUDAD
+      // DETECCIÓN DINÁMICA DE ZONA (solo Risaralda si la sede es Pereira)
       function detectZoneFromCity(rawCity) {
         const cityStr = normText(rawCity || '');
         if (!cityStr) return 'national';
         const baseCityMain = normText((db.storeProfile.cityBase || 'Pereira').split(',')[0]);
-        if (cityStr.includes(baseCityMain) || /\b(dosquebradas|santa rosa de cabal|la virginia)\b/.test(cityStr)) return 'local';
+        if (baseCityMain && cityStr.includes(baseCityMain)) return 'local';
+        if (baseCityMain === 'pereira' && /\b(dosquebradas|santa rosa de cabal|la virginia)\b/.test(cityStr)) return 'local';
         if (/\b(leticia|amazonas|san andres|providencia|mitu|vaupes|inirida|guainia|puerto carreno|vichada|tumaco|bahia solano|nuqui|jurado|quibdo|choco|arauca)\b/.test(cityStr)) return 'remote';
         return 'national';
       }
+      // FIX: actualizar SOLO badge de tarifa y totales al escribir ciudad (sin re-render completo ni perder foco)
       function onCityInputChange() {
         if (session.deliveryMode === 'pickup') return;
-        const val = (document.getElementById('chkCityExact')?.value || '').trim();
-        session.manualZoneOverride = false;
-        session.deliveryMode = detectZoneFromCity(val);
-        saveSession();
-        renderCart();
+        if (!session.manualZoneOverride) {
+          const val = (document.getElementById('chkCityExact')?.value || '').trim();
+          session.deliveryMode = detectZoneFromCity(val);
+          saveSession();
+        }
+        updateCartShippingAndTotalsOnly();
       }
       function setShippingOption(opt) {
         if (opt === 'pickup') {
@@ -1238,10 +1313,10 @@
         saveSession(); renderCart();
       }
       function toggleManualZoneRow() { document.getElementById('manualZoneOverrideRow')?.classList.toggle('hidden'); }
-      function setManualShippingZone(z) { session.deliveryMode = z; session.manualZoneOverride = true; saveSession(); renderCart(); }
+      function setManualShippingZone(z) { session.deliveryMode = z; session.manualZoneOverride = true; saveSession(); updateCartShippingAndTotalsOnly(); }
       function setDeliveryMode(m) { session.deliveryMode=m; saveSession(); renderCart(); }
       function toggleCartExtras() { document.getElementById('cartExtrasPanel')?.classList.toggle('hidden'); }
-      function onToggleGiftWrap() { document.getElementById('chkGiftMsg').classList.toggle('hidden',!document.getElementById('chkIsGift').checked); renderCart(); }
+      function onToggleGiftWrap() { document.getElementById('chkGiftMsg').classList.toggle('hidden',!document.getElementById('chkIsGift').checked); updateCartShippingAndTotalsOnly(); }
       function toggleCart(show) {
         document.getElementById('cartModal').classList.toggle('hidden',!show);
         if(show){
@@ -1275,18 +1350,76 @@
           else if (effMode==='remote') ship = parseFloat(c.shipRemoteCop)||19500;
           else ship = parseFloat(c.shipNationalCop)||13500;
         }
-        const pv=document.getElementById('chkPayMode')?.value||'prepaid';
-        const cod=(items.length && !bt && pv==='cod' && effMode!=='pickup')?(parseFloat(c.codFeeCop)||5000):0;
         const ig=sp.allowGiftWrap!==false&&document.getElementById('chkIsGift')?.checked, gf=(items.length&&ig)?(parseFloat(c.giftWrapFeeCop)||0):0;
-        const bc=ad+ship+cod+gf, vc=(items.length&&session.appliedCredit&&Date.now()<(session.appliedCredit.expiresAt||0))?session.appliedCredit:null, ca=vc?Math.min(bc,vc.amountCop||0):0;
-        return { items, hasOutOfStock, subtotal:sub, discount:disc, discPct:dp, shippingCop:ship, codFeeCop:cod, giftFeeCop:gf, isGift:ig, creditCode:vc?.code||'', creditAmountCop:ca, creditFaceCop:vc?.amountCop||0, total:Math.max(0,bc-ca), freeTop, isBundled:!!bt, effMode };
+        const preCodBase = ad + ship + gf;
+        const vc=(items.length&&session.appliedCredit&&Date.now()<(session.appliedCredit.expiresAt||0))?session.appliedCredit:null;
+        const bonoCoversFullBeforeCod = !!(vc && (vc.amountCop || 0) >= preCodBase && preCodBase >= 0);
+
+        const pv=document.getElementById('chkPayMode')?.value||'prepaid';
+        const cod=(items.length && !bt && !bonoCoversFullBeforeCod && pv==='cod' && effMode!=='pickup')?(parseFloat(c.codFeeCop)||5000):0;
+        const bc=preCodBase+cod, ca=vc?Math.min(bc,vc.amountCop||0):0;
+        return { items, hasOutOfStock, subtotal:sub, discount:disc, discPct:dp, shippingCop:ship, codFeeCop:cod, giftFeeCop:gf, isGift:ig, creditCode:vc?.code||'', creditAmountCop:ca, creditFaceCop:vc?.amountCop||0, bonoCoversFull:bonoCoversFullBeforeCod, total:Math.max(0,bc-ca), freeTop, isBundled:!!bt, effMode };
+      }
+
+      function updateCartShippingAndTotalsOnly() {
+        const sp = db.storeProfile, c = db.pricingCfg, bt = session.bundleTarget;
+        const ip = (bt ? bt.deliveryType : session.deliveryMode) === 'pickup';
+        const fin = computeCart();
+
+        // Actualizar selector de pago (deshabilitar COD si el Bono ya cubre el 100%)
+        const ps = document.getElementById('chkPayMode');
+        if (ps) {
+          const prev = ps.value;
+          let o = '';
+          if (fin.bonoCoversFull && fin.items.length) {
+            o = `<option value="prepaid">${t('pay_bono_full')}</option>`;
+          } else {
+            o = `<option value="prepaid">${t('pay_prepaid')}</option>`;
+            const allowCodInBundle = !bt || /contra\s*entrega/i.test(bt.paymentMethod||'');
+            if (ip) o += `<option value="pay_at_store">${t('pay_store')}</option>`;
+            else if (sp.allowCOD !== false && allowCodInBundle) o += `<option value="cod">${bt ? '💵 Contra Entrega ($0 extra)' : t('pay_cod',{amt:formatCOP(c.codFeeCop||5000)})}</option>`;
+            if (FuturePaymentGateways.getAvailableOnlineOption()) o += `<option value="gateway">💳 Pago Online</option>`;
+          }
+          if (ps.innerHTML !== o) {
+            ps.innerHTML = o;
+            if ([...ps.options].some(x=>x.value===prev)) ps.value = prev;
+          }
+        }
+
+        const finFinal = computeCart();
+        const ratePill = document.getElementById('detectedRatePill'), zoneRow = document.getElementById('manualZoneOverrideRow');
+        if (ratePill && !ip && !bt) {
+          const z = session.deliveryMode;
+          const rateAmt = z==='local' ? (c.shipLocalCop||7000) : (z==='remote' ? (c.shipRemoteCop||19500) : (c.shipNationalCop||13500));
+          const rateLbl = z==='local' ? t('rate_local') : (z==='remote' ? t('rate_remote') : t('rate_national'));
+          ratePill.innerHTML = `<span class="text-stone-600 font-semibold">📍 ${rateLbl}: <b class="code-font accent-text">${formatCOP(rateAmt)}</b></span><button type="button" onclick="toggleManualZoneRow()" class="text-[10px] font-bold text-stone-500 hover:underline">${t('rate_change_btn')}</button>`;
+          if (zoneRow) {
+            zoneRow.innerHTML = [
+              {k:'local',lbl:sp.cityBase.split(',')[0],amt:c.shipLocalCop||7000},
+              {k:'national',lbl:t('del_ship').split(' ')[0],amt:c.shipNationalCop||13500},
+              {k:'remote',lbl:t('rate_remote'),amt:c.shipRemoteCop||19500}
+            ].map(m=>`<button type="button" onclick="setManualShippingZone('${m.k}')" class="px-2.5 py-1 rounded-lg border text-[10px] font-bold ${session.deliveryMode===m.k?'accent-bg text-white border-transparent':'bg-stone-50 text-stone-700'}">${esc(m.lbl)} (${formatCOP(m.amt).replace(' COP','')})</button>`).join('');
+          }
+        }
+
+        const rem=Math.max(0,finFinal.freeTop-finFinal.subtotal), pct=Math.min(100,Math.round((finFinal.subtotal/Math.max(1,finFinal.freeTop))*100));
+        document.getElementById('freeShippingBarBox').innerHTML=bt?`<div class="font-extrabold text-violet-900">🔗 ${t('bundle_will_attach')} ${esc(bt.paymentRef)}: $0 envío</div>`:(ip?`<div class="font-bold text-emerald-800">${t('pickup_free_ship')}</div>`:(rem===0&&finFinal.items.length?`<div class="font-extrabold text-emerald-800">${t('free_ship_unlocked')}</div>`:`<div class="flex justify-between text-stone-700"><span>${t('free_ship_rem',{amt:`<b>${formatCOP(rem)}</b>`})}</span><span class="code-font font-bold">${pct}%</span></div><div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div class="h-full accent-bg" style="width:${pct}%"></div></div>`));
+        document.getElementById('cartTotalsBreakdown').innerHTML=`<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(finFinal.subtotal)}</span></div>${finFinal.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(finFinal.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${finFinal.shippingCop===0&&finFinal.items.length?(bt?'$0 (Anexo)':t('free')):formatCOP(finFinal.shippingCop)}</span></div>${finFinal.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(finFinal.giftFeeCop)}</span></div>`:''}${finFinal.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(finFinal.codFeeCop)}</span></div>`:''}${finFinal.creditAmountCop>0?`<div class="flex justify-between text-amber-900 font-bold"><span>Bono (${esc(finFinal.creditCode)}):</span><span class="code-font">-${formatCOP(finFinal.creditAmountCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(finFinal.total)}</span></div>`;
+
+        const chkBtn = document.getElementById('btnConfirmCheckout');
+        if (chkBtn) {
+          chkBtn.disabled = finFinal.hasOutOfStock || !finFinal.items.length;
+          chkBtn.className = (finFinal.hasOutOfStock || !finFinal.items.length) ? 'w-full py-3.5 rounded-2xl bg-stone-300 text-stone-500 font-extrabold text-sm flex items-center justify-center gap-2 cursor-not-allowed' : 'w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition';
+        }
       }
 
       function renderCart() {
-        document.getElementById('cartCountBadge').textContent=String(session.cart.reduce((a,i)=>a+i.qty,0));
+        syncCartWithCatalog(false);
+        const count = session.cart.reduce((a,i)=>a+i.qty,0);
+        document.getElementById('cartCountBadge').textContent = String(count);
+        document.getElementById('btnEmptyBag')?.classList.toggle('hidden', count === 0);
         const sp=db.storeProfile, c=db.pricingCfg, bt=session.bundleTarget;
 
-        // Acordeón compacto de Anexar (Prioridad 2)
         const bWrap = document.getElementById('cartBundleAccordionWrap');
         if (bWrap) {
           if (bt) {
@@ -1299,7 +1432,6 @@
           }
         }
 
-        // 2 botones limpios: Recoger en Tienda vs Envío a Domicilio
         const dg=document.getElementById('deliveryModeButtons'), pb=document.getElementById('pickupStoreInfoBox'), addrFields=document.getElementById('shippingAddressFields');
         const ip = (bt ? bt.deliveryType : session.deliveryMode) === 'pickup';
         if (bt) {
@@ -1307,10 +1439,8 @@
           pb.classList.remove('hidden');
           pb.innerHTML = `📦 <b>${t('bundle_will_attach')} ${esc(bt.paymentRef)}:</b> ${esc(bt.shippingCity||'Mismo destino')}${bt.shippingAddress?` (${esc(bt.shippingAddress)})`:''}`;
         } else {
-          if (sp.allowPickup === false) {
-            dg.classList.add('hidden');
-            if (session.deliveryMode === 'pickup') session.deliveryMode = 'national';
-          } else {
+          if (sp.allowPickup === false) { dg.classList.add('hidden'); if (session.deliveryMode === 'pickup') session.deliveryMode = 'national'; }
+          else {
             dg.classList.remove('hidden');
             dg.innerHTML = `
               <button type="button" onclick="setShippingOption('pickup')" class="p-2.5 rounded-xl border text-center ${ip?'accent-bg text-white border-transparent shadow-2xs':'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid fa-store block mb-0.5 text-xs"></i><span class="font-bold text-[11px] block leading-tight">${t('del_pickup')}</span><span class="text-[10px] opacity-85">${t('del_pickup_sub')}</span></button>
@@ -1319,35 +1449,11 @@
           addrFields.classList.toggle('hidden', ip);
           if (ip) { pb.classList.remove('hidden'); pb.innerHTML=`<b>${esc(sp.storeName)}:</b> ${esc(sp.physicalAddress)} • ${esc(sp.storeHours)}`; }
           else pb.classList.add('hidden');
-
-          // Badge tarifa detectada por ciudad
-          const ratePill = document.getElementById('detectedRatePill'), zoneRow = document.getElementById('manualZoneOverrideRow');
-          if (ratePill && !ip) {
-            const z = session.deliveryMode;
-            const rateAmt = z==='local' ? (c.shipLocalCop||7000) : (z==='remote' ? (c.shipRemoteCop||19500) : (c.shipNationalCop||13500));
-            const rateLbl = z==='local' ? t('rate_local') : (z==='remote' ? t('rate_remote') : t('rate_national'));
-            ratePill.innerHTML = `<span class="text-stone-600 font-semibold">📍 ${rateLbl}: <b class="code-font accent-text">${formatCOP(rateAmt)}</b></span><button type="button" onclick="toggleManualZoneRow()" class="text-[10px] font-bold text-stone-500 hover:underline">${t('rate_change_btn')}</button>`;
-            if (zoneRow) {
-              zoneRow.innerHTML = [
-                {k:'local',lbl:sp.cityBase.split(',')[0],amt:c.shipLocalCop||7000},
-                {k:'national',lbl:t('del_ship').split(' ')[0],amt:c.shipNationalCop||13500},
-                {k:'remote',lbl:t('rate_remote'),amt:c.shipRemoteCop||19500}
-              ].map(m=>`<button type="button" onclick="setManualShippingZone('${m.k}')" class="px-2.5 py-1 rounded-lg border text-[10px] font-bold ${session.deliveryMode===m.k?'accent-bg text-white border-transparent':'bg-stone-50 text-stone-700'}">${esc(m.lbl)} (${formatCOP(m.amt).replace(' COP','')})</button>`).join('');
-            }
-          }
         }
-
-        const ps=document.getElementById('chkPayMode'), prev=ps.value; let o=`<option value="prepaid">${t('pay_prepaid')}</option>`;
-        const allowCodInBundle = !bt || /contra\s*entrega/i.test(bt.paymentMethod||'');
-        if(ip) o+=`<option value="pay_at_store">${t('pay_store')}</option>`;
-        else if(sp.allowCOD!==false && allowCodInBundle) o+=`<option value="cod">${bt?'💵 Pago Contra Entrega ($0 recargo extra)':t('pay_cod',{amt:formatCOP(c.codFeeCop||5000)})}</option>`;
-        if(FuturePaymentGateways.getAvailableOnlineOption()) o+=`<option value="gateway">💳 Pago Online</option>`;
-        ps.innerHTML=o; if([...ps.options].some(x=>x.value===prev)) ps.value=prev;
 
         document.getElementById('giftWrapContainer').classList.toggle('hidden',sp.allowGiftWrap===false);
         document.getElementById('lblGiftFeeTag').textContent=(parseFloat(c.giftWrapFeeCop)||0)>0?`+${formatCOP(c.giftWrapFeeCop)}`:t('free');
-        const fin=computeCart(), rem=Math.max(0,fin.freeTop-fin.subtotal), pct=Math.min(100,Math.round((fin.subtotal/Math.max(1,fin.freeTop))*100));
-        document.getElementById('freeShippingBarBox').innerHTML=bt?`<div class="font-extrabold text-violet-900">🔗 ${t('bundle_will_attach')} ${esc(bt.paymentRef)}: $0 envío</div>`:(ip?`<div class="font-bold text-emerald-800">${t('pickup_free_ship')}</div>`:(rem===0&&fin.items.length?`<div class="font-extrabold text-emerald-800">${t('free_ship_unlocked')}</div>`:`<div class="flex justify-between text-stone-700"><span>${t('free_ship_rem',{amt:`<b>${formatCOP(rem)}</b>`})}</span><span class="code-font font-bold">${pct}%</span></div><div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div class="h-full accent-bg" style="width:${pct}%"></div></div>`));
+        const fin=computeCart();
         document.getElementById('cartItemsContainer').innerHTML=fin.items.length?fin.items.map(it=>`<div class="p-2.5 rounded-2xl border ${it.stockOk?'bg-stone-50 border-stone-200/80':'bg-rose-50 border-rose-300'} flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold text-stone-900 truncate">${esc(pLoc(it.product).name)}</div><div class="text-[11px] text-stone-500">${esc(it.variant)}</div>${it.customText?`<div class="text-[10px] font-bold accent-text">✨ "${esc(it.customText)}"</div>`:''}${!it.stockOk?`<div class="text-[10px] font-extrabold text-rose-700">⚠️ ${it.avail===0?t('sold_out'):t('avail_units',{n:it.avail})}</div>`:''}<div class="code-font font-bold accent-text">${formatCOP(it.unitPrice)}</div></div><div class="flex items-center gap-1 shrink-0"><button onclick="changeCartQty(${it.idx},-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">-</button><span class="w-5 text-center font-extrabold">${it.qty}</span><button onclick="changeCartQty(${it.idx},1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">+</button></div></div>`).join(''):`<div class="p-6 text-center text-xs text-stone-400 bg-stone-50 rounded-2xl border border-dashed">${t('empty_bag')}</div>`;
 
         const cir=document.getElementById('cartCreditInputRow'), car=document.getElementById('cartCreditAppliedRow'), cBox=document.getElementById('cartCreditBox');
@@ -1356,27 +1462,28 @@
 
         const u=currentUser();
         document.getElementById('checkoutAccountMode').textContent=u?`Club: ${u.name.split(' ')[0]}`:t('guest');
-        document.getElementById('cartLuckBox').innerHTML=!u?`<div class="p-2.5 rounded-xl bg-stone-50 border flex items-center justify-between"><span>${t('join_club_prompt')}</span><button onclick="toggleAuthModal(true)" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[11px]">${t('join_btn')}</button></div>`:(u.activeDiscountPct>0?`<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${t('active_bonus',{pct:u.activeDiscountPct})}</div>`:`<div class="text-stone-500 px-1">${t('spins_left',{n:u.spinsAvailable||0})}</div>`);
-        document.getElementById('cartTotalsBreakdown').innerHTML=`<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>${fin.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${fin.shippingCop===0&&fin.items.length?(bt?'$0 (Anexo)':t('free')):formatCOP(fin.shippingCop)}</span></div>${fin.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>`:''}${fin.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>`:''}${fin.creditAmountCop>0?`<div class="flex justify-between text-amber-900 font-bold"><span>Bono (${esc(fin.creditCode)}):</span><span class="code-font">-${formatCOP(fin.creditAmountCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(fin.total)}</span></div>`;
+        document.getElementById('cartLuckBox').innerHTML = !u
+          ? `<div class="p-2.5 rounded-xl bg-stone-50 border flex items-center justify-between"><span>${t('join_club_prompt')}</span><button onclick="toggleAuthModal(true)" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[11px]">${t('join_btn')}</button></div>`
+          : (u.activeDiscountPct > 0
+            ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${t('active_bonus',{pct:u.activeDiscountPct})}</div>`
+            : ((u.spinsAvailable || 0) > 0
+              ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold flex items-center justify-between gap-2"><span>${t('spin_ready_t')}</span><button type="button" onclick="toggleCart(false);switchView('roulette')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] shrink-0">${t('spin_ready_btn')}</button></div>`
+              : `<div class="text-stone-500 px-1">${t('spins_left',{n:0})}</div>`));
 
-        const chkBtn = document.getElementById('btnConfirmCheckout');
-        if (chkBtn) {
-          chkBtn.disabled = fin.hasOutOfStock || !fin.items.length;
-          chkBtn.className = (fin.hasOutOfStock || !fin.items.length) ? 'w-full py-3.5 rounded-2xl bg-stone-300 text-stone-500 font-extrabold text-sm flex items-center justify-center gap-2 cursor-not-allowed' : 'w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition';
-        }
+        updateCartShippingAndTotalsOnly();
       }
 
       async function processWhatsappOrder() {
         const fin=computeCart(); if(!fin.items.length){showToast(t('empty_bag'),'warn');return;}
-        if (fin.hasOutOfStock) { showToast('Ajusta o quita los artículos agotados de tu bolsa.', 'warn'); renderCart(); return; }
+        if (fin.hasOutOfStock) { showToast(t('sold_out'), 'warn'); renderCart(); return; }
         const sp=db.storeProfile;
         let bt = session.bundleTarget;
         if (bt && window.CloudSync?.fetchOrderTrack) {
           try {
             const liveP = await window.CloudSync.fetchOrderTrack(bt.paymentRef);
-            if (!liveP || !['Pendiente','En Preparación'].includes(liveP.status)) {
+            if (!liveP || !['Pendiente','En Preparación'].includes(liveP.status) || liveP.inCourierTransitToCarrier === true) {
               session.bundleTarget = null; saveSession(); renderCart();
-              showToast('Tu pedido anterior ya fue despachado o cancelado. Selecciona tu envío normal.', 'warn');
+              showToast(t('bundle_closed_msg'), 'warn');
               return;
             }
           } catch(e) {}
@@ -1385,14 +1492,14 @@
         const effMode = bt ? bt.deliveryType : session.deliveryMode;
         const isPickup = effMode==='pickup';
         const name=(document.getElementById('chkName').value||'').trim(), contact=(document.getElementById('chkContact').value||'').trim();
-        const phoneDigits = contact.replace(/\D/g, '');
-        if (!name || phoneDigits.length < 10) { showToast('Ingresa nombre completo y celular/WhatsApp de 10 dígitos.', 'warn'); return; }
+        const phoneDigits = cleanPhoneDigits(contact);
+        if (!name || phoneDigits.length < 10) { showToast(t('ph_name') + ' / ' + t('ph_phone'), 'warn'); return; }
 
         const cityExact = bt ? (bt.shippingCity || sp.cityBase) : (isPickup?`Recoge en Tienda (${sp.cityBase})`:(document.getElementById('chkCityExact').value||'').trim());
         const address = bt ? (bt.shippingAddress || `Mismo destino de ${bt.paymentRef}`) : (isPickup?sp.physicalAddress:(document.getElementById('chkAddress').value||'').trim());
-        if(!bt && !isPickup && (!cityExact || !address)){showToast('Completa ciudad y dirección exacta.', 'warn');return;}
+        if(!bt && !isPickup && (!cityExact || !address)){showToast(t('ph_city') + ' / ' + t('ph_addr'), 'warn');return;}
 
-        const payMode=document.getElementById('chkPayMode').value;
+        const payMode = fin.bonoCoversFull ? 'prepaid' : document.getElementById('chkPayMode').value;
         const payLabel=fin.total===0&&fin.creditCode?`Pagado con Bono ${fin.creditCode}`:(payMode==='cod'?'Contra Entrega (Efectivo)':(payMode==='pay_at_store'?'Paga al Recoger en Tienda':(payMode==='gateway'?'Pasarela Online':'Anticipado (Nequi / PSE / Bancolombia)')));
         const giftMessage=fin.isGift?(document.getElementById('chkGiftMsg').value||'').trim():'', notes=(document.getElementById('chkNotes').value||'').trim();
         db=loadDB();
@@ -1416,25 +1523,25 @@
         try {
           if(window.CloudSync?.pushOrderFromCustomer) {
             const txRes = await window.CloudSync.pushOrderFromCustomer(newOrder, null, fin.creditCode||null);
+            if (txRes && txRes.ok === false && txRes.bundleClosed) {
+              session.bundleTarget = null; saveSession(); renderCart();
+              showToast(t('bundle_closed_msg'), 'warn'); return;
+            }
             if (txRes && txRes.ok === false && txRes.outOfStock) {
-              showToast(`⚠️ Se acaba de agotar: ${txRes.itemName}. Elige otra opción.`, 'warn');
-              renderCart();
-              return;
+              showToast(`⚠️ ${t('sold_out')}: ${txRes.itemName}`, 'warn'); renderCart(); return;
             }
           }
         } catch(err){
           console.warn('Error nube:',err);
-          showToast('No se pudo registrar en la nube. Verifica tu conexión e intenta nuevamente.','warn');
-          return;
+          showToast('No se pudo registrar en la nube. Verifica tu conexión.','warn'); return;
         } finally { if(btn)btn.disabled=false; }
 
-        // Descontar localmente solo tras éxito atómico en nube
         fin.items.forEach(it=>{const lp=db.products.find(x=>x.id===it.product.id); if(lp) adjustProductVariantStock(lp,it.variant,-it.qty);});
         db.orders.push(newOrder); if(u&&u.activeDiscountPct>0){u.activeDiscountPct=0;window.CloudSync?.pushClubUser(u.email,u).catch(()=>{});} saveDB();
         window.__lastTrackedOrder=newOrder; session.cart=[]; session.appliedCredit=null; session.bundleTarget=null; saveSession(); toggleCart(false); renderCatalog(); renderUserWidgets(); renderCart();
         if(payMode==='gateway'&&FuturePaymentGateways.startOnlinePayment(newOrder))return;
 
-        const phone=(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,'');
+        const phone=cleanPhoneDigits(db.pricingCfg.whatsappNumber||'573052746651');
         const lines=newOrder.items.map(i=>`• ${i.qty}x ${i.name} (${i.variant})${i.customText?` [${i.customText}]`:''} — ${formatCOP(i.unitPrice*i.qty)}`).join('\n');
         const creditLine=fin.creditCode?`\n🎟️ *Bono aplicado:* ${fin.creditCode} (-${formatCOP(fin.creditAmountCop)})`:'';
         const bundleLine=bt?`\n📦 *ANEXAR AL PAQUETE:* ${bt.orderId} (${bt.paymentRef})`:'';
@@ -1444,7 +1551,7 @@
         recordOrderRef(newOrder);
         document.getElementById('orderConfirmedDetails').innerHTML=`${bt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-bold mb-2">🔗 ${t('bundle_will_attach')} <b class="code-font">${esc(bt.paymentRef)}</b> ($0 envío)</div>`:''}<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-bold text-amber-800 block">${t('unique_pay_code')}</span><b class="code-font text-base accent-text">${paymentRef}</b></div><button type="button" onclick="navigator.clipboard?.writeText('${paymentRef}');showToast('✓','info')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold">${t('copy_btn')}</button></div><div class="flex justify-between"><span>${t('order_lbl')}</span><b class="code-font">${orderId}</b></div><div class="flex justify-between text-sm pt-2 border-t border-stone-200"><span>${t('total')}</span><b class="code-font text-stone-900">${formatCOP(fin.total)}</b></div>`;
         const payBox=document.getElementById('orderConfirmedPayBox');
-        if(payMode==='prepaid'&&fin.total>0){ const ai=cleanPaymentAccountsText(sp.paymentAccountsText,phone); payBox.classList.remove('hidden'); payBox.innerHTML=`<div class="font-extrabold text-violet-950"><i class="fa-solid fa-money-check-dollar accent-text mr-1"></i> ${t('pay_accounts_lbl')}</div><div class="p-2.5 rounded-xl bg-white border accent-border text-stone-800 font-semibold">${esc(ai)}</div><div class="flex gap-2"><input id="modalProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border accent-border rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${paymentRef}','modalProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold whitespace-nowrap">${t('pay_btn_confirm')}</button></div><div id="modalProofStatusMsg" class="text-[11px] font-bold text-emerald-700 hidden"></div>`; }
+        if(payMode==='prepaid'&&fin.total>0){ const ai=cleanPaymentAccountsText(sp.paymentAccountsText,phone); payBox.classList.remove('hidden'); payBox.innerHTML=`<div class="font-extrabold text-violet-950 text-sm"><i class="fa-solid fa-money-check-dollar accent-text mr-1"></i> ${t('pay_accounts_lbl')}</div><div class="p-2.5 rounded-xl bg-white border accent-border text-stone-900 font-bold">${esc(ai)}</div><div class="flex gap-2"><input id="modalProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border accent-border rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${paymentRef}','modalProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold whitespace-nowrap">${t('pay_btn_confirm')}</button></div><div id="modalProofStatusMsg" class="text-[11px] font-bold text-emerald-700 hidden"></div>`; }
         else payBox.classList.add('hidden');
         document.getElementById('orderWhatsappDirectBtn').href=`https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
         document.getElementById('orderDownloadReceiptBtn').onclick=()=>downloadOrderReceipt(paymentRef);
@@ -1479,13 +1586,13 @@
         const ps=o.paymentStatus||(o.status==='Entregado'?'Confirmado':(/contra\s*entrega/i.test(o.paymentMethod||'')?'Contra Entrega':'Por Verificar')), lt=o.latestTicket;
         const hasOpenTicket = lt && !['Cerrado','Resuelto','Rechazado'].includes(lt.status);
         const bonoTxt = lt?.bonoCode || lt?.bonoMasked || (lt?.hasBono ? 'BONO-***' : '');
-        box.innerHTML=`<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-stone-900"><i class="fa-solid fa-signal text-emerald-600 mr-1"></i> ${esc(o.paymentRef)}</span><button type="button" onclick="refreshModalLiveOrder(false)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[10px] font-bold text-stone-700 hover:bg-stone-100">↻</button></div>${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${steps.map((s,i)=>`<div class="p-2 rounded-xl border text-center font-bold text-[10px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white p-2.5 rounded-xl border border-stone-200"><span><b>Pago:</b> ${ps==='Confirmado'?t('pay_confirmed'):(ps==='Contra Entrega'?'💵 Contra Entrega':(ps==='Rechazado'?t('pay_rejected'):'⏳ '+ps))}</span><span><b>Guía:</b> ${o.trackingGuide?`${esc(o.carrier)} <span class="code-font font-bold accent-text">${esc(o.trackingGuide)}</span>`:o.status}</span></div>${o.paymentProof?.text&&ps!=='Confirmado'?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada (30d).</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200">🧾 Tirilla cargada en tienda.</div>`:''}${lt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 text-[11px]">🔄 <b class="code-font">${esc(lt.ticketId)}</b>: <b>${esc(lt.status)}</b>${bonoTxt?` • Bono: <b class="code-font">${esc(bonoTxt)}</b> (enviado por WhatsApp)`:''}</div>`:''}<div class="text-[11px] text-stone-600 space-y-1">${(o.items||[]).map(i=>`<div class="flex justify-between gap-2"><span class="truncate">• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold shrink-0">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div>${o.status==='Entregado'&&!hasOpenTicket?`<button type="button" onclick="openExchangeFromModal('${esc(o.paymentRef)}')" class="w-full py-2 rounded-xl bg-white border border-violet-300 text-violet-900 font-bold text-[11px]"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>`:''}</div>`;
+        box.innerHTML=`<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-stone-900"><i class="fa-solid fa-signal text-emerald-600 mr-1"></i> ${esc(o.paymentRef)}</span><button type="button" onclick="refreshModalLiveOrder(false)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[10px] font-bold text-stone-700 hover:bg-stone-100">↻</button></div>${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${steps.map((s,i)=>`<div class="p-2 rounded-xl border text-center font-bold text-[10px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white p-2.5 rounded-xl border border-stone-200"><span><b>Pago:</b> ${ps==='Confirmado'?t('pay_confirmed'):(ps==='Contra Entrega'?'💵 Contra Entrega':(ps==='Rechazado'?t('pay_rejected'):'⏳ '+ps))}</span><span><b>Guía:</b> ${o.trackingGuide?`${esc(o.carrier)} <span class="code-font font-bold accent-text">${esc(o.trackingGuide)}</span>`:o.status}</span></div>${o.paymentProof?.text&&ps!=='Confirmado'?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">${t('photo_backed')}</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200">${t('carrier_backed')}</div>`:''}${lt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 text-[11px]">🔄 <b class="code-font">${esc(lt.ticketId)}</b>: <b>${esc(lt.status)}</b>${bonoTxt?` • Bono: <b class="code-font">${esc(bonoTxt)}</b> ${t('bono_sent_wa')}`:''}</div>`:''}<div class="text-[11px] text-stone-600 space-y-1">${(o.items||[]).map(i=>`<div class="flex justify-between gap-2"><span class="truncate">• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold shrink-0">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div>${o.status==='Entregado'&&!hasOpenTicket?`<button type="button" onclick="openExchangeFromModal('${esc(o.paymentRef)}')" class="w-full py-2 rounded-xl bg-white border border-violet-300 text-violet-900 font-bold text-[11px]"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>`:''}</div>`;
       }
       function findTrackedOrLocalOrder(ref) { const up=String(ref||'').toUpperCase(); return db.orders.find(x=>(x.paymentRef||'').toUpperCase()===up)||(window.__lastTrackedOrder&&(window.__lastTrackedOrder.paymentRef||'').toUpperCase()===up?window.__lastTrackedOrder:window.__orderTrackCache?.[up]||null); }
       function downloadOrderReceipt(ref) {
         db=loadDB(); const o=findTrackedOrLocalOrder(ref); if(!o)return; const sp=db.storeProfile, mu=buildOrderMagicUrl(o.paymentRef);
         const cl=esc(o.customerName||o.customerFirstName||'Cliente'), cp=o.customerContact?` (${esc(o.customerContact)})`:'', ap=o.shippingAddress?` — ${esc(o.shippingAddress)}`:'', bp=o.creditCode?`<br><b>Bono aplicado:</b> ${esc(o.creditCode)} (-${formatCOP(o.creditAmountCop||0)})`:'', bn=o.bundledWithRef?`<br><b>Anexado en paquete:</b> ${esc(o.bundledWithRef)}`:'', lp=mu?`<div class="box" style="background:#f0fdf4"><b>Enlace directo de seguimiento:</b><br><a href="${esc(mu)}">${esc(mu)}</a></div>`:'';
-        const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}${bp}${bn}</div>${lp}<div style="font-size:13px"><b>Cliente:</b> ${cl}${cp}<br><b>Entrega:</b> ${esc(o.shippingCity)}${ap}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">1er cambio gratis en Pereira/Dosquebradas (15 días). Garantía por defecto: envío gratis.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
+        const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}${bp}${bn}</div>${lp}<div style="font-size:13px"><b>Cliente:</b> ${cl}${cp}<br><b>Entrega:</b> ${esc(o.shippingCity)}${ap}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">1er cambio gratis en ${esc(sp.cityBase.split(',')[0])} (15 días). Garantía por defecto: envío gratis.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
         const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})); a.download=`Comprobante-${o.paymentRef}.html`; a.click(); showToast('✓','success');
       }
       async function reportPaymentProof(ref, inpId) {
@@ -1501,75 +1608,99 @@
       }
 
       // ============================================================
-      // EXCHANGE / WARRANTY MODAL (PRORRATEADO + SIN DUPLICADOS)
+      // EXCHANGE / WARRANTY (NO RESTA BONO + OPCIÓN TRANSPORTADORA NACIONAL)
       // ============================================================
-      function isLocalTwinCity(o) { const cn = normText(o?.shippingCity||''); return o?.deliveryType==='pickup'||o?.deliveryType==='local'||/pereira|dosquebradas/.test(cn); }
+      function isLocalTwinCity(o) {
+        const cn = normText(o?.shippingCity||'');
+        const baseMain = normText((db.storeProfile.cityBase || 'Pereira').split(',')[0]);
+        if (o?.deliveryType==='pickup' || o?.deliveryType==='local') return true;
+        if (baseMain && cn.includes(baseMain)) return true;
+        return baseMain === 'pereira' && /dosquebradas/.test(cn);
+      }
       function computeExchangeShippingPolicy(o, rt) {
         const isFirst=(o?.exchangeCount||0)===0, isLoc=isLocalTwinCity(o), nf=parseFloat(db.pricingCfg.shipNationalCop)||13500, lf=parseFloat(db.pricingCfg.shipLocalCop)||7000;
         if(rt==='defecto') return { costCop:0, paidBy:'store', label:'Envío GRATIS (Garantía / Defecto asumido por la tienda)' };
-        if(isLoc&&isFirst) return { costCop:0, paidBy:'store', label:'Envío GRATIS (1er cambio en Pereira / Dosquebradas)' };
+        if(isLoc&&isFirst) return { costCop:0, paidBy:'store', label:`Envío GRATIS (1er cambio en ${db.storeProfile.cityBase.split(',')[0]})` };
         if(isLoc) return { costCop:lf, paidBy:'customer', label:`Domicilio local ${formatCOP(lf)} (ya usaste tu 1er cambio gratis)` };
         return { costCop:nf, paidBy:'customer', label:`Cliente paga solo el reenvío nacional: ${formatCOP(nf)}` };
       }
       function openExchangeModal(ref) {
-        db=loadDB(); const o=findTrackedOrLocalOrder(ref); if(!o){showToast('Consulta primero tu pedido con REF-PAY.','warn');return;}
+        db=loadDB(); const o=findTrackedOrLocalOrder(ref); if(!o){showToast(t('lookup_empty_title'),'warn');return;}
         if(o.status!=='Entregado'){showToast('Solo disponible sobre pedidos en estado Entregado.','warn');return;}
         if (o.latestTicket && !['Cerrado','Resuelto','Rechazado'].includes(o.latestTicket.status)) {
-          showToast(`Ya tienes el caso ${o.latestTicket.ticketId} (${o.latestTicket.status}) en curso.`, 'info');
-          return;
+          showToast(`Ya tienes el caso ${o.latestTicket.ticketId} (${o.latestTicket.status}) en curso.`, 'info'); return;
         }
         exOrder=o;
         const bm=parseDateMs(o.deliveredAt||o.createdAt,o.createdTs); exDaysSince=bm>0?Math.max(0,Math.floor((Date.now()-bm)/86400000)):0;
+
+        // FIX: NO restar creditAmountCop porque el bono previo era saldo real a favor del cliente
         const orderItemsSub = (o.items||[]).reduce((a,i)=>a+((i.unitPrice||0)*(i.qty||1)), 0) || 1;
-        const effectivePaidItems = Math.max(0, orderItemsSub - (o.discountCop||0) - (o.creditAmountCop||0));
+        const effectivePaidItems = Math.max(0, orderItemsSub - (o.discountCop||0));
         exPaidRatio = Math.min(1, effectivePaidItems / orderItemsSub);
 
-        exReasonType=exDaysSince<=15?'talla_gusto':'defecto'; exResolution='cambio'; exDelivery=isLocalTwinCity(o)?'courier':'pickup'; exPhotoOpt=null;
+        exReasonType=exDaysSince<=15?'talla_gusto':'defecto';
+        exResolution='cambio';
+        exDelivery=isLocalTwinCity(o)?'courier':'carrier_to_store';
+        exPhotoOpt=null;
+
         document.getElementById('exModalTitle').textContent=`${t('ex_title')} • ${o.orderId}`; document.getElementById('exModalSub').textContent=`${o.paymentRef} • ${o.shippingCity||''}`;
         document.getElementById('exFormStep').classList.remove('hidden'); document.getElementById('exDoneStep').classList.add('hidden');
         document.getElementById('exDesiredVariantInp').value=''; document.getElementById('exReasonText').value=''; document.getElementById('exRefundAccount').value=''; document.getElementById('exRefundHolder').value='';
         document.getElementById('exCustName').value=o.customerName||o.customerFirstName||''; document.getElementById('exCustPhone').value=o.customerContact||''; document.getElementById('exPickupAddr').value=o.shippingAddress||''; clearExchangePhoto();
         document.getElementById('exItemSelect').innerHTML=(o.items||[]).map((it,idx)=>`<option value="${idx}">${esc(it.name)} (${esc(it.variant||'')}) — x${it.qty} • ${formatCOP(Math.round(it.unitPrice*exPaidRatio))}</option>`).join('');
         const bn=document.getElementById('exEligibilityBanner');
-        if(exDaysSince<=15){ bn.className='p-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-[11px] font-semibold'; bn.innerHTML=`✅ ${exDaysSince} día(s) desde la entrega (dentro de 15 días). Cambios realizados: <b>${o.exchangeCount||0}</b>.`; }
-        else { bn.className='p-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 text-[11px] font-semibold'; bn.innerHTML=`⚠️ ${exDaysSince} días: venció el plazo de 15 días para talla/gusto. Solo disponible <b>Garantía por defecto</b>.`; }
+        if(exDaysSince<=15){ bn.className='p-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-[11px] font-semibold'; bn.innerHTML=`✅ ${exDaysSince}d (≤ 15d). Cambios: <b>${o.exchangeCount||0}</b>.`; }
+        else { bn.className='p-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 text-[11px] font-semibold'; bn.innerHTML=`⚠️ ${exDaysSince}d (> 15d): ${t('ex_reason_defecto')}`; }
         renderExchangeUI(); document.getElementById('exchangeModal').classList.remove('hidden');
       }
       function closeExchangeModal() { exOrder=null; document.getElementById('exchangeModal')?.classList.add('hidden'); }
-      function setExchangeReasonType(rt) { if(rt==='talla_gusto'&&exDaysSince>15){showToast('Plazo de 15 días vencido para talla/gusto.','warn');return;} exReasonType=rt; renderExchangeUI(); }
-      function setExchangeResolution(res) { if(res==='reembolso'&&exOrder?.paymentStatus!=='Confirmado'){showToast('Reembolso solo para pedidos con pago confirmado.','warn');return;} exResolution=res; renderExchangeUI(); }
+      function setExchangeReasonType(rt) { if(rt==='talla_gusto'&&exDaysSince>15){showToast('> 15d','warn');return;} exReasonType=rt; renderExchangeUI(); }
+      function setExchangeResolution(res) { if(res==='reembolso'&&exOrder?.paymentStatus!=='Confirmado'){showToast(t('pay_pending'),'warn');return;} exResolution=res; renderExchangeUI(); }
       function setExchangeDelivery(dm) { exDelivery=dm; renderExchangeUI(); }
       function updateExchangeSummary() { if(!exOrder)return; const i=parseInt(document.getElementById('exItemSelect').value,10)||0, it=exOrder.items?.[i], qi=document.getElementById('exQtyInput'); if(it){const m=Math.max(1,parseInt(it.qty,10)||1);qi.max=String(m);if((parseInt(qi.value,10)||1)>m)qi.value=String(m);if((parseInt(qi.value,10)||1)<1)qi.value='1';} renderExchangeUI(); }
       function renderExchangeUI() {
-        if(!exOrder)return; const bt=document.getElementById('exBtnReasonTalla'), bd=document.getElementById('exBtnReasonDefecto');
+        if(!exOrder)return;
+        const bt=document.getElementById('exBtnReasonTalla'), bd=document.getElementById('exBtnReasonDefecto');
         bt.disabled=exDaysSince>15; bt.className=`p-2.5 rounded-xl border font-bold text-left ${exDaysSince>15?'opacity-45 cursor-not-allowed bg-stone-50':(exReasonType==='talla_gusto'?'accent-soft-bg border-violet-700 text-violet-950':'bg-white border-stone-200 text-stone-700')}`;
-        bt.innerHTML=`👕 Talla / Color / Gusto<div class="text-[10px] font-normal opacity-80">15 días • sin uso, con etiqueta</div>`;
+        bt.innerHTML=`${t('ex_reason_talla')}<div class="text-[10px] font-normal opacity-80">${t('ex_reason_talla_sub')}</div>`;
         bd.className=`p-2.5 rounded-xl border font-bold text-left ${exReasonType==='defecto'?'accent-soft-bg border-violet-700 text-violet-950':'bg-white border-stone-200 text-stone-700'}`;
-        bd.innerHTML=`🛠️ Defecto / Garantía<div class="text-[10px] font-normal opacity-80">Envío siempre gratis</div>`;
+        bd.innerHTML=`${t('ex_reason_defecto')}<div class="text-[10px] font-normal opacity-80">${t('ex_reason_defecto_sub')}</div>`;
         const pol=computeExchangeShippingPolicy(exOrder,exReasonType), pb=document.getElementById('exShippingPolicyBox');
         pb.className=`p-3 rounded-2xl border text-[11px] ${pol.costCop===0?'bg-emerald-50 border-emerald-200 text-emerald-950':'bg-amber-50 border-amber-200 text-amber-950'}`;
         pb.innerHTML=`<div class="font-extrabold">${pol.costCop===0?'🚚':'💵'} ${esc(pol.label)}</div>`;
         Object.entries({cambio:'exResCambio',bono:'exResBono',reembolso:'exResReembolso'}).forEach(([k,id])=>{document.getElementById(id).className=`p-2.5 rounded-xl border font-bold text-center text-[11px] ${exResolution===k?'accent-bg text-white border-transparent':'bg-white border-stone-200 text-stone-700'}`;});
         const idx=parseInt(document.getElementById('exItemSelect').value,10)||0, it=exOrder.items?.[idx], qty=Math.max(1,parseInt(document.getElementById('exQtyInput').value,10)||1), amt=Math.round((it?.unitPrice||0)*qty*exPaidRatio);
-        document.getElementById('exResHint').textContent=exResolution==='cambio'?'Te cambiamos por otra talla/color o producto. Si hay diferencia de precio, te avisamos por WhatsApp.':(exResolution==='bono'?`Bono único BONO-XXXXXX por ${formatCOP(amt)} válido 360 días.`:`Reembolso proporcional pagado: ${formatCOP(amt)} tras revisar en tienda.`);
+        document.getElementById('exResHint').textContent=exResolution==='cambio'?'':(exResolution==='bono'?`BONO-XXXXXX • ${formatCOP(amt)} (360d)`:`${formatCOP(amt)}`);
         document.getElementById('exDesiredVariantBox').classList.toggle('hidden',exResolution!=='cambio'); document.getElementById('exRefundBankBox').classList.toggle('hidden',exResolution!=='reembolso');
-        document.getElementById('exDelPickup').className=`p-2.5 rounded-xl border font-bold text-center ${exDelivery==='pickup'?'bg-stone-900 text-white':'bg-white border-stone-200 text-stone-700'}`;
-        document.getElementById('exDelCourier').className=`p-2.5 rounded-xl border font-bold text-center ${exDelivery==='courier'?'bg-stone-900 text-white':'bg-white border-stone-200 text-stone-700'}`;
-        document.getElementById('exPickupAddr').classList.toggle('hidden',exDelivery!=='courier');
+
+        // Botones de devolución adaptados a Local vs Nacional
+        const isLoc = isLocalTwinCity(exOrder), row = document.getElementById('exDeliveryButtonsRow'), hint = document.getElementById('exCarrierToStoreHint');
+        if (isLoc) {
+          row.className = 'grid grid-cols-2 gap-2';
+          row.innerHTML = `<button type="button" onclick="setExchangeDelivery('pickup')" class="p-2.5 rounded-xl border font-bold text-center ${exDelivery==='pickup'?'bg-stone-900 text-white':'bg-white border-stone-200 text-stone-700'}">${t('ex_del_store')}</button><button type="button" onclick="setExchangeDelivery('courier')" class="p-2.5 rounded-xl border font-bold text-center ${exDelivery==='courier'?'bg-stone-900 text-white':'bg-white border-stone-200 text-stone-700'}">${t('ex_del_courier')}</button>`;
+          hint.classList.add('hidden');
+        } else {
+          exDelivery = 'carrier_to_store';
+          row.className = 'grid grid-cols-1 gap-2';
+          row.innerHTML = `<button type="button" onclick="setExchangeDelivery('carrier_to_store')" class="p-2.5 rounded-xl border font-bold text-center bg-indigo-700 text-white">${t('ex_del_carrier')}</button>`;
+          hint.classList.remove('hidden');
+          hint.textContent = t('ex_del_carrier_hint', { addr: db.storeProfile.physicalAddress, city: db.storeProfile.cityBase });
+        }
+        document.getElementById('exPickupAddr').classList.toggle('hidden', exDelivery !== 'courier');
       }
       async function handleExchangePhotoSelect(ev) {
         const f=ev.target.files?.[0]; ev.target.value=''; if(!f)return;
-        try { showToast('Optimizando foto...','info'); const r=await window.CloudSync.optimizeImageFile(f,{maxEdge:640,targetBytes:34*1024}); exPhotoOpt=r; document.getElementById('exPhotoPreviewImg').src=r.dataUrl; document.getElementById('exPhotoStats').textContent=`✨ ${(r.origBytes/1024).toFixed(0)} KB → ${(r.bytes/1024).toFixed(1)} KB (${r.mime==='image/webp'?'WebP':'JPEG'})`; document.getElementById('exPhotoPreviewWrap').classList.remove('hidden'); }
-        catch(e){ showToast('No se pudo procesar la foto.','warn'); }
+        try { showToast('...','info'); const r=await window.CloudSync.optimizeImageFile(f,{maxEdge:640,targetBytes:34*1024}); exPhotoOpt=r; document.getElementById('exPhotoPreviewImg').src=r.dataUrl; document.getElementById('exPhotoStats').textContent=`✨ ${(r.origBytes/1024).toFixed(0)} KB → ${(r.bytes/1024).toFixed(1)} KB (${r.mime==='image/webp'?'WebP':'JPEG'})`; document.getElementById('exPhotoPreviewWrap').classList.remove('hidden'); }
+        catch(e){ showToast('Error foto.','warn'); }
       }
       function clearExchangePhoto() { exPhotoOpt=null; document.getElementById('exPhotoPreviewWrap')?.classList.add('hidden'); const i=document.getElementById('exPhotoPreviewImg'); if(i)i.src=''; }
       async function submitExchangeRequest() {
         if(!exOrder)return; const idx=parseInt(document.getElementById('exItemSelect').value,10)||0, it=exOrder.items?.[idx], qty=Math.max(1,parseInt(document.getElementById('exQtyInput').value,10)||1);
         const cn=(document.getElementById('exCustName').value||'').trim(), cp=(document.getElementById('exCustPhone').value||'').trim(), pa=(document.getElementById('exPickupAddr').value||'').trim(), rt=(document.getElementById('exReasonText').value||'').trim();
         const dv=(document.getElementById('exDesiredVariantInp').value||'').trim(), rb=document.getElementById('exRefundBank').value, ra=(document.getElementById('exRefundAccount').value||'').trim(), rh=(document.getElementById('exRefundHolder').value||'').trim();
-        if(!it||!cn||!cp||!rt){showToast('Completa artículo, nombre, WhatsApp y motivo.','warn');return;}
-        if(exDelivery==='courier'&&!pa){showToast('Escribe la dirección de recogida.','warn');return;}
-        if(exResolution==='reembolso'&&(!ra||!rh)){showToast('Completa cuenta y titular para el reembolso.','warn');return;}
+        if(!it||!cn||!cp||!rt){showToast(t('ex_note_lbl'),'warn');return;}
+        if(exDelivery==='courier'&&!pa){showToast(t('ex_pickup_addr'),'warn');return;}
+        if(exResolution==='reembolso'&&(!ra||!rh)){showToast(t('ex_bank_lbl'),'warn');return;}
         const paidUnit = Math.round((it.unitPrice||0)*exPaidRatio);
         const pol=computeExchangeShippingPolicy(exOrder,exReasonType), now=new Date(), stamp=formatNowStamp(now), tid='CAM-'+Math.floor(100000+Math.random()*899999);
         const req={ ticketId:tid, orderId:exOrder.orderId, paymentRef:exOrder.paymentRef, createdAt:stamp, createdTs:now.getTime(), updatedAt:stamp, status:'Solicitado', type:exReasonType==='defecto'?'Garantía por Defecto':'Cambio por Talla / Gusto', reasonType:exReasonType, resolutionType:exResolution, itemProductId:it.productId||'', itemSku:it.sku||'', itemName:it.name, itemVariant:it.variant||'', itemQty:qty, itemUnitPrice:paidUnit, refundAmountCop:paidUnit*qty, desiredVariantNote:exResolution==='cambio'?dv:'', refundBank:exResolution==='reembolso'?rb:'', refundAccount:exResolution==='reembolso'?ra:'', refundHolder:exResolution==='reembolso'?rh:'', deliveryMode:exDelivery, pickupCustomerName:cn, pickupPhone:cp, pickupAddress:exDelivery==='courier'?pa:db.storeProfile.physicalAddress, shippingCity:exOrder.shippingCity||'', shippingCostCop:pol.costCop, shippingPaidBy:pol.paidBy, shippingResponsibilityLabel:pol.label, isFirstExchange:(exOrder.exchangeCount||0)===0, reason:rt };
@@ -1578,17 +1709,16 @@
           await window.CloudSync.submitTicketRequest(req,exPhotoOpt);
           exOrder.latestTicket={ticketId:tid,status:'Solicitado',resolutionType:exResolution,shippingNote:pol.label,hasBono:false,createdAt:stamp,updatedAt:stamp};
           document.getElementById('exDoneTicketId').textContent=tid;
-          const sp=(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,'');
-          document.getElementById('exDoneWaBtn').href=`https://wa.me/${sp}?text=${encodeURIComponent(`Hola *${db.storeProfile.storeName}*, caso *${tid}* (${exOrder.paymentRef}):\n• ${qty}x ${it.name} (${it.variant})\n• ${req.type} — ${rt}\n• Opción: ${exResolution.toUpperCase()}\n• Flete: ${pol.label}`)}`;
+          const sp=cleanPhoneDigits(db.pricingCfg.whatsappNumber||'573052746651');
+          document.getElementById('exDoneWaBtn').href=`https://wa.me/${sp}?text=${encodeURIComponent(`Hola *${db.storeProfile.storeName}*, caso *${tid}* (${exOrder.paymentRef}):\n• ${qty}x ${it.name} (${it.variant})\n• ${req.type} — ${rt}\n• Opción: ${exResolution.toUpperCase()}\n• Entrega: ${exDelivery}\n• Flete: ${pol.label}`)}`;
           document.getElementById('exFormStep').classList.add('hidden'); document.getElementById('exDoneStep').classList.remove('hidden');
           if(window.__currentlyViewedRef===exOrder.paymentRef) lookupOrderByRef(exOrder.paymentRef);
-          showToast(`¡Solicitud ${tid} enviada!`,'success');
-        } catch(err){ showToast('No se pudo enviar. Intenta por WhatsApp.','warn'); }
+          showToast(`¡${tid}!`,'success');
+        } catch(err){ showToast('Error. WhatsApp.','warn'); }
         finally { btn.disabled=false; btn.textContent=t('ex_submit'); }
       }
-
       // ============================================================
-      // CLUB VIP + GOOGLE SIGN-IN + WHATSAPP OTP (ANTI-ABUSO)
+      // CLUB VIP + RULETA SIMPLIFICADA (1 CICLO = 1 TURNO + AVISO VISIBLE)
       // ============================================================
       function toggleAuthModal(s) { document.getElementById('authModal').classList.toggle('hidden',!s); if(s)resetClubJoinStep(); }
       function resetClubJoinStep() { ['authStepForm'].forEach(id=>document.getElementById(id).classList.remove('hidden')); ['authStepVerify','authStepInstant'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('clubOtpInput').value=''; }
@@ -1610,17 +1740,17 @@
           session.currentUserEmail=uid; saveSession();
           syncDeviceOrdersToGoogleAccount(uid);
           toggleAuthModal(false); renderUserWidgets(); renderCart(); switchView('roulette');
-          showToast(`¡Bienvenido/a ${db.users[uid].name.split(' ')[0]}!`,'success');
+          showToast(`¡${db.users[uid].name.split(' ')[0]}!`,'success');
         } finally { if(btn)btn.disabled=false; }
       }
       async function sendClubOtpWebhook(payload) { const u=(db.pricingCfg.whatsappWebhookUrl||'').trim(); if(!u)return false; try{await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});return true;}catch(e){return false;} }
       async function submitClubJoin(provider) {
-        const name=(document.getElementById('socialNameInput').value||'').trim(), pr=(document.getElementById('socialPhoneInput').value||'').trim(), pd=pr.replace(/\D/g,''), er=(document.getElementById('socialEmailInput').value||'').trim().toLowerCase();
+        const name=(document.getElementById('socialNameInput').value||'').trim(), pr=(document.getElementById('socialPhoneInput').value||'').trim(), pd=cleanPhoneDigits(pr), er=(document.getElementById('socialEmailInput').value||'').trim().toLowerCase();
         if(name.length<2||pd.length<10){showToast('Nombre y WhatsApp válido (10+ dígitos).','warn');return;}
         const btn=document.getElementById('btnClubJoinSubmit'); if(btn)btn.disabled=true;
         try {
-          db=loadDB(); const uk=(window.CloudSync?.getUid&&window.CloudSync.getUid())||(er.includes('@')?er:`wa:${pd}`), otp6=String(Math.floor(100000+Math.random()*900000)), sp=(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,''), mode=db.storeProfile.clubOtpMode||'instant', hw=!!(db.pricingCfg.whatsappWebhookUrl||'').trim(), ex=db.users[uk];
-          if(ex&&ex.verified!==false&&ex.phone===pd){session.currentUserEmail=uk;saveSession();toggleAuthModal(false);renderUserWidgets();renderCart();showToast(`¡Bienvenido/a de vuelta, ${ex.name.split(' ')[0]}!`,'success');return;}
+          db=loadDB(); const uk=(window.CloudSync?.getUid&&window.CloudSync.getUid())||(er.includes('@')?er:`wa:${pd}`), otp6=String(Math.floor(100000+Math.random()*900000)), sp=cleanPhoneDigits(db.pricingCfg.whatsappNumber||'573052746651'), mode=db.storeProfile.clubOtpMode||'instant', hw=!!(db.pricingCfg.whatsappWebhookUrl||'').trim(), ex=db.users[uk];
+          if(ex&&ex.verified!==false&&ex.phone===pd){session.currentUserEmail=uk;saveSession();toggleAuthModal(false);renderUserWidgets();renderCart();showToast(`¡${ex.name.split(' ')[0]}!`,'success');return;}
 
           const eligibleWelcome = window.CloudSync?.checkAndClaimPhoneWelcome ? await window.CloudSync.checkAndClaimPhoneWelcome(pd) : true;
           const welcomeSpin = eligibleWelcome ? 1 : 0;
@@ -1637,7 +1767,7 @@
             saveDB(); await window.CloudSync?.pushClubUser(uk,db.users[uk]).catch(()=>{}); session.currentUserEmail=uk; saveSession(); renderUserWidgets(); renderCart();
             document.getElementById('authStepForm').classList.add('hidden'); document.getElementById('authStepInstant').classList.remove('hidden'); document.getElementById('instantVipCodeDisplay').textContent=vc;
             document.getElementById('instantWaSaveBtn').href=`https://wa.me/${sp}?text=${encodeURIComponent(`🎉 Soy *${name}* (${pd}), mi código VIP en *${db.storeProfile.storeName}* es *${vc}*.`)}`;
-            showToast(welcomeSpin?`¡Bienvenido/a ${name}! Tienes 1 giro gratis.`:`¡Bienvenido/a ${name}! (Este WhatsApp ya usó su giro de bienvenida; suma +1 con cada compra).`,'success');
+            showToast(welcomeSpin?`¡${name}! 1 turno listo en la Ruleta.`:`¡${name}! (Recibe tu próximo pedido para activar un nuevo turno).`,'success');
           }
         } finally { if(btn)btn.disabled=false; }
       }
@@ -1647,26 +1777,47 @@
         if(ent!==String(u.clubOtpCode||'').replace(/^VIP-/,'')){showToast('Código incorrecto.','warn');return;}
         u.verified=true; if((u.spinsAvailable||0)===0&&(u.completedPurchases||0)===0&&(u.spinsUsed||0)===0&&u.welcomeGranted!==false)u.spinsAvailable=1;
         saveDB(); await window.CloudSync?.pushClubUser(pendingClubUserKey,u).catch(()=>{}); session.currentUserEmail=pendingClubUserKey; saveSession(); pendingClubUserKey=null;
-        toggleAuthModal(false); renderUserWidgets(); renderCart(); switchView('roulette'); showToast(`¡Club VIP activado para ${u.name}!`,'success');
+        toggleAuthModal(false); renderUserWidgets(); renderCart(); switchView('roulette'); showToast(`¡Club VIP activado!`,'success');
       }
       function socialSignIn(p) { if(p==='Google')googleSignInClub(); else submitClubJoin(p); }
       async function signOutCustomer() { session.currentUserEmail=null; saveSession(); const au=window.CloudSync?.getAuthUser?window.CloudSync.getAuthUser():null; if(au&&!au.isAnonymous)try{await window.CloudSync.signOutCustomerAuth();}catch(e){} renderUserWidgets(); renderCart(); }
+
       function renderUserWidgets() {
-        const u=currentUser(), sb=document.getElementById('spinBadgeNav'); if(sb){const sp=u?(u.spinsAvailable||0):0;sb.textContent=String(sp);sb.classList.toggle('hidden',sp===0);}
+        const u=currentUser();
+        const hasTurn = !!(u && (u.spinsAvailable || 0) > 0 && !(u.activeDiscountPct > 0));
+        const sb=document.getElementById('spinBadgeNav'); if(sb){ sb.textContent='1'; sb.classList.toggle('hidden', !hasTurn); }
+
+        // Aviso visible arriba cuando el cliente tiene 1 turno listo o descuento activo
+        const banner = document.getElementById('spinReadyBanner');
+        if (banner) {
+          if (hasTurn) {
+            banner.classList.remove('hidden');
+            banner.className = 'p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 via-violet-50 to-white border-2 border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs';
+            banner.innerHTML = `<div class="space-y-0.5"><div class="font-extrabold text-stone-900">${t('spin_ready_t')}</div><div class="text-stone-600">${t('spin_ready_d')}</div></div><button type="button" onclick="switchView('roulette')" class="px-4 py-2 rounded-xl accent-bg text-white font-extrabold shrink-0 shadow-xs">${t('spin_ready_btn')}</button>`;
+          } else if (u && u.activeDiscountPct > 0) {
+            banner.classList.remove('hidden');
+            banner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 font-bold';
+            banner.innerHTML = `<span>${t('active_bonus',{pct:u.activeDiscountPct})}</span><button type="button" onclick="toggleCart(true)" class="px-3 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[11px] font-extrabold">${t('nav_bag')}</button>`;
+          } else {
+            banner.classList.add('hidden'); banner.innerHTML = '';
+          }
+        }
+
         document.getElementById('userAccountWidget').innerHTML=!u?`<button onclick="toggleAuthModal(true)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800 flex items-center gap-1.5"><i class="fa-regular fa-user accent-text"></i><span class="hidden sm:inline">${t('nav_join')}</span></button>`:`<div class="flex items-center gap-1.5 bg-violet-50 border border-violet-200 rounded-xl px-2.5 py-1.5 text-xs"><b class="text-violet-950 truncate max-w-[80px]">${esc(u.name.split(' ')[0])}</b><button onclick="signOutCustomer()" class="text-stone-400 hover:text-rose-600 ml-0.5"><i class="fa-solid fa-power-off"></i></button></div>`;
-        document.getElementById('heroLuckStatus').innerHTML=!u?'':(u.activeDiscountPct>0?t('active_bonus',{pct:u.activeDiscountPct}):t('spins_left',{n:u.spinsAvailable||0}));
-        const rc=document.getElementById('rouletteAccountCard'); if(rc) rc.innerHTML=!u?`<button onclick="toggleAuthModal(true)" class="w-full py-3 rounded-xl accent-bg text-white font-extrabold text-xs">${t('auth_btn')}</button>`:`<div class="flex justify-between"><b>${esc(u.name)}</b><span class="text-emerald-700 font-bold text-xs">${esc(u.clubOtpCode||u.provider)}</span></div><div class="grid grid-cols-3 gap-2 text-center text-xs"><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Giros</div><div class="text-lg font-extrabold accent-text">${u.spinsAvailable}</div></div><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Compras</div><div class="text-lg font-extrabold">${u.completedPurchases}</div></div><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Bono</div><div class="text-lg font-extrabold text-emerald-700">${u.activeDiscountPct}%</div></div></div>`;
+        document.getElementById('heroLuckStatus').innerHTML=!u?'':(u.activeDiscountPct>0?t('active_bonus',{pct:u.activeDiscountPct}):t('spins_left',{n:hasTurn?1:0}));
+        const rc=document.getElementById('rouletteAccountCard'); if(rc) rc.innerHTML=!u?`<button onclick="toggleAuthModal(true)" class="w-full py-3 rounded-xl accent-bg text-white font-extrabold text-xs">${t('auth_btn')}</button>`:`<div class="flex justify-between"><b>${esc(u.name)}</b><span class="text-emerald-700 font-bold text-xs">${esc(u.clubOtpCode||u.provider)}</span></div><div class="grid grid-cols-3 gap-2 text-center text-xs"><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Turno</div><div class="text-lg font-extrabold accent-text">${hasTurn?'1':'0'}</div></div><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Compras</div><div class="text-lg font-extrabold">${u.completedPurchases||0}</div></div><div class="p-2 rounded-xl bg-white border"><div class="text-[10px] text-stone-500">Bono</div><div class="text-lg font-extrabold text-emerald-700">${u.activeDiscountPct||0}%</div></div></div>`;
       }
       function drawRouletteWheel() { const cv=document.getElementById('rouletteCanvas'); if(!cv)return; const ctx=cv.getContext('2d'), arc=(2*Math.PI)/WHEEL_SEGMENTS.length; ctx.clearRect(0,0,300,300); WHEEL_SEGMENTS.forEach((seg,i)=>{const s=i*arc-Math.PI/2;ctx.beginPath();ctx.moveTo(150,150);ctx.arc(150,150,142,s,s+arc);ctx.closePath();ctx.fillStyle=seg.bg;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.save();ctx.translate(150,150);ctx.rotate(s+arc/2);ctx.textAlign='right';ctx.fillStyle=seg.fg;ctx.font='800 14px Plus Jakarta Sans';ctx.fillText(seg.label,124,5);ctx.restore();}); }
       function spinRoulette() {
         if(wheelSpinning)return; const u=currentUser(); if(!u){toggleAuthModal(true);return;} const msg=document.getElementById('rouletteResultMsg');
-        if(u.activeDiscountPct>0){msg.textContent=t('active_bonus',{pct:u.activeDiscountPct});return;} if((u.spinsAvailable||0)<=0){msg.textContent=t('spins_left',{n:0});return;}
+        if(u.activeDiscountPct>0){msg.textContent=t('active_bonus',{pct:u.activeDiscountPct});return;}
+        if((u.spinsAvailable||0)<=0){msg.textContent=t('spins_left',{n:0});return;}
         wheelSpinning=true; const idx=Math.floor(Math.random()*WHEEL_SEGMENTS.length), sd=360/WHEEL_SEGMENTS.length; wheelDeg+=1800+(360-(idx*sd+sd/2)); document.getElementById('rouletteCanvas').style.transform=`rotate(${wheelDeg}deg)`;
-        setTimeout(()=>{wheelSpinning=false; const p=WHEEL_SEGMENTS[idx]; db=loadDB(); const uk=session.currentUserEmail||u.email; if(db.users[uk]){db.users[uk].spinsAvailable=Math.max(0,db.users[uk].spinsAvailable-1);db.users[uk].spinsUsed=(db.users[uk].spinsUsed||0)+1;db.users[uk].activeDiscountPct=p.pct;saveDB();window.CloudSync?.pushClubUser(uk,db.users[uk]).catch(()=>{});} renderUserWidgets(); renderCart(); msg.innerHTML=`<span class="text-emerald-700">🎉 ${p.label}!</span>`;},4300);
+        setTimeout(()=>{wheelSpinning=false; const p=WHEEL_SEGMENTS[idx]; db=loadDB(); const uk=session.currentUserEmail||u.email; if(db.users[uk]){db.users[uk].spinsAvailable=0;db.users[uk].spinsUsed=(db.users[uk].spinsUsed||0)+1;db.users[uk].activeDiscountPct=p.pct;saveDB();window.CloudSync?.pushClubUser(uk,db.users[uk]).catch(()=>{});} renderUserWidgets(); renderCart(); msg.innerHTML=`<span class="text-emerald-700">🎉 ${p.label}!</span>`;},4300);
       }
 
       // ============================================================
-      // ORDER TRACKER + HISTORIAL COLAPSABLE
+      // ORDER TRACKER + HISTORIAL COLAPSABLE (100% TRADUCIDO)
       // ============================================================
       const MONTH_NAMES = {
         es:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
@@ -1727,17 +1878,16 @@
       function buildOrderCard(o) {
         const ip=o.deliveryType==='pickup', steps=ip?t('step_pickup'):t('step_ship'), ai=({'Pendiente':0,'En Preparación':1,'Separado en Tienda':1,'Listo / Despachado':2,'Solicitud Cambio':2,'Entregado':3})[o.status]??0;
         const ps=o.paymentStatus||(o.status==='Entregado'?'Confirmado':(/contra\s*entrega/i.test(o.paymentMethod||'')?'Contra Entrega':'Por Verificar')), acc=cleanPaymentAccountsText(db.storeProfile.paymentAccountsText,db.pricingCfg.whatsappNumber);
-        const dl=ip?'🏬 '+esc(db.storeProfile.storeName):`🚚 ${esc(o.shippingCity||'')}`, ds=o.shippingAddress?esc(o.shippingAddress):(ip?esc(db.storeProfile.physicalAddress):'Privado en ruta'), lt=o.latestTicket;
+        const dl=ip?'🏬 '+esc(db.storeProfile.storeName):`🚚 ${esc(o.shippingCity||'')}`, ds=o.shippingAddress?esc(o.shippingAddress):(ip?esc(db.storeProfile.physicalAddress):''), lt=o.latestTicket;
         const hasOpenTicket = lt && !['Cerrado','Resuelto','Rechazado'].includes(lt.status);
         const children = o.bundledRefs ? Object.values(o.bundledRefs) : [];
         const bonoShown = lt?.bonoCode || lt?.bonoMasked || '';
-        const tc=lt?`<div class="p-3.5 rounded-2xl border ${lt.status==='Rechazado'?'bg-rose-50 border-rose-200 text-rose-900':'bg-violet-50 border-violet-200 text-violet-950'} space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold"><i class="fa-solid fa-arrows-rotate mr-1"></i> <span class="code-font">${esc(lt.ticketId)}</span> (${esc(String(lt.resolutionType||'cambio').toUpperCase())})</span><span class="px-2 py-0.5 rounded-full bg-white border font-extrabold text-[10px]">${esc(lt.status)}</span></div>${lt.shippingNote?`<div class="text-[11px] opacity-90">${esc(lt.shippingNote)}</div>`:''}${(lt.hasBono||bonoShown)?`<div class="p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2"><span>🎟️ Bono (360d): <b class="code-font">${esc(bonoShown||'BONO-***')}</b>${lt.bonoCode?'':` <span class="text-[10px] text-amber-800">(Enviado a tu WhatsApp)</span>`}</span>${lt.bonoCode?`<button type="button" onclick="navigator.clipboard?.writeText('${esc(lt.bonoCode)}');showToast('✓','info')" class="px-2 py-1 rounded bg-white border border-amber-300 font-bold text-[10px]">${t('copy_btn')}</button>`:''}</div>`:''}${lt.refundRef?`<div class="text-[11px] font-bold text-emerald-800">💸 Ref: <span class="code-font">${esc(lt.refundRef)}</span></div>`:''}${lt.rejectionReason?`<div class="text-[11px] font-semibold text-rose-800">${esc(lt.rejectionReason)}</div>`:''}</div>`:'';
-        return `<div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200"><div class="flex flex-wrap items-center gap-2"><span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span><span class="code-font text-stone-600 font-semibold">${esc(o.orderId)}</span></div><div class="flex items-center gap-1.5"><span class="code-font font-extrabold text-base text-stone-900 mr-1">${formatCOP(o.totalCop)}</span><button type="button" onclick="lookupOrderByRef('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">↻</button><button type="button" onclick="downloadOrderReceipt('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]"><i class="fa-solid fa-file-arrow-down mr-1"></i>${t('btn_receipt')}</button><button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">${t('close_btn')}</button></div></div>${o.bundledWithRef?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-bold flex items-center justify-between gap-2"><span>🔗 ${t('bundle_will_attach')} <b class="code-font">${esc(o.bundledWithRef)}</b></span><button type="button" onclick="openHistoryOrder('${esc(o.bundledWithRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 text-[11px]">Ver</button></div>`:''}${children.length?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 space-y-1"><div class="font-bold">📦 +${children.length}:</div><div class="flex flex-wrap gap-1.5">${children.map(c=>`<button type="button" onclick="openHistoryOrder('${esc(c.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 code-font font-bold text-[11px]">${esc(c.paymentRef)}</button>`).join('')}</div></div>`:''}${o.creditCode?`<div class="text-[11px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">🎟️ <span class="code-font">${esc(o.creditCode)}</span> (-${formatCOP(o.creditAmountCop||0)})</div>`:''}${o.isLayaway?`<div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 font-bold">🗓️ Plan Separe: <span class="code-font text-emerald-700">${formatCOP(o.paidCop||0)}</span> • Saldo <span class="code-font text-rose-700">${formatCOP(o.balanceCop||0)}</span></div>`:''}${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${steps.map((s,i)=>`<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}${o.activeIncidentText?`<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold">⚠️ ${esc(o.activeIncidentText)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada (30 días).</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50/70 px-3 py-1.5 rounded-xl border border-indigo-200">🧾 Paquete radicado en transportadora con tirilla respaldada.</div>`:''}${tc}${ps==='Confirmado'?`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">${t('pay_confirmed')} ${o.paymentVerifiedAt?`(${esc(o.paymentVerifiedAt)})`:''}</div>`:(ps==='Contra Entrega'?`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">${t('pay_cod_note',{amt:formatCOP(o.totalCop)})}</div>`:(ps==='Abonado'?`<div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-violet-900 font-bold">🗓️ Saldo pendiente: ${formatCOP(o.balanceCop||0)}</div>`:`<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><div class="font-extrabold text-amber-950">${ps==='Rechazado'?t('pay_rejected'):t('pay_pending')}</div><div class="text-[11px] bg-white p-2 rounded-xl border border-amber-200"><b>${t('pay_accounts_lbl')}</b> ${esc(acc)}</div>${o.paymentProof?.text?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}<div class="flex gap-2"><input id="trackProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${esc(o.paymentRef)}','trackProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold">${t('pay_btn_confirm')}</button></div></div>`))}<div class="grid sm:grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1"><div class="font-extrabold">${dl}</div><div class="text-stone-600 text-[11px]">${ds}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-col justify-center">${o.trackingGuide?`<div class="font-bold accent-text">${esc(o.carrier)} • <span class="code-font">${esc(o.trackingGuide)}</span></div>`:`<div class="font-bold text-stone-700">${esc(o.status)}</div>`}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">${(o.items||[]).map(i=>`<div class="flex justify-between"><span>• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div><div class="flex flex-wrap justify-between items-center gap-2">${hasOpenTicket?`<span class="px-3 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 font-bold text-xs">🔄 ${esc(lt.ticketId)} (${esc(lt.status)})</span>`:`<button onclick="openExchangeModal('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl ${o.status==='Entregado'?'bg-white hover:bg-violet-50 border-violet-300 text-violet-900':'bg-stone-100 border-stone-200 text-stone-500'} border font-bold text-xs"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>`}${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}</div></div>`;
+        const tc=lt?`<div class="p-3.5 rounded-2xl border ${lt.status==='Rechazado'?'bg-rose-50 border-rose-200 text-rose-900':'bg-violet-50 border-violet-200 text-violet-950'} space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold"><i class="fa-solid fa-arrows-rotate mr-1"></i> <span class="code-font">${esc(lt.ticketId)}</span> (${esc(String(lt.resolutionType||'cambio').toUpperCase())})</span><span class="px-2 py-0.5 rounded-full bg-white border font-extrabold text-[10px]">${esc(lt.status)}</span></div>${lt.shippingNote?`<div class="text-[11px] opacity-90">${esc(lt.shippingNote)}</div>`:''}${(lt.hasBono||bonoShown)?`<div class="p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2"><span>🎟️ Bono (360d): <b class="code-font">${esc(bonoShown||'BONO-***')}</b>${lt.bonoCode?'':` <span class="text-[10px] text-amber-800">${t('bono_sent_wa')}</span>`}</span>${lt.bonoCode?`<button type="button" onclick="navigator.clipboard?.writeText('${esc(lt.bonoCode)}');showToast('✓','info')" class="px-2 py-1 rounded bg-white border border-amber-300 font-bold text-[10px]">${t('copy_btn')}</button>`:''}</div>`:''}${lt.refundRef?`<div class="text-[11px] font-bold text-emerald-800">💸 Ref: <span class="code-font">${esc(lt.refundRef)}</span></div>`:''}${lt.rejectionReason?`<div class="text-[11px] font-semibold text-rose-800">${esc(lt.rejectionReason)}</div>`:''}</div>`:'';
+        return `<div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200"><div class="flex flex-wrap items-center gap-2"><span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span><span class="code-font text-stone-600 font-semibold">${esc(o.orderId)}</span></div><div class="flex items-center gap-1.5"><span class="code-font font-extrabold text-base text-stone-900 mr-1">${formatCOP(o.totalCop)}</span><button type="button" onclick="lookupOrderByRef('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">↻</button><button type="button" onclick="downloadOrderReceipt('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]"><i class="fa-solid fa-file-arrow-down mr-1"></i>${t('btn_receipt')}</button><button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">${t('close_btn')}</button></div></div>${o.bundledWithRef?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-bold flex items-center justify-between gap-2"><span>🔗 ${t('bundle_will_attach')} <b class="code-font">${esc(o.bundledWithRef)}</b></span><button type="button" onclick="openHistoryOrder('${esc(o.bundledWithRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 text-[11px]">Ver</button></div>`:''}${children.length?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 space-y-1"><div class="font-bold">📦 +${children.length}:</div><div class="flex flex-wrap gap-1.5">${children.map(c=>`<button type="button" onclick="openHistoryOrder('${esc(c.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 code-font font-bold text-[11px]">${esc(c.paymentRef)}</button>`).join('')}</div></div>`:''}${o.creditCode?`<div class="text-[11px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">🎟️ <span class="code-font">${esc(o.creditCode)}</span> (-${formatCOP(o.creditAmountCop||0)})</div>`:''}${o.isLayaway?`<div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 font-bold">🗓️ Plan Separe: <span class="code-font text-emerald-700">${formatCOP(o.paidCop||0)}</span> • Saldo <span class="code-font text-rose-700">${formatCOP(o.balanceCop||0)}</span></div>`:''}${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${steps.map((s,i)=>`<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}${o.activeIncidentText?`<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold">⚠️ ${esc(o.activeIncidentText)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">${t('photo_backed')}</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50/70 px-3 py-1.5 rounded-xl border border-indigo-200">${t('carrier_backed')}</div>`:''}${tc}${ps==='Confirmado'?`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">${t('pay_confirmed')} ${o.paymentVerifiedAt?`(${esc(o.paymentVerifiedAt)})`:''}</div>`:(ps==='Contra Entrega'?`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">${t('pay_cod_note',{amt:formatCOP(o.totalCop)})}</div>`:(ps==='Abonado'?`<div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-violet-900 font-bold">🗓️ Saldo: ${formatCOP(o.balanceCop||0)}</div>`:`<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><div class="font-extrabold text-amber-950">${ps==='Rechazado'?t('pay_rejected'):t('pay_pending')}</div><div class="text-[11px] bg-white p-2 rounded-xl border border-amber-200"><b>${t('pay_accounts_lbl')}</b> ${esc(acc)}</div>${o.paymentProof?.text?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}<div class="flex gap-2"><input id="trackProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${esc(o.paymentRef)}','trackProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold">${t('pay_btn_confirm')}</button></div></div>`))}<div class="grid sm:grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1"><div class="font-extrabold">${dl}</div>${ds?`<div class="text-stone-600 text-[11px]">${ds}</div>`:''}</div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-col justify-center">${o.trackingGuide?`<div class="font-bold accent-text">${esc(o.carrier)} • <span class="code-font">${esc(o.trackingGuide)}</span></div>`:`<div class="font-bold text-stone-700">${esc(o.status)}</div>`}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">${(o.items||[]).map(i=>`<div class="flex justify-between"><span>• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div><div class="flex flex-wrap justify-between items-center gap-2">${hasOpenTicket?`<span class="px-3 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 font-bold text-xs">🔄 ${esc(lt.ticketId)} (${esc(lt.status)})</span>`:`<button onclick="openExchangeModal('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl ${o.status==='Entregado'?'bg-white hover:bg-violet-50 border-violet-300 text-violet-900':'bg-stone-100 border-stone-200 text-stone-500'} border font-bold text-xs"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>`}${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}</div></div>`;
       }
       async function lookupOrderByRef(forced) {
         db=loadDB(); let q=(forced!==undefined?forced:(document.getElementById('orderSearchRef')?.value||'')).trim().toUpperCase(), box=document.getElementById('orderLookupResult');
         if(!q){renderEmptyOrderLookupPrompt();return;}
-        // Si ingresa un ORD-... y está en historial o localStorage, convertirlo automáticamente a su REF-PAY
         if (/^(ORD|POS|SEP)-/.test(q)) {
           const hit = (session.recentOrders||[]).find(x => x.orderId?.toUpperCase() === q) || db.orders.find(x => x.orderId?.toUpperCase() === q);
           if (hit?.paymentRef) {
@@ -1745,11 +1895,11 @@
             document.getElementById('orderSearchRef').value = q;
           } else {
             window.__currentlyViewedRef = null;
-            box.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1"><b>ℹ️ Ingresaste el número de orden (${esc(q)})</b><div>Por seguridad, consulta con tu código de pago <b class="code-font">REF-PAY-XXXXXX</b> (lo encuentras arriba de tu recibo o en tu mensaje de WhatsApp).</div></div>`;
+            box.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1"><b>${t('ord_instead_refpay_t',{ord:esc(q)})}</b><div>${t('ord_instead_refpay_d')}</div></div>`;
             return;
           }
         }
-        if(!/^REF-PAY-\d{4,10}$/.test(q)){window.__currentlyViewedRef=null;box.innerHTML=`<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">Usa el formato REF-PAY-XXXXXX</div>`;return;}
+        if(!/^REF-PAY-\d{4,10}$/.test(q)){window.__currentlyViewedRef=null;box.innerHTML=`<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">REF-PAY-XXXXXX</div>`;return;}
         box.innerHTML=`<div class="p-6 text-center text-xs text-stone-500">...</div>`;
         let f=null; if(window.CloudSync?.fetchOrderTrack){try{f=await window.CloudSync.fetchOrderTrack(q);}catch(e){}} if(!f) f=db.orders.find(o=>(o.paymentRef||'').toUpperCase()===q)||null;
         if(!f){window.__currentlyViewedRef=null;window.__lastTrackedOrder=null;box.innerHTML=`<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">${t('no_results')}: <b>${esc(q)}</b></div>`;renderOrderHistoryAccordion();return;}
@@ -1760,7 +1910,7 @@
         o.status='Cancelado'; saveDB();
         try{ await window.CloudSync?.cancelPendingOrderCustomer(o.orderId,o.paymentRef); }catch(e){}
         lookupOrderByRef(o.paymentRef);
-        showToast(o.creditCode?'Pedido cancelado. Escríbenos por WhatsApp si deseas reactivar tu bono.':'Pedido cancelado.','info');
+        showToast(o.creditCode?'Pedido cancelado. Escríbenos por WhatsApp para reactivar tu bono.':'Pedido cancelado.','info');
       }
 
       // SUGGESTIONS
@@ -1769,7 +1919,7 @@
       function renderCommunityTrendingList() { document.getElementById('communityTrendingList').innerHTML=(db.demandTrends||[]).filter(t=>t.status!=='Publicado').slice(0,3).map(tr=>`<div class="p-2.5 rounded-xl bg-stone-50 border flex items-center justify-between text-xs"><div><b>${esc(tr.title)}</b><div class="text-[11px] text-stone-500">${esc(tr.platform)}</div></div><button onclick="quickVoteTrend('${tr.id}')" class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text border accent-border font-bold text-[11px]">+1</button></div>`).join(''); }
       async function quickVoteTrend(id) { db=loadDB(); const tr=db.demandTrends.find(x=>x.id===id); if(tr){tr.explicitVotes=(tr.explicitVotes||0)+1;saveDB();await window.CloudSync?.pushTrendAndLead(tr,null).catch(()=>{});renderCommunityTrendingList();showToast('+1','info');} }
       async function submitConsumerSuggestion() {
-        const title=(document.getElementById('sugTitleInp').value||'').trim(); if(!title){showToast('Escribe qué buscas.','warn');return;}
+        const title=(document.getElementById('sugTitleInp').value||'').trim(); if(!title){showToast(t('ph_sug_item'),'warn');return;}
         db=loadDB(); const no=new Date(), now=formatNowStamp(no), nl={name:(document.getElementById('sugNameInp').value||'').trim()||'Cliente',contact:(document.getElementById('sugContactInp').value||'').trim(),budgetCop:parseInt(document.getElementById('sugBudgetInp').value,10)||0,note:(document.getElementById('sugNoteInp').value||'').trim(),date:now.slice(0,10)};
         const to={id:'trd-'+Date.now().toString(36),normKey:normText(title),title,platform:document.getElementById('sugPlatformInp').value,category:'ropa',explicitVotes:1,searchMisses:0,status:'Pendiente',linkedProductId:null,linkedPriceCop:0,createdAt:now,createdTs:no.getTime(),lastRequestedAt:now,leads:[nl]};
         db.demandTrends.push(to); saveDB(); await window.CloudSync?.pushTrendAndLead(to,nl).catch(()=>{}); closeSuggestionModal(); showToast('✓','success');
@@ -1778,10 +1928,10 @@
       // MULTI-LANGUAGE CONTEXT-AWARE AI ASSISTANT
       const SYNONYM_MAP={ ropa:['camisa','camiseta','polo','blusa','chaqueta','prenda','lino','algodon','ropa','shirt','jacket','tee'], calzado:['tenis','zapato','cuero','gamuza','bolso','tote','sneaker','shoe','bag','leather'], hogar:['taza','ceramica','gres','cafe','mesa','hogar','lampara','prensa','home','lamp'], belleza:['vela','aroma','soya','lavanda','facial','crema','skincare','candle','scent'], accesorios:['termo','botella','gafas','sol','regalo','grabado','gift','flask'] };
       const CHAT_PHRASES={
-        es:{ emptyBag:'Tu bolsa está vacía. Envío Gratis desde <b>{amt}</b>:', inBag:'🛍️ En tu bolsa:', freeOk:'<b>¡Envío Gratis desbloqueado!</b>', freeRem:'Faltan <b>{amt}</b> para Envío Gratis:', payTitle:'💳 <b>Formas de Pago:</b>', ret:'🔄 1er cambio gratis en Pereira/Dosquebradas (15 días). En nacional solo pagas el reenvío si es talla/gusto; si es defecto siempre gratis. Escribe tu <b>REF-PAY-XXXXXX</b>.', clubHas:'Tienes bono activo de <b>-{pct}%</b>.', clubSpins:'Tienes <b>{n} giro(s)</b>.', clubJoin:'Únete al <b>Club VIP</b> con Google o WhatsApp.', under:'💸 Opciones hasta <b>{amt}</b>:', gifts:'🎁 Empaque regalo (+{amt}). Sugeridos:', found:'✨ Opciones disponibles:', fallback:'No encontré "<i>{q}</i>", prueba estos favoritos:' },
-        en:{ emptyBag:'Bag empty. Free shipping over <b>{amt}</b>:', inBag:'🛍️ In your bag:', freeOk:'<b>Free Shipping!</b>', freeRem:'Add <b>{amt}</b> for Free Shipping:', payTitle:'💳 <b>Payments:</b>', ret:'🔄 Enter your <b>REF-PAY-XXXXXX</b> code for exchanges / warranty.', clubHas:'Active <b>-{pct}%</b> bonus.', clubSpins:'<b>{n} spin(s)</b> left.', clubJoin:'Join the <b>VIP Club</b>.', under:'💸 Under <b>{amt}</b>:', gifts:'🎁 Gift wrap (+{amt}). Picks:', found:'✨ Matches:', fallback:'No match for "<i>{q}</i>":' },
-        pt:{ emptyBag:'Sacola vazia. Frete grátis acima de <b>{amt}</b>:', inBag:'🛍️ Na sacola:', freeOk:'<b>Frete Grátis!</b>', freeRem:'Faltam <b>{amt}</b>:', payTitle:'💳 <b>Pagamento:</b>', ret:'🔄 Digite seu <b>REF-PAY-XXXXXX</b> para trocas.', clubHas:'Bônus <b>-{pct}%</b>.', clubSpins:'<b>{n} giro(s)</b>.', clubJoin:'Entre no <b>Clube VIP</b>.', under:'💸 Até <b>{amt}</b>:', gifts:'🎁 Presente (+{amt}).', found:'✨ Opções:', fallback:'Não achei "<i>{q}</i>":' },
-        fr:{ emptyBag:'Panier vide. Livraison offerte dès <b>{amt}</b> :', inBag:'🛍️ Panier :', freeOk:'<b>Livraison offerte !</b>', freeRem:'Plus que <b>{amt}</b> :', payTitle:'💳 <b>Paiement :</b>', ret:'🔄 Entrez votre <b>REF-PAY-XXXXXX</b>.', clubHas:'Bonus <b>-{pct}%</b>.', clubSpins:'<b>{n} tour(s)</b>.', clubJoin:'Rejoignez le <b>Club VIP</b>.', under:'💸 Moins de <b>{amt}</b> :', gifts:'🎁 Cadeau (+{amt}).', found:'✨ Dispos :', fallback:'Aucun résultat pour "<i>{q}</i>" :' }
+        es:{ emptyBag:'Tu bolsa está vacía. Envío Gratis desde <b>{amt}</b>:', inBag:'🛍️ En tu bolsa:', freeOk:'<b>¡Envío Gratis desbloqueado!</b>', freeRem:'Faltan <b>{amt}</b> para Envío Gratis:', payTitle:'💳 <b>Formas de Pago:</b>', ret:'🔄 1er cambio gratis en ciudad sede (15 días). En nacional solo pagas el reenvío si es talla/gusto; si es defecto siempre gratis. Escribe tu <b>REF-PAY-XXXXXX</b>.', clubHas:'Tienes bono activo de <b>-{pct}%</b>.', clubSpins:'Tienes <b>1 turno listo</b> en la ruleta.', clubJoin:'Únete al <b>Club VIP</b> con Google o WhatsApp.', under:'💸 Opciones hasta <b>{amt}</b>:', gifts:'🎁 Empaque regalo (+{amt}). Sugeridos:', found:'✨ Opciones disponibles:', fallback:'No encontré "<i>{q}</i>", prueba estos favoritos:' },
+        en:{ emptyBag:'Bag empty. Free shipping over <b>{amt}</b>:', inBag:'🛍️ In your bag:', freeOk:'<b>Free Shipping!</b>', freeRem:'Add <b>{amt}</b> for Free Shipping:', payTitle:'💳 <b>Payments:</b>', ret:'🔄 Enter your <b>REF-PAY-XXXXXX</b> code for exchanges / warranty.', clubHas:'Active <b>-{pct}%</b> bonus.', clubSpins:'<b>1 roulette turn</b> ready.', clubJoin:'Join the <b>VIP Club</b>.', under:'💸 Under <b>{amt}</b>:', gifts:'🎁 Gift wrap (+{amt}). Picks:', found:'✨ Matches:', fallback:'No match for "<i>{q}</i>":' },
+        pt:{ emptyBag:'Sacola vazia. Frete grátis acima de <b>{amt}</b>:', inBag:'🛍️ Na sacola:', freeOk:'<b>Frete Grátis!</b>', freeRem:'Faltam <b>{amt}</b>:', payTitle:'💳 <b>Pagamento:</b>', ret:'🔄 Digite seu <b>REF-PAY-XXXXXX</b> para trocas.', clubHas:'Bônus <b>-{pct}%</b>.', clubSpins:'<b>1 giro</b> disponível.', clubJoin:'Entre no <b>Clube VIP</b>.', under:'💸 Até <b>{amt}</b>:', gifts:'🎁 Presente (+{amt}).', found:'✨ Opções:', fallback:'Não achei "<i>{q}</i>":' },
+        fr:{ emptyBag:'Panier vide. Livraison offerte dès <b>{amt}</b> :', inBag:'🛍️ Panier :', freeOk:'<b>Livraison offerte !</b>', freeRem:'Plus que <b>{amt}</b> :', payTitle:'💳 <b>Paiement :</b>', ret:'🔄 Entrez votre <b>REF-PAY-XXXXXX</b>.', clubHas:'Bonus <b>-{pct}%</b>.', clubSpins:'<b>1 tour</b> disponible.', clubJoin:'Rejoignez le <b>Club VIP</b>.', under:'💸 Moins de <b>{amt}</b> :', gifts:'🎁 Cadeau (+{amt}).', found:'✨ Dispos :', fallback:'Aucun résultat pour "<i>{q}</i>" :' }
       };
       function tokenize(s) { const st=new Set(['el','la','los','las','un','una','de','del','en','y','o','para','por','con','que','me','mi','es','hay','tiene','quiero','busco','hola']); return normText(s).split(' ').filter(w=>w.length>=2&&!st.has(w)).map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w); }
       function getLiveStoreContext() { const sp=db.storeProfile, c=db.pricingCfg, u=currentUser(), fin=computeCart(), ap=db.products.filter(p=>p.active!==false); return { sp, c, u, fin, activeProds:ap, focusedProd:ap.find(p=>p.id===(activeQvId||lastBotProductId))||null, freeRem:Math.max(0,fin.freeTop-fin.subtotal) }; }
@@ -1791,14 +1941,14 @@
       function buildGreetingMsg() { const ctx=getLiveStoreContext(); return `¡Hola${ctx.u?` <b>${esc(ctx.u.name.split(' ')[0])}</b>`:''}! Soy <b>Sofía</b> de <b>${esc(ctx.sp.storeName)}</b> ✨. ${ctx.fin.items.length?`Llevas ${ctx.fin.items.reduce((a,i)=>a+i.qty,0)} artículo(s).`:t('hero_sub').split('.')[0]+'.'}`; }
       async function localSmartReply(rawTxt) {
         const ctx=getLiveStoreContext(), cp=CHAT_PHRASES[session.lang]||CHAT_PHRASES.es, low=normText(rawTxt), rm=rawTxt.toUpperCase().match(/(REF-PAY-\d{4,10}|ORD-\d{8}-\d{2,5})/);
-        if(rm){ switchChatAgent('support',true); const c=rm[1]; let o=null; if(/^REF-PAY-/.test(c)&&window.CloudSync?.fetchOrderTrack)try{o=await window.CloudSync.fetchOrderTrack(c);}catch(e){} if(!o)o=db.orders.find(x=>(x.paymentRef||'').toUpperCase()===c||(x.orderId||'').toUpperCase()===c); if(!o)return`${t('no_results')}: <b>${esc(c)}</b>.`; window.__lastTrackedOrder=o; if(/(cambio|talla|garantia|devolu|reembols|bono|exchange|troca|retour)/.test(low))return`🔄 Para gestionar <b>${esc(o.paymentRef)}</b>:<div class="pt-1.5"><button type="button" onclick="toggleHumanChat(false);openExchangeModal('${esc(o.paymentRef)}')" class="w-full py-2 px-3 rounded-xl accent-bg text-white font-bold text-xs">${t('req_change')}</button></div>`; return`📦 <b>${esc(o.orderId)}</b> (${esc(o.paymentRef)})<br>• ${esc(o.status)} • ${esc(o.paymentStatus||'Por Verificar')}${o.trackingGuide?`<br>• ${esc(o.carrier)}: <b class="code-font">${esc(o.trackingGuide)}</b>`:''}`; }
+        if(rm){ switchChatAgent('support',true); const c=rm[1]; let o=null; if(/^REF-PAY-/.test(c)&&window.CloudSync?.fetchOrderTrack)try{o=await window.CloudSync.fetchOrderTrack(c);}catch(e){} if(!o)o=db.orders.find(x=>(x.paymentRef||'').toUpperCase()===c||(x.orderId||'').toUpperCase()===c); if(!o)return`${t('no_results')}: <b>${esc(c)}</b>.`; window.__lastTrackedOrder=o; if(/(cambio|talla|garantia|devolu|reembols|bono|exchange|troca|retour)/.test(low))return`🔄 <b>${esc(o.paymentRef)}</b>:<div class="pt-1.5"><button type="button" onclick="toggleHumanChat(false);openExchangeModal('${esc(o.paymentRef)}')" class="w-full py-2 px-3 rounded-xl accent-bg text-white font-bold text-xs">${t('req_change')}</button></div>`; return`📦 <b>${esc(o.orderId)}</b> (${esc(o.paymentRef)})<br>• ${esc(o.status)} • ${esc(o.paymentStatus||'Por Verificar')}${o.trackingGuide?`<br>• ${esc(o.carrier)}: <b class="code-font">${esc(o.trackingGuide)}</b>`:''}`; }
         if(/(bolsa|carrito|envio gratis|bag|cart|sacola|panier)/.test(low)){ if(!ctx.fin.items.length)return cp.emptyBag.replace('{amt}',formatCOP(ctx.fin.freeTop))+renderBotProductCards(ctx.activeProds.slice(0,2)); const sum=ctx.fin.items.map(i=>`• ${i.qty}x ${esc(pLoc(i.product).name)}`).join('<br>'); return ctx.freeRem===0?`${cp.inBag}<br>${sum}<br>${cp.freeOk}`:`${cp.inBag}<br>${sum}<br>${cp.freeRem.replace('{amt}',formatCOP(ctx.freeRem))}`+renderBotProductCards(ctx.activeProds.slice(0,2)); }
         const matched=scoreProducts(rawTxt,ctx.activeProds);
         if(/^(hola|buenas|hi|hello|oi|ola|bonjour)\b/.test(low)&&low.length<28)return buildGreetingMsg();
         if(/(envio|domicilio|recog|direccion|tienda|horario|shipping|frete|livraison)/.test(low))return`🏬 <b>${esc(ctx.sp.storeName)}</b> (${esc(ctx.sp.cityBase)})<br>📍 ${esc(ctx.sp.physicalAddress)}<br>🕒 ${esc(ctx.sp.storeHours)}<br>🛵 ${formatCOP(ctx.c.shipLocalCop||7000)} • 🚚 ${formatCOP(ctx.c.shipNationalCop||13500)} • 🏝️ ${formatCOP(ctx.c.shipRemoteCop||19500)}`;
         if(/(pago|nequi|daviplata|bancolombia|contra entrega|payment|pagamento|paiement)/.test(low))return`${cp.payTitle}<br>• ${esc(cleanPaymentAccountsText(ctx.sp.paymentAccountsText,ctx.c.whatsappNumber))}`;
         if(/(cambio|devolucion|garantia|reembolso|bono|return|exchange|troca|retour)/.test(low)){switchChatAgent('support',true);return cp.ret;}
-        if(/(club|ruleta|descuento|promo)/.test(low))return`🎁 ${ctx.u?(ctx.u.activeDiscountPct>0?cp.clubHas.replace('{pct}',ctx.u.activeDiscountPct):cp.clubSpins.replace('{n}',ctx.u.spinsAvailable||0)):cp.clubJoin}`;
+        if(/(club|ruleta|descuento|promo)/.test(low))return`🎁 ${ctx.u?(ctx.u.activeDiscountPct>0?cp.clubHas.replace('{pct}',ctx.u.activeDiscountPct):((ctx.u.spinsAvailable||0)>0?cp.clubSpins:t('spins_left',{n:0}))):cp.clubJoin}`;
         const num=rawTxt.replace(/[.,]/g,'').match(/(\d{4,7})/); if(num||/(barato|economico|cheap)/.test(low)){const b=num?parseInt(num[1],10):110000; const f=ctx.activeProds.filter(p=>computePrice(p).unitSale<=b&&getProductTotalStock(p)>0); if(f.length)return cp.under.replace('{amt}',formatCOP(b))+renderBotProductCards(f);}
         if(/(regalo|personaliz|gift|presente|cadeau)/.test(low))return cp.gifts.replace('{amt}',formatCOP(ctx.c.giftWrapFeeCop||4000))+renderBotProductCards(ctx.activeProds.filter(p=>p.allowCustomText).slice(0,3));
         return matched.length?cp.found+renderBotProductCards(matched):cp.fallback.replace('{q}',esc(rawTxt))+renderBotProductCards(ctx.activeProds.slice(0,2));
@@ -1815,6 +1965,7 @@
 
       // INIT
       applyLanguageUI();
+      syncStoreQuickGuide();
       renderCategories();
       renderCatalog();
       renderUserWidgets();
@@ -1836,11 +1987,12 @@
 
       Object.assign(window, {
         switchView, changeLanguage, selectCategory, onSortChange, reportPaymentProof, scrollToCatalog, downloadOrderReceipt,
+        toggleStoreQuickGuide, dismissStoreQuickGuide,
         onConsumerSearchFocus, clearConsumerSearch, onConsumerSearchInput,
         pickCardSwatch, openProductQuickView, selectQvPrimary, selectQvSwatch, selectQvPhoto, toggleQvSizeChart, closeProductQuickView,
-        addToCart, changeCartQty, toggleCartCreditPanel, applyStoreCreditCode, removeStoreCredit,
-        toggleBundleAccordion, selectBundleCandidate, clearBundleTarget, toggleManualBundleInp, attachBundleByManualRef,
-        onCityInputChange, setShippingOption, toggleManualZoneRow, setManualShippingZone, setDeliveryMode,
+        addToCart, changeCartQty, clearWholeCart, toggleCartCreditPanel, applyStoreCreditCode, removeStoreCredit,
+        toggleBundleAccordion, selectBundleCandidate, clearBundleTarget, attachBundleByManualRef,
+        onCityInputChange, setShippingOption, toggleManualZoneRow, setManualShippingZone, setDeliveryMode, updateCartShippingAndTotalsOnly,
         toggleCartExtras, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder,
         closeOrderConfirmedModal, closeOrderConfirmedAndTrack, refreshModalLiveOrder, openExchangeFromModal,
         toggleOrderHistoryAccordion, onHistoryPeriodChange, openHistoryOrder,
