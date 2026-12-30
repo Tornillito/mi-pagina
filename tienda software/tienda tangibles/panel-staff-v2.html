@@ -1747,6 +1747,7 @@
       // ============================================================
       // SECTION 7: CONFIGURACIÓN UNIFICADA (ADMIN) + LIVE PREVIEW
       // ============================================================
+      let cfgHydratedOnce = false;
       function setCfgSubTab(t) { cfgSubTab = t; renderConfigSection(); }
       function pickThemeColor(k) { selectedThemeDraft = k; renderThemePickerButtons(); renderBrandLivePreview(); }
       function renderThemePickerButtons() { document.getElementById('themeColorPickerGrid').innerHTML=Object.entries(THEME_PALETTES).map(([k,p])=>`<button type="button" onclick="pickThemeColor('${k}')" class="p-2 rounded-xl border text-left flex items-center gap-2 ${selectedThemeDraft===k?'bg-stone-900 text-white border-stone-900':'bg-stone-50 text-stone-800 border-stone-200'}"><span class="w-4 h-4 rounded-full shrink-0 border" style="background:${p.hex}"></span><span class="font-bold text-[11px] leading-tight">${esc(p.name)}</span></button>`).join(''); }
@@ -1760,13 +1761,15 @@
       }
       function renderConfigSection() {
         if (!activeStaff || activeStaff.role !== 'ADMIN') return;
+        if (currentSection !== 'config') { cfgHydratedOnce = false; return; }
         const mk = (k, lbl) => `<button type="button" onclick="setCfgSubTab('${k}')" class="px-3.5 py-2 rounded-xl font-extrabold border ${cfgSubTab===k?'brand-bg text-white border-transparent shadow-xs':'bg-stone-50 text-stone-700 border-stone-200'}">${lbl}</button>`;
         document.getElementById('cfgSubTabs').innerHTML = mk('cfg_brand','🎨 Apariencia y Vitrina') + mk('cfg_ops','🚚 Sede, Envíos y Pagos') + mk('cfg_sys','🔐 Finanzas, Accesos y Sistema');
         document.getElementById('sub-cfg-brand').classList.toggle('hidden', cfgSubTab !== 'cfg_brand');
         document.getElementById('sub-cfg-ops').classList.toggle('hidden', cfgSubTab !== 'cfg_ops');
         document.getElementById('sub-cfg-sys').classList.toggle('hidden', cfgSubTab !== 'cfg_sys');
 
-        if (!document.getElementById('sec-config')?.contains(document.activeElement)) {
+        if (!cfgHydratedOnce) {
+          cfgHydratedOnce = true;
           const sp = db.storeProfile || DEFAULT_STORE_PROFILE, c = db.pricingCfg;
           selectedThemeDraft = sp.themeColor || 'mshop';
           document.getElementById('custStoreName').value = sp.storeName || '';
@@ -1835,6 +1838,7 @@
         c.whatsappWebhookUrl = (document.getElementById('cfgWaWebhook').value||'').trim();
         c.aiProxyUrl = (document.getElementById('cfgAiProxy').value||'').trim();
 
+        cfgHydratedOnce = false;
         saveDB();
         try {
           await window.CloudSync?.pushStoreProfile(sp, c.seasonMode);
