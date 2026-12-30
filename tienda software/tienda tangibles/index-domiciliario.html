@@ -395,18 +395,50 @@
         if (x.assignedCourierUser) return x.assignedCourierUser !== usr && x.assignedCourierUser !== uid;
         return false;
       }
+
+      // BUNDLE HELPERS
+      function hasActiveParentOrder(o) {
+        if (!o || !o.bundledWithOrderId) return false;
+        const p = db.orders.find(x => x.orderId === o.bundledWithOrderId);
+        return !!(p && p.status !== 'Cancelado' && p.status !== 'Devuelto' && p.status !== 'Entregado');
+      }
+      function getActiveBundledChildren(o) {
+        if (!o || !o.bundledRefs) return [];
+        return Object.values(o.bundledRefs).map(r => db.orders.find(x => x.orderId === r.orderId)).filter(c => c && c.status !== 'Cancelado' && c.status !== 'Devuelto');
+      }
+      function getBundleCodCashTotal(o) {
+        const list = [o, ...getActiveBundledChildren(o)];
+        return list.reduce((a, x) => a + (isCodOrder(x) ? (x.totalCop || 0) : 0), 0);
+      }
+      function getReadyToLeaveStatus(o) {
+        const payLock = !isCodOrder(o) && o.paymentStatus !== 'Confirmado';
+        if (payLock) return { ok: false, reason: '🔒 Esperando Pago' };
+        if (!o.packedReady) return { ok: false, reason: '🔒 Esperando Bolsa Lista' };
+        const kids = getActiveBundledChildren(o);
+        for (const c of kids) {
+          if (!isCodOrder(c) && c.paymentStatus !== 'Confirmado') return { ok: false, reason: `🔒 Anexo ${c.paymentRef} sin pago` };
+          if (!c.packedReady) return { ok: false, reason: `🔒 Anexo ${c.paymentRef} sin empacar` };
+        }
+        return { ok: true, reason: '' };
+      }
+
       async function claimOrderByCourier(oid) {
         if(!activeCourier)return;
         try {
-          const res=await window.CloudSync.claimOrderAtomic(oid, { uid:courierUid(), user:courierUser(), name:activeCourier.name });
+          const info = { uid:courierUid(), user:courierUser(), name:activeCourier.name };
+          const res=await window.CloudSync.claimOrderAtomic(oid, info);
           if(!res.ok){ showToast(`🔒 Ya lo tomó ${res.conflictName||'otro compañero'}`,'warn'); renderApp(); return; }
+          const kids = getActiveBundledChildren(res.order || db.orders.find(x=>x.orderId===oid));
+          for (const c of kids) await window.CloudSync.claimOrderAtomic(c.orderId, info).catch(()=>{});
           db=loadDB(); renderApp(); showToast(`¡Tomaste ${oid}!`,'success');
         } catch(err){ cloudErr(err,'No se pudo tomar el pedido'); }
       }
       async function releaseOrderByCourier(oid) {
         if(!activeCourier)return;
         try {
+          const ord = db.orders.find(x=>x.orderId===oid);
           await window.CloudSync.releaseOrderAtomic(oid, courierUid());
+          for (const c of getActiveBundledChildren(ord)) await window.CloudSync.releaseOrderAtomic(c.orderId, courierUid()).catch(()=>{});
           db=loadDB(); renderApp(); showToast(`Liberado ${oid}`,'info');
         } catch(err){ cloudErr(err,'Error liberando'); }
       }
@@ -417,6 +449,7 @@
         return sortOldestFirst(db.orders.filter(o =>
           (o.status==='Pendiente'||o.status==='En Preparación') &&
           o.deliveryType!=='pos' && o.deliveryType!=='pickup' &&
+          !hasActiveParentOrder(o) &&
           !o.inCourierTransitToCarrier && !o.carrierDroppedAt &&
           (sc==='mine' ? (o.assignedCourierUid===uid||o.assignedCourierUser===usr) :
            (sc==='local' ? (o.deliveryType||'local')==='local' :
@@ -426,6 +459,7 @@
       function getInRouteQueue() {
         return sortOldestFirst(db.orders.filter(o => {
           if (o.deliveryType==='pickup'||o.deliveryType==='pos') return false;
+          if (hasActiveParentOrder(o)) return false;
           if (isTakenByOtherCourier(o)) return false;
           if (o.carrierDroppedAt) return false;
           if (o.inCourierTransitToCarrier && isNationalLike(o) && o.status!=='Cancelado' && o.status!=='Devuelto') return true;
@@ -434,7 +468,7 @@
         }));
       }
       function getOthersInRouteQueue() {
-        return sortOldestFirst(db.orders.filter(o => !o.carrierDroppedAt && ((o.status==='Listo / Despachado'&&!isNationalLike(o)) || (o.inCourierTransitToCarrier&&isNationalLike(o))) && o.deliveryType!=='pickup' && o.deliveryType!=='pos' && isTakenByOtherCourier(o)));
+        return sortOldestFirst(db.orders.filter(o => !hasActiveParentOrder(o) && !o.carrierDroppedAt && ((o.status==='Listo / Despachado'&&!isNationalLike(o)) || (o.inCourierTransitToCarrier&&isNationalLike(o))) && o.deliveryType!=='pickup' && o.deliveryType!=='pos' && isTakenByOtherCourier(o)));
       }
       function getReturnPickupsQueue() {
         return sortOldestFirst((db.tickets||[]).filter(t => !['Cerrado','Resuelto','Rechazado','Recibido en Tienda - Por Revisar','Aprobado - Llevar a Tienda'].includes(t.status) && t.deliveryMode!=='pickup'));
@@ -443,18 +477,19 @@
       function switchTab(t) { currentTab=t; renderApp(); window.scrollTo(0,0); }
       function setStorePickupScope(sc) { storePickupScope=sc; renderApp(); }
       function clearMobileSearch() { document.getElementById('mobileSearchInp').value=''; renderActiveTab(); }
-      function isCodOrder(o) { return /contra\s*entrega/i.test(o.paymentMethod||''); }
+      function isCodOrder(o) { return /contra\s*entrega/i.test(o?.paymentMethod||''); }
       function buildMapsUrl(a,c) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a||''}, ${c||db.storeProfile.cityBase||'Colombia'}`.trim())}`; }
       function buildPhoneTel(c) { const d=String(c||'').replace(/\D/g,''); return d.length>=7?`tel:${d.startsWith('57')?'+'+d:d}`:null; }
       function buildWaUrl(c,m) { const d=String(c||'').replace(/\D/g,''); return d.length>=10?`https://wa.me/${d.startsWith('57')?d:'57'+d}?text=${encodeURIComponent(m)}`:null; }
 
       function renderBundleBadge(o) {
-        const kids = o.bundledRefs ? Object.values(o.bundledRefs) : [];
+        const kids = getActiveBundledChildren(o);
         let html = '';
         if (o.bundledWithOrderId) html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px]">🔗 ANEXO: Va junto con <span class="code-font">${esc(o.bundledWithOrderId)}</span> (${esc(o.bundledWithRef||'')})</div>`;
         if (kids.length) {
-          const pend = kids.map(k => db.orders.find(x => x.orderId === k.orderId)).filter(c => c && c.status!=='Cancelado' && (!isCodOrder(c) && c.paymentStatus!=='Confirmado'));
-          html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px]">📦 PAQUETE CON ${kids.length} ANEXO(S): ${kids.map(k=>esc(k.paymentRef)).join(', ')}${pend.length?`<div class="text-rose-700 mt-0.5">⚠️ ${pend.length} anexo aún espera confirmación de pago en tienda</div>`:''}</div>`;
+          const pendPay = kids.filter(c => !isCodOrder(c) && c.paymentStatus!=='Confirmado').length;
+          const pendPack = kids.filter(c => !c.packedReady).length;
+          html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px] space-y-1"><div>📦 PAQUETE CON ${kids.length} ANEXO(S): ${kids.map(k=>esc(k.paymentRef)).join(', ')}</div>${kids.map(c=>`<div class="text-[10px] font-semibold text-violet-900">• ${esc(c.orderId)}: ${(c.items||[]).map(i=>`${i.qty}x ${esc(i.name)}`).join(', ')} (${isCodOrder(c)?`COD ${formatCOP(c.totalCop)}`:(c.paymentStatus==='Confirmado'?'✅ Pagado':'⏳ Sin pago')})</div>`).join('')}${pendPay||pendPack?`<div class="text-rose-700">⚠️ ${pendPay?`${pendPay} anexo sin pago`:''}${pendPay&&pendPack?' • ':''}${pendPack?`${pendPack} anexo aún alistando`:''}</div>`:''}</div>`;
         }
         return html;
       }
@@ -481,21 +516,27 @@
         else renderWalletTab(q);
       }
 
-      // TAB 1: RECOGER EN TIENDA
+      // TAB 1: RECOGER EN TIENDA (BLOQUEO ESTRICTO HASTA BOLSA LISTA)
       function toggleCourierCheckItem(oid, idx) { const o=db.orders.find(x=>x.orderId===oid); if(!o||!o.items?.[idx]||isTakenByOtherCourier(o))return; o.items[idx].picked=!o.items[idx].picked; if(o.status==='Pendiente'){o.status='En Preparación';o.handledBy=activeCourier.name;} saveOrderFast(o); renderApp(); }
       function markOrderPickedUpFromStore(oid) {
         db=loadDB(); const o=db.orders.find(x=>x.orderId===oid); if(!o||!activeCourier)return;
         if(isTakenByOtherCourier(o)){showToast(`🔒 Ya lo tomó ${o.assignedCourierName||'otro'}`,'warn');renderApp();return;}
-        if(!isCodOrder(o)&&o.paymentStatus!=='Confirmado'){showToast('🔒 Pago anticipado sin confirmar en tienda.','warn');return;}
-        const stamp=formatNowStamp(); (o.items||[]).forEach(i=>i.picked=true);
-        o.assignedCourierUid=courierUid(); o.assignedCourierUser=courierUser(); o.assignedCourierName=activeCourier.name; o.assignedAt=o.assignedAt||stamp; o.handledBy=activeCourier.name; o.pickedUpFromStoreAt=stamp;
-        if (isNationalLike(o)) {
-          o.status='En Preparación'; o.inCourierTransitToCarrier=true;
-          saveOrderFast(o); currentTab='in_route'; renderApp(); window.scrollTo(0,0); showToast(`📦 ${o.orderId} rumbo a transportadora.`,'info');
-        } else {
-          o.carrier=o.carrier||'Domiciliario Propio Tienda'; o.trackingGuide=o.trackingGuide||`DOMI-${Math.floor(100000+Math.random()*899999)}`; o.status='Listo / Despachado';
-          saveOrderFast(o); currentTab='in_route'; renderApp(); window.scrollTo(0,0); showToast(`¡${o.orderId} en tu ruta!`,'success');
-        }
+        const gate = getReadyToLeaveStatus(o);
+        if (!gate.ok) { showToast(gate.reason + ' — Debe marcarse "Bolsa Lista" en tienda.', 'warn'); renderApp(); return; }
+
+        const stamp=formatNowStamp(), kids=getActiveBundledChildren(o), all=[o, ...kids];
+        const isNat = isNationalLike(o);
+        const guide = isNat ? (o.trackingGuide||'') : (o.trackingGuide||`DOMI-${Math.floor(100000+Math.random()*899999)}`);
+        all.forEach(item => {
+          (item.items||[]).forEach(i=>i.picked=true);
+          item.assignedCourierUid=courierUid(); item.assignedCourierUser=courierUser(); item.assignedCourierName=activeCourier.name;
+          item.assignedAt=item.assignedAt||stamp; item.handledBy=activeCourier.name; item.pickedUpFromStoreAt=stamp;
+          if (isNat) { item.status='En Preparación'; item.inCourierTransitToCarrier=true; }
+          else { item.carrier=item.carrier||'Domiciliario Propio Tienda'; item.trackingGuide=guide; item.status='Listo / Despachado'; }
+          saveOrderFast(item);
+        });
+        currentTab='in_route'; renderApp(); window.scrollTo(0,0);
+        showToast(isNat?`📦 ${o.orderId} rumbo a transportadora.`:`¡${o.orderId} en tu ruta!`, isNat?'info':'success');
       }
       function renderStorePickupTab(q) {
         const sp=db.storeProfile, mk=(k,l,c)=>`<button onclick="setStorePickupScope('${k}')" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${storePickupScope===k?'brand-bg text-white border-transparent':'bg-white text-stone-700 border-stone-200'}">${l} (${c})</button>`;
@@ -505,35 +546,36 @@
         if(!list.length){box.innerHTML=`<div class="p-6 rounded-3xl bg-white border text-center text-xs text-stone-500">Sin bolsas pendientes aquí.</div>`;return;}
         const uid=courierUid(), usr=courierUser();
         box.innerHTML=list.map(o=>{
-          const cod=isCodOrder(o), other=isTakenByOtherCourier(o), mine=o.assignedCourierUid===uid||(!o.assignedCourierUid&&o.assignedCourierUser===usr), payLock=!cod&&o.paymentStatus!=='Confirmado', isNat=isNationalLike(o);
+          const codTotal=getBundleCodCashTotal(o), other=isTakenByOtherCourier(o), mine=o.assignedCourierUid===uid||(!o.assignedCourierUid&&o.assignedCourierUser===usr), isNat=isNationalLike(o);
+          const gate=getReadyToLeaveStatus(o);
           return `<div class="p-3.5 rounded-3xl border shadow-sm space-y-2.5 text-xs ${other?'bg-stone-100 border-stone-300 opacity-85':(mine?'bg-white border-2 border-violet-600':'bg-white border-stone-200')}">
-            <div class="flex justify-between items-center pb-2 border-b"><div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] ${other?'bg-stone-700 text-white':(mine?'brand-bg text-white':'bg-emerald-600 text-white')}">${other?`🔒 ${esc((o.assignedCourierName||'').split('(')[0])}`:(mine?'🔵 Tomado por TI':'🟢 Libre')}</span>${o.packedReady?`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">📦 Bolsa Lista</span>`:`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">⏳ Alistando</span>`}</div><span class="code-font font-bold text-stone-500">🕒 ${esc(o.createdAt)}</span></div>
+            <div class="flex justify-between items-center pb-2 border-b"><div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-lg font-extrabold text-[11px] ${other?'bg-stone-700 text-white':(mine?'brand-bg text-white':'bg-emerald-600 text-white')}">${other?`🔒 ${esc((o.assignedCourierName||'').split('(')[0])}`:(mine?'🔵 Tomado por TI':'🟢 Libre')}</span>${o.packedReady?`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">📦 Bolsa Lista</span>`:`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">⏳ Bodega Alistando</span>`}</div><span class="code-font font-bold text-stone-500">🕒 ${esc(o.createdAt)}</span></div>
             ${renderBundleBadge(o)}
-            <div class="flex justify-between gap-2"><div class="min-w-0"><div class="code-font font-extrabold text-sm">${esc(o.orderId)} ${isNat?'<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px]">🚚 Transportadora</span>':''}</div><div class="text-[11px] text-stone-600">${esc(o.shippingCity)} • <b>${esc(o.shippingAddress)}</b></div></div><span class="px-2 py-1 rounded-xl font-extrabold text-[10px] h-fit ${cod?'bg-amber-100 text-amber-950':(!payLock?'bg-emerald-50 text-emerald-800':'bg-rose-50 text-rose-800')}">${cod?(isNat?'COD Nacional':`Cobrar ${formatCOP(o.totalCop)}`):(!payLock?'✅ Pagado':'🔒 Sin pago')}</span></div>
+            <div class="flex justify-between gap-2"><div class="min-w-0"><div class="code-font font-extrabold text-sm">${esc(o.orderId)} ${isNat?'<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px]">🚚 Transportadora</span>':''}</div><div class="text-[11px] text-stone-600">${esc(o.shippingCity)} • <b>${esc(o.shippingAddress)}</b></div></div><span class="px-2 py-1 rounded-xl font-extrabold text-[10px] h-fit ${codTotal>0?'bg-amber-100 text-amber-950':(gate.ok?'bg-emerald-50 text-emerald-800':'bg-rose-50 text-rose-800')}">${codTotal>0?(isNat?'COD Nacional':`Cobrar ${formatCOP(codTotal)}`):(gate.ok?'✅ Listo':'🔒 En espera')}</span></div>
             <div class="space-y-1 bg-stone-50 p-2.5 rounded-2xl border">${(o.items||[]).map((it,i)=>`<div onclick="toggleCourierCheckItem('${o.orderId}',${i})" class="cursor-pointer p-2 rounded-xl border flex gap-2 ${it.picked?'bg-emerald-50 border-emerald-300':'bg-white border-stone-200'}"><span class="font-bold">${it.picked?'✓':'○'}</span><div class="min-w-0"><b>${it.qty}x ${esc(it.name)}</b><div class="text-[11px] text-stone-500">${esc(it.variant||'')} ${it.shelf?`• 📍${esc(it.shelf)}`:''}</div></div></div>`).join('')}</div>
-            <div class="flex flex-wrap gap-2">${other?`<div class="w-full py-2.5 rounded-2xl bg-stone-200 text-center font-bold">🔒 Asignado a ${esc(o.assignedCourierName||'otro')}</div>`:(!mine?`<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl bg-stone-900 text-white font-extrabold">✋ Tomar</button>`:`<button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn py-3 px-3 rounded-2xl bg-stone-100 border font-extrabold">↩️ Soltar</button>`)}${!other?(payLock?`<button disabled class="flex-1 py-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold">🔒 Esperando Pago</button>`:`<button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl ${isNat?'bg-indigo-700':'brand-bg'} text-white font-extrabold">${isNat?'Llevar a Oficina':'Recogido • Salir'}</button>`):''}</div>
+            <div class="flex flex-wrap gap-2">${other?`<div class="w-full py-2.5 rounded-2xl bg-stone-200 text-center font-bold">🔒 Asignado a ${esc(o.assignedCourierName||'otro')}</div>`:(!mine?`<button onclick="claimOrderByCourier('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl bg-stone-900 text-white font-extrabold">✋ Tomar</button>`:`<button onclick="releaseOrderByCourier('${o.orderId}')" class="touch-btn py-3 px-3 rounded-2xl bg-stone-100 border font-extrabold">↩️ Soltar</button>`)}${!other?(!gate.ok?`<button disabled class="flex-1 py-3 rounded-2xl bg-stone-200 text-stone-500 font-extrabold cursor-not-allowed">${esc(gate.reason)}</button>`:`<button onclick="markOrderPickedUpFromStore('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl ${isNat?'bg-indigo-700':'brand-bg'} text-white font-extrabold">${isNat?'Llevar a Oficina':'Recogido • Salir'}</button>`):''}</div>
           </div>`;
         }).join('');
       }
 
-      // TAB 2: EN RUTA (LOCAL DELIVERY + NATIONAL CARRIER DROP-OFF)
+      // TAB 2: EN RUTA
       function renderInRouteTab(q) {
         const list=getInRouteQueue().filter(o=>!q||`${o.orderId} ${o.paymentRef} ${o.customerName} ${o.shippingAddress} ${o.bundledWithRef||''}`.toLowerCase().includes(q)), box=document.getElementById('inRouteList'), sp=db.storeProfile;
         if(!list.length){box.innerHTML=`<div class="p-6 rounded-3xl bg-white border text-center space-y-2 text-xs"><div class="font-extrabold text-sm">No llevas paquetes activos en ruta</div><button onclick="switchTab('pickup_store')" class="px-4 py-2 rounded-xl bg-stone-900 text-white font-bold">Ver Paquetes</button></div>`;}
         else box.innerHTML=list.map((o,idx)=>{
-          const isNat=isNationalLike(o), cod=isCodOrder(o), tel=buildPhoneTel(o.customerContact), wa=buildWaUrl(o.customerContact,`¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*, voy hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*.`);
+          const isNat=isNationalLike(o), codTotal=getBundleCodCashTotal(o), tel=buildPhoneTel(o.customerContact), wa=buildWaUrl(o.customerContact,`¡Hola ${o.customerName}! Soy ${activeCourier.name.split('(')[0].trim()} de *${sp.storeName}*, voy hacia *${o.shippingAddress}* con tu pedido *${o.orderId}*.`);
           if (isNat) {
             return `<div class="rounded-3xl bg-white border-2 border-indigo-500 shadow-sm text-xs">
               <div class="rounded-t-[22px] px-3.5 py-2.5 flex justify-between items-center bg-indigo-700 text-white"><span class="font-extrabold">📦 RADICAR EN TRANSPORTADORA</span><span class="px-2 py-0.5 rounded bg-black/20 text-[10px] font-bold">#${idx+1}</span></div>
               <div class="p-3.5 space-y-3">
                 ${renderBundleBadge(o)}
-                <div><div class="code-font text-[11px] text-stone-500">${esc(o.orderId)} • ${esc(o.paymentRef)}</div><div class="text-base font-extrabold text-stone-900">Destino: ${esc(o.shippingCity)}</div><div class="text-stone-700">Para: <b>${esc(o.customerName)}</b> • ${cod?'💵 Envío COD Nacional':'✅ Ya Pagado'}</div></div>
+                <div><div class="code-font text-[11px] text-stone-500">${esc(o.orderId)} • ${esc(o.paymentRef)}</div><div class="text-base font-extrabold text-stone-900">Destino: ${esc(o.shippingCity)}</div><div class="text-stone-700">Para: <b>${esc(o.customerName)}</b> • ${codTotal>0?'💵 Envío COD Nacional':'✅ Ya Pagado'}</div></div>
                 <div class="flex gap-2"><button onclick="openIncidentSheet('${o.orderId}')" class="touch-btn flex-1 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 font-extrabold">Novedad</button><button onclick="openCarrierDropSheet('${o.orderId}')" class="touch-btn flex-[2] py-3 rounded-2xl bg-indigo-700 text-white font-extrabold text-sm shadow-md"><i class="fa-solid fa-receipt mr-1"></i> Radicar y Foto Tirilla</button></div>
               </div>
             </div>`;
           }
           return `<div class="rounded-3xl bg-white border-2 ${idx===0?'border-violet-600 shadow-md':'border-stone-200'} text-xs">
-            <div class="rounded-t-[22px] px-3.5 py-2.5 flex justify-between items-center ${cod?'bg-amber-400 text-stone-950':'bg-emerald-600 text-white'}"><span class="font-extrabold">${cod?`COBRAR: ${formatCOP(o.totalCop)}`:'YA PAGADO ($0)'}</span><span class="px-2 py-0.5 rounded bg-black/15 text-[10px] font-bold">#${idx+1}</span></div>
+            <div class="rounded-t-[22px] px-3.5 py-2.5 flex justify-between items-center ${codTotal>0?'bg-amber-400 text-stone-950':'bg-emerald-600 text-white'}"><span class="font-extrabold">${codTotal>0?`COBRAR: ${formatCOP(codTotal)}`:'YA PAGADO ($0)'}</span><span class="px-2 py-0.5 rounded bg-black/15 text-[10px] font-bold">#${idx+1}</span></div>
             <div class="p-3.5 space-y-3">
               ${renderBundleBadge(o)}
               ${!o.assignedCourierUid&&!o.assignedCourierUser?`<button onclick="claimOrderByCourier('${o.orderId}')" class="w-full py-2 rounded-xl bg-amber-50 border border-amber-300 font-extrabold text-amber-950">✋ Toca para Tomarlo</button>`:''}
@@ -547,19 +589,21 @@
         if(others.length) box.innerHTML+=`<div class="p-3 rounded-3xl bg-stone-100 border space-y-2 text-xs"><div class="font-extrabold text-stone-700">👥 Con otros compañeros (${others.length})</div>${others.map(o=>`<div class="p-2 rounded-xl bg-white border flex justify-between"><b>${esc(o.orderId)}</b><span class="brand-text font-bold">🛵 ${esc((o.assignedCourierName||'').split('(')[0])}</span></div>`).join('')}</div>`;
       }
 
-      // DOOR DELIVERY SHEET
+      // DOOR DELIVERY SHEET (SUPPORTS BUNDLED ORDERS)
       function openDeliverSheet(oid) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o)return;
         activeDeliverOrderId=oid; selectedRecipientRole='Cliente Titular'; selectedCodCollectionMode='Efectivo Recibido'; deliveryPhotoOpt=null;
-        document.getElementById('delSheetNoteInp').value=''; document.getElementById('delQrRefInp').value=''; document.getElementById('delSheetOrderTitle').textContent=`${o.orderId} • ${o.customerName}`;
+        document.getElementById('delSheetNoteInp').value=''; document.getElementById('delQrRefInp').value='';
+        const kids=getActiveBundledChildren(o);
+        document.getElementById('delSheetOrderTitle').textContent=`${o.orderId}${kids.length?` + ${kids.length} anexo(s)`:''} • ${o.customerName}`;
         document.getElementById('delPhotoPreviewWrap').classList.add('hidden'); document.getElementById('delPhotoPreviewImg').src='';
         document.getElementById('delPhotoBadge').textContent='Pendiente'; document.getElementById('delPhotoBadge').className='px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold';
         document.getElementById('btnTakeDelPhoto').classList.remove('hidden');
         renderDeliverSheetOptions(o); document.getElementById('deliverSheetModal').classList.remove('hidden');
       }
       function renderDeliverSheetOptions(o) {
-        const cod=isCodOrder(o), cb=document.getElementById('delSheetCodBox'), qrBox=document.getElementById('delQrRefBox');
-        if(cod){ cb.className='p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2'; cb.innerHTML=`<div class="flex justify-between font-extrabold"><span>💵 Contra Entrega:</span><span class="code-font">${formatCOP(o.totalCop)}</span></div><div class="grid grid-cols-2 gap-2 text-xs">${['Efectivo Recibido','Transferencia QR a Tienda'].map(m=>`<button type="button" onclick="selectCodMode('${m}')" class="py-2 rounded-xl font-extrabold border ${selectedCodCollectionMode===m?'bg-stone-900 text-white':'bg-white border-amber-300'}">${m==='Efectivo Recibido'?'💵 Efectivo':'📱 QR'}</button>`).join('')}</div>`; qrBox.classList.toggle('hidden',selectedCodCollectionMode!=='Transferencia QR a Tienda'); }
+        const codTotal=getBundleCodCashTotal(o), cb=document.getElementById('delSheetCodBox'), qrBox=document.getElementById('delQrRefBox');
+        if(codTotal>0){ cb.className='p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 space-y-2'; cb.innerHTML=`<div class="flex justify-between font-extrabold"><span>💵 Contra Entrega Total:</span><span class="code-font">${formatCOP(codTotal)}</span></div><div class="grid grid-cols-2 gap-2 text-xs">${['Efectivo Recibido','Transferencia QR a Tienda'].map(m=>`<button type="button" onclick="selectCodMode('${m}')" class="py-2 rounded-xl font-extrabold border ${selectedCodCollectionMode===m?'bg-stone-900 text-white':'bg-white border-amber-300'}">${m==='Efectivo Recibido'?'💵 Efectivo':'📱 QR'}</button>`).join('')}</div>`; qrBox.classList.toggle('hidden',selectedCodCollectionMode!=='Transferencia QR a Tienda'); }
         else { cb.className='p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold flex justify-between'; cb.innerHTML=`<span>✅ Ya pagado</span><span>$0 por cobrar</span>`; qrBox.classList.add('hidden'); }
         document.getElementById('recipientRolePills').innerHTML=[{id:'Cliente Titular',lbl:'Cliente'},{id:'Portería / Recepción',lbl:'Portería'},{id:'Familiar / Autorizado',lbl:'Familiar'}].map(r=>`<button type="button" onclick="selectRecipientRole('${r.id}')" class="py-2.5 rounded-2xl border font-extrabold ${selectedRecipientRole===r.id?'brand-bg text-white border-transparent':'bg-stone-50 text-stone-700'}">${r.lbl}</button>`).join('');
       }
@@ -578,29 +622,27 @@
         try {
           const now=new Date(), stamp=formatNowStamp(now), exp=now.getTime()+30*DAY_MS, photoKey=`delivery_${o.orderId}`;
           await window.CloudSync.uploadEvidencePhoto({ photoKey, kind:'delivery', refId:o.orderId, orderId:o.orderId, paymentRef:o.paymentRef||'', label:`Entrega ${o.orderId} • ${o.customerName}`, dataUrl:deliveryPhotoOpt.dataUrl, mime:deliveryPhotoOpt.mime, bytes:deliveryPhotoOpt.bytes, width:deliveryPhotoOpt.width, height:deliveryPhotoOpt.height, expiresAt:exp, uploadedByName:activeCourier.name });
-          o.deliveryPhotoKey=photoKey; o.deliveryPhotoUploadedAt=stamp; o.deliveryPhotoExpiresAt=exp;
-          const cod=isCodOrder(o), isCashCod=cod&&selectedCodCollectionMode==='Efectivo Recibido', isQrCod=cod&&selectedCodCollectionMode==='Transferencia QR a Tienda';
-          const qrRef=(document.getElementById('delQrRefInp')?.value||'').trim(), note=(document.getElementById('delSheetNoteInp').value||'').trim();
-          o.status='Entregado'; o.handledBy=activeCourier.name; o.assignedCourierUid=o.assignedCourierUid||courierUid(); o.assignedCourierUser=o.assignedCourierUser||courierUser(); o.assignedCourierName=o.assignedCourierName||activeCourier.name;
-          o.deliveredAt=stamp; o.deliveredBy=activeCourier.name; o.deliveredByUid=courierUid(); o.deliveredByUser=courierUser(); o.receivedByRole=selectedRecipientRole;
-          delete o.activeIncident;
-          if (isQrCod) {
-            o.paymentStatus='Por Verificar (QR Puerta)'; o.codCashInPocketCop=0;
-            if (qrRef) o.paymentProof={ text:`QR Puerta: ${qrRef}`, reportedAt:stamp };
-          } else {
-            o.paymentStatus='Confirmado'; o.paymentVerifiedBy=activeCourier.name; o.paymentVerifiedAt=stamp;
-            o.codCashInPocketCop=isCashCod?o.totalCop:0; if(isCashCod){ o.codSettledToStore=false; o.codSettlementStatus='Pendiente'; }
-          }
-          o.notes=`${o.notes?o.notes+' | ':''}✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole} [📷Foto]${isQrCod?' [QR Puerta por verificar]':''}${note?` - ${note}`:''}`;
-          let ruk=null;
-          if(o.userEmail&&!o.rewardGranted&&db.users?.[o.userEmail]){ db.users[o.userEmail].completedPurchases=(db.users[o.userEmail].completedPurchases||0)+1; db.users[o.userEmail].spinsAvailable=(db.users[o.userEmail].spinsAvailable||0)+1; o.rewardGranted=true; ruk=o.userEmail; }
-          saveOrderFast(o); if(ruk) window.CloudSync?.pushClubUser(ruk,db.users[ruk]).catch(()=>{});
-          closeDeliverSheet(); renderApp(); showToast(isQrCod?`Entregado! Caja verificará el QR.`:`¡${o.orderId} ENTREGADO con foto!`,'success');
+          const all=[o, ...getActiveBundledChildren(o)];
+          const isQrMode=selectedCodCollectionMode==='Transferencia QR a Tienda', qrRef=(document.getElementById('delQrRefInp')?.value||'').trim(), note=(document.getElementById('delSheetNoteInp').value||'').trim();
+          let anyQr=false;
+          all.forEach(item => {
+            item.deliveryPhotoKey=photoKey; item.deliveryPhotoUploadedAt=stamp; item.deliveryPhotoExpiresAt=exp;
+            const itemCod=isCodOrder(item), isCashCod=itemCod&&!isQrMode, isQrCod=itemCod&&isQrMode;
+            item.status='Entregado'; item.handledBy=activeCourier.name; item.assignedCourierUid=item.assignedCourierUid||courierUid(); item.assignedCourierUser=item.assignedCourierUser||courierUser(); item.assignedCourierName=item.assignedCourierName||activeCourier.name;
+            item.deliveredAt=stamp; item.deliveredBy=activeCourier.name; item.deliveredByUid=courierUid(); item.deliveredByUser=courierUser(); item.receivedByRole=selectedRecipientRole;
+            delete item.activeIncident;
+            if (isQrCod) { anyQr=true; item.paymentStatus='Por Verificar (QR Puerta)'; item.codCashInPocketCop=0; if(qrRef)item.paymentProof={text:`QR Puerta: ${qrRef}`,reportedAt:stamp}; }
+            else { item.paymentStatus='Confirmado'; item.paymentVerifiedBy=activeCourier.name; item.paymentVerifiedAt=stamp; item.codCashInPocketCop=isCashCod?item.totalCop:0; if(isCashCod){item.codSettledToStore=false;item.codSettlementStatus='Pendiente';} }
+            item.notes=`${item.notes?item.notes+' | ':''}✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole} [📷Foto]${isQrCod?' [QR Puerta por verificar]':''}${note?` - ${note}`:''}`;
+            if(item.userEmail&&!item.rewardGranted&&db.users?.[item.userEmail]){ db.users[item.userEmail].completedPurchases=(db.users[item.userEmail].completedPurchases||0)+1; db.users[item.userEmail].spinsAvailable=(db.users[item.userEmail].spinsAvailable||0)+1; item.rewardGranted=true; window.CloudSync?.pushClubUser(item.userEmail,db.users[item.userEmail]).catch(()=>{}); }
+            saveOrderFast(item);
+          });
+          closeDeliverSheet(); renderApp(); showToast(anyQr?`Entregado! Caja verificará el QR.`:`¡${o.orderId} ENTREGADO con foto!`,'success');
         } catch(err){ cloudErr(err,'No se pudo subir la foto'); }
         finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa'; }
       }
 
-      // CARRIER DROP-OFF SHEET (NATIONAL)
+      // CARRIER DROP-OFF SHEET (NATIONAL + BUNDLED)
       function openCarrierDropSheet(oid) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o)return;
         activeCarrierOrderId=oid; carrierPhotoOpt=null;
@@ -627,10 +669,14 @@
         try {
           const now=new Date(), stamp=formatNowStamp(now), exp=now.getTime()+30*DAY_MS, photoKey=`carrier_${o.orderId}`;
           await window.CloudSync.uploadEvidencePhoto({ photoKey, kind:'carrier', refId:o.orderId, orderId:o.orderId, paymentRef:o.paymentRef||'', label:`Tirilla ${carrier} • ${guide}`, dataUrl:carrierPhotoOpt.dataUrl, mime:carrierPhotoOpt.mime, bytes:carrierPhotoOpt.bytes, width:carrierPhotoOpt.width, height:carrierPhotoOpt.height, expiresAt:exp, uploadedByName:activeCourier.name });
-          o.carrier=carrier; o.trackingGuide=guide; o.carrierReceiptPhotoKey=photoKey; o.carrierDroppedByUid=courierUid(); o.carrierDroppedByName=activeCourier.name; o.carrierDroppedAt=stamp;
-          o.inCourierTransitToCarrier=false; o.status='Listo / Despachado'; o.handledBy=activeCourier.name; delete o.activeIncident;
-          o.notes=`${o.notes?o.notes+' | ':''}📦 Radicado en ${carrier} (${guide}) por ${activeCourier.name} (${stamp})${note?` - ${note}`:''}`;
-          saveOrderFast(o); closeCarrierDropSheet(); renderApp(); showToast(`¡Guía ${guide} registrada y en camino!`,'success');
+          const all=[o, ...getActiveBundledChildren(o)];
+          all.forEach(item => {
+            item.carrier=carrier; item.trackingGuide=guide; item.carrierReceiptPhotoKey=photoKey; item.carrierDroppedByUid=courierUid(); item.carrierDroppedByName=activeCourier.name; item.carrierDroppedAt=stamp;
+            item.inCourierTransitToCarrier=false; item.status='Listo / Despachado'; item.handledBy=activeCourier.name; delete item.activeIncident;
+            item.notes=`${item.notes?item.notes+' | ':''}📦 Radicado en ${carrier} (${guide}) por ${activeCourier.name} (${stamp})${note?` - ${note}`:''}`;
+            saveOrderFast(item);
+          });
+          closeCarrierDropSheet(); renderApp(); showToast(`¡Guía ${guide} registrada y en camino!`,'success');
         } catch(err){ cloudErr(err,'Error subiendo tirilla'); }
         finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Confirmar Radicado en Transportadora'; }
       }
@@ -643,11 +689,14 @@
       function saveOrderIncident(ret) {
         if(!activeIncidentOrderId||!activeCourier)return; db=loadDB(); const o=db.orders.find(x=>x.orderId===activeIncidentOrderId); if(!o)return;
         const custom=(document.getElementById('incSheetCustomInp').value||'').trim(), stamp=formatNowStamp(), txt=`${selectedIncidentText}${custom?` - ${custom}`:''}`;
-        o.activeIncident={ text:txt, at:stamp, by:activeCourier.name, uid:courierUid() };
-        o.notes=`${o.notes?o.notes+' | ':''}⚠️ Novedad (${stamp}): ${txt}`; o.handledBy=activeCourier.name;
-        if(ret){ o.status='Devuelto a Tienda - Por Revisar'; o.inCourierTransitToCarrier=false; showToast('Devuelto a tienda para revisión de bodega.','warn'); }
-        else showToast('Novedad reportada al Staff.','info');
-        saveOrderFast(o); closeIncidentSheet(); renderApp();
+        [o, ...getActiveBundledChildren(o)].forEach(item => {
+          item.activeIncident={ text:txt, at:stamp, by:activeCourier.name, uid:courierUid() };
+          item.notes=`${item.notes?item.notes+' | ':''}⚠️ Novedad (${stamp}): ${txt}`; item.handledBy=activeCourier.name;
+          if(ret){ item.status='Devuelto a Tienda - Por Revisar'; item.inCourierTransitToCarrier=false; }
+          saveOrderFast(item);
+        });
+        showToast(ret?'Devuelto a tienda para revisión de bodega.':'Novedad reportada al Staff.', ret?'warn':'info');
+        closeIncidentSheet(); renderApp();
       }
 
       async function claimReturnByCourier(tid) {
@@ -707,7 +756,7 @@
         }).join('');
       }
 
-      // TAB 4: MI CUADRE (SOLICITUD CON DOBLE CONFIRMACIÓN EN CAJA)
+      // TAB 4: MI CUADRE (DOBLE CONFIRMACIÓN)
       async function requestCashSettlement() {
         db=loadDB();
         const readyOrders = db.orders.filter(o => o.status==='Entregado' && isMyOrder(o) && (o.codCashInPocketCop||0)>0 && !o.codSettledToStore && o.codSettlementStatus!=='Por Confirmar');
@@ -735,17 +784,15 @@
         const pocketOrders=myDel.filter(o=>(o.codCashInPocketCop||0)>0&&!o.codSettledToStore&&o.codSettlementStatus!=='Por Confirmar');
         const pocketCash=pocketOrders.reduce((a,o)=>a+(o.codCashInPocketCop||0),0);
         const settledCash=myDel.filter(o=>(o.codCashInPocketCop||0)>0&&o.codSettledToStore).reduce((a,o)=>a+(o.codCashInPocketCop||0),0);
-
         const mySets = settlements.filter(s => s.courierUid===uid || s.courierUser===courierUser()).sort((a,b)=>(b.createdTs||0)-(a.createdTs||0));
         const myPendingSets = mySets.filter(s => s.status==='Por Confirmar');
         const myRejectedSets = mySets.filter(s => s.status==='Rechazado').slice(0,2);
-
         const myCarrierDrops = db.orders.filter(o => isNationalLike(o) && (o.carrierDroppedByUid===uid || o.carrierDroppedByName===activeCourier.name));
         const myRet = (db.tickets||[]).filter(t => t.returnedByUid===uid || t.returnedBy===activeCourier.name).length;
         const retFreight = (db.tickets||[]).filter(t => (t.assignedCourierUid===uid||t.returnedByUid===uid||t.returnedBy===activeCourier.name) && (t.returnFreightCollectedCop||0)>0).reduce((a,t)=>a+(t.returnFreightCollectedCop||0),0);
 
         document.getElementById('walletSummaryBox').innerHTML=`
-          ${myRejectedSets.map(s=>`<div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 space-y-1"><b>❌ Diferencia en cierre ${esc(s.settlementId)} (${formatCOP(s.totalCop)})</b><div>Caja reportó: ${esc(s.diffNote||'Revisar conteo')}. Los pedidos volvieron a tu bolsillo para enviar de nuevo.</div></div>`).join('')}
+          ${myRejectedSets.map(s=>`<div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 space-y-1"><b>❌ Diferencia en cierre ${esc(s.settlementId)} (${formatCOP(s.totalCop)})</b><div>Caja reportó: ${esc(s.diffNote||'Revisar conteo')}. Los pedidos volvieron a tu bolsillo.</div></div>`).join('')}
           ${myPendingSets.map(s=>`<div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-xs text-amber-950 space-y-1"><div class="flex justify-between"><b>⏳ Esperando confirmación en Caja</b><span class="code-font font-bold">${esc(s.settlementId)}</span></div><div>Declaraste entregar <b>${formatCOP(s.totalCop)}</b> (${(s.orderIds||[]).length} pedidos). El asesor/admin debe confirmar recibo.</div></div>`).join('')}
           <div class="p-4 rounded-3xl ${pocketCash>0?'bg-amber-50 border-2 border-amber-400':'bg-white border'} shadow-sm space-y-3">
             <div class="flex justify-between items-center text-[11px] font-bold text-stone-500"><span>👤 <b>${esc(activeCourier.name)}</b></span><span>Efectivo por entregar</span></div>
