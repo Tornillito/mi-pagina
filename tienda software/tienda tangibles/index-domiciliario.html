@@ -91,6 +91,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="btnShiftStatus" onclick="toggleCourierShiftState()" class="touch-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap"><span>🟢</span><span id="lblShiftState">En Ruta</span></button>
+            <button onclick="toggleDomiQuickGuide(true)" title="Guía rápida" class="touch-btn w-8 h-8 rounded-xl bg-violet-50 border border-violet-200 brand-text flex items-center justify-center text-xs font-extrabold shrink-0"><i class="fa-solid fa-question"></i></button>
             <button onclick="logoutCourier()" title="Salir" class="touch-btn w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
         </div>
@@ -98,6 +99,19 @@
       </header>
 
       <main class="w-full px-3 pt-3 pb-28 space-y-3">
+        <!-- MINI-GUÍA RÁPIDA NO INVASIVA -->
+        <div id="domiQuickGuideCard" class="hidden p-3.5 rounded-2xl bg-violet-50 border border-violet-200 text-xs space-y-2 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-violet-950"><i class="fa-solid fa-compass brand-text mr-1"></i> Guía rápida de ruta (3 pasos)</span>
+            <button type="button" onclick="dismissDomiQuickGuide()" class="px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-violet-900 font-bold text-[10px]">Listo, entendí ✕</button>
+          </div>
+          <div class="space-y-1 text-[11px] text-violet-950/90 leading-snug">
+            <div><b>1. ✋ Recoge:</b> Toca <i>Tomar y Salir</i> cuando bodega marque <i>Bolsa Lista</i>.</div>
+            <div><b>2. 📸 Entrega / Radica:</b> Foto obligatoria en puerta (o tirilla en oficina transportadora).</div>
+            <div><b>3. 💵 Cuadra:</b> En <i>Cuadre</i>, solicita entregar tu efectivo en caja para que lo confirmen.</div>
+          </div>
+        </div>
+
         <!-- OFFLINE QUEUE BANNER -->
         <div id="offlineSyncBanner" class="hidden p-3 rounded-2xl bg-amber-50 border-2 border-amber-400 text-xs text-amber-950 flex items-center justify-between gap-2"></div>
 
@@ -131,9 +145,17 @@
         </section>
 
         <section id="tab-wallet" class="hidden space-y-3.5">
-          <div class="px-0.5"><h2 class="font-extrabold text-[15px] text-stone-900">4. Mi Cuadre & Carreras</h2><p class="text-[11px] text-stone-500">Incluye pedidos contra entrega y fletes de cambio cobrados en puerta</p></div>
+          <div class="px-0.5"><h2 class="font-extrabold text-[15px] text-stone-900">4. Mi Cuadre & Carreras</h2><p class="text-[11px] text-stone-500">Muestra hoy por defecto; el historial anterior queda archivado abajo</p></div>
           <div id="walletSummaryBox" class="space-y-3"></div>
-          <div class="space-y-2"><h3 class="font-extrabold text-xs uppercase tracking-wider text-stone-500 px-0.5">Mis Últimas Entregas y Radicados</h3><div id="completedHistoryList" class="space-y-2"></div></div>
+          <div id="walletSettlementsArchiveBox" class="space-y-2"></div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+              <h3 id="completedHistoryHeading" class="font-extrabold text-xs uppercase tracking-wider text-stone-500">Entregas y Radicados de Hoy</h3>
+              <span id="completedHistoryCountPill" class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-bold">0</span>
+            </div>
+            <div id="completedHistoryList" class="space-y-2"></div>
+            <div id="completedHistoryArchiveBox" class="space-y-2 pt-1"></div>
+          </div>
           <div class="p-4 rounded-3xl bg-white border border-stone-200 space-y-2.5 text-xs">
             <div class="font-extrabold text-stone-800">Catálogo de Referencia</div>
             <a href="index.html" target="_blank" class="p-3 rounded-2xl bg-stone-50 hover:bg-stone-100 border border-stone-200 font-bold text-stone-800 flex items-center justify-between gap-2">
@@ -146,7 +168,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM SHEET 1: CONFIRM DOOR DELIVERY (MANDATORY PHOTO + MANDATORY QR REF IF QR MODE) -->
+  <!-- BOTTOM SHEET 1: CONFIRM DOOR DELIVERY -->
   <div id="deliverSheetModal" onclick="if(event.target===this)closeDeliverSheet()" class="fixed inset-0 z-[70] hidden bg-stone-900/50 backdrop-blur-xs flex items-end justify-center">
     <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-10 space-y-3.5 shadow-2xl border-t border-stone-200 max-h-[90vh] overflow-y-auto">
       <div class="w-12 h-1.5 rounded-full bg-stone-300 mx-auto"></div>
@@ -165,7 +187,6 @@
         <div id="recipientRolePills" class="grid grid-cols-3 gap-2 text-xs"></div>
       </div>
 
-      <!-- MANDATORY DELIVERY PHOTO -->
       <div class="p-3.5 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50/60 space-y-2.5 text-xs">
         <div class="flex items-center justify-between gap-2">
           <span class="font-extrabold text-violet-950"><i class="fa-solid fa-camera brand-text mr-1"></i> Foto del lugar (Obligatoria *)</span>
@@ -298,6 +319,7 @@
       const TALENT_KEY = 'tienda_fisica_talent_v3';
       const SETTLEMENTS_KEY = 'tienda_fisica_settlements_v3';
       const OFFLINE_QUEUE_KEY = 'tienda_domi_offline_queue_v3';
+      const DOMI_GUIDE_KEY = 'mshop_domi_guide_dismissed_v1';
       const DAY_MS = 86400000;
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tienda_fisica_sync_v3') : null;
 
@@ -330,7 +352,25 @@
       function cloudErr(err, lbl) { console.warn(lbl, err); showToast(`${lbl||'Error nube'}: ${err?.message||'Revisa permisos'}`, 'error'); }
       function saveOrderFast(o) { saveDB(); if (window.CloudSync?.pushOrderFromStaff && o) window.CloudSync.pushOrderFromStaff(o).catch(err => cloudErr(err, 'Error guardando pedido')); }
 
-      // OFFLINE QUEUE HELPERS
+      // MINI-GUÍA NO INVASIVA
+      function syncDomiQuickGuideVisibility() {
+        const card = document.getElementById('domiQuickGuideCard');
+        if (!card) return;
+        const dismissed = localStorage.getItem(DOMI_GUIDE_KEY) === '1';
+        card.classList.toggle('hidden', dismissed);
+      }
+      function toggleDomiQuickGuide(forceOpen) {
+        const card = document.getElementById('domiQuickGuideCard');
+        if (!card) return;
+        const show = typeof forceOpen === 'boolean' ? (card.classList.contains('hidden') ? true : !forceOpen) : card.classList.contains('hidden');
+        card.classList.toggle('hidden', !show);
+      }
+      function dismissDomiQuickGuide() {
+        try { localStorage.setItem(DOMI_GUIDE_KEY, '1'); } catch (e) {}
+        document.getElementById('domiQuickGuideCard')?.classList.add('hidden');
+      }
+
+      // OFFLINE QUEUE (incluye fotos, órdenes y giros Club VIP)
       function loadOfflineQueue() { const q = readJson(OFFLINE_QUEUE_KEY, []); return Array.isArray(q) ? q : []; }
       function saveOfflineQueue(q) { try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch (e) {} renderOfflineBanner(); }
       function isLikelyNetworkError(err) {
@@ -357,13 +397,15 @@
                 await window.CloudSync.pushOrderFromStaff(ord);
               }
             }
+            if (Array.isArray(job.rewardUserKeys) && window.CloudSync?.grantClubTurnOnDelivery) {
+              for (const uk of job.rewardUserKeys) {
+                await window.CloudSync.grantClubTurnOnDelivery(uk);
+              }
+            }
             synced += 1;
           } catch (err) {
-            if (isLikelyNetworkError(err)) {
-              remaining.push(job);
-            } else {
-              cloudErr(err, `Error sincronizando ${job.orderId || ''}`);
-            }
+            if (isLikelyNetworkError(err)) remaining.push(job);
+            else cloudErr(err, `Error sincronizando ${job.orderId || ''}`);
           }
         }
         saveOfflineQueue(remaining);
@@ -401,6 +443,9 @@
       let activeDeliverOrderId = null, selectedRecipientRole = 'Cliente Titular', selectedCodCollectionMode = 'Efectivo Recibido', deliveryPhotoOpt = null;
       let activeCarrierOrderId = null, carrierPhotoOpt = null;
       let activeIncidentOrderId = null, selectedIncidentText = 'Cliente ausente / No responden', activeCheckReturnId = null;
+
+      // Estado archivo "Solo Hoy" en Cuadre
+      let walletHistExpanded = false, walletHistPeriod = 'WEEK', walletSetsExpanded = false;
 
       function courierUid() { return activeCourier ? (activeCourier.uid || activeCourier.user || '') : ''; }
       function courierUser() { return activeCourier ? (activeCourier.user || activeCourier.uid || '') : ''; }
@@ -443,6 +488,7 @@
         }
         const wasOut = !activeCourier || activeCourier.uid !== d.user.uid; activeCourier = d.user; db = loadDB(); settlements = readJson(SETTLEMENTS_KEY, []);
         document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
+        syncDomiQuickGuideVisibility();
         if (wasOut) {
           userPickedTabOnce = false;
           initialTabEvaluated = !!db.__ordersLoadedFromCloud;
@@ -460,6 +506,7 @@
           const r=await window.CloudSync.signInStaff(u,p);
           if(!r.ok){ err.textContent=r.error||'Credenciales inválidas.'; err.classList.remove('hidden'); return; }
           activeCourier=r.staff; settlements=readJson(SETTLEMENTS_KEY,[]); document.getElementById('loginPin').value=''; document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
+          syncDomiQuickGuideVisibility();
           userPickedTabOnce = false; initialTabEvaluated = !!db.__ordersLoadedFromCloud;
           autoSelectBestInitialTab(); renderApp(); window.scrollTo(0,0);
           showToast(`¡Buena ruta, ${activeCourier.name.split('(')[0].trim()}!`,'success');
@@ -497,7 +544,7 @@
         return false;
       }
 
-      // BUNDLE & ADDRESS RESOLUTION HELPERS
+      // BUNDLE & ADDRESS RESOLUTION
       function hasActiveParentOrder(o) {
         if (!o || !o.bundledWithOrderId) return false;
         const p = db.orders.find(x => x.orderId === o.bundledWithOrderId);
@@ -523,6 +570,7 @@
         }
         return o.shippingCity || '';
       }
+      function isCodOrder(o) { return /contra\s*entrega/i.test(o?.paymentMethod||''); }
       function getBundleCodCashTotal(o) {
         const list = [o, ...getActiveBundledChildren(o)];
         return list.reduce((a, x) => a + (isCodOrder(x) ? (x.totalCop || 0) : 0), 0);
@@ -534,7 +582,9 @@
         const kids = getActiveBundledChildren(o);
         for (const c of kids) {
           if (!isCodOrder(c) && c.paymentStatus !== 'Confirmado') return { ok: false, reason: `🔒 Anexo ${c.paymentRef} sin pago` };
-          if (!c.packedReady) return { ok: false, reason: `🔒 Anexo ${c.paymentRef} sin empacar` };
+          const packedTs = o.packedReadyAt || 0;
+          const childTs = parseDateMs(c.createdAt, c.createdTs);
+          if (!c.packedReady && (!packedTs || childTs > packedTs)) return { ok: false, reason: `🔒 Nuevo anexo ${c.paymentRef} por empacar` };
         }
         return { ok: true, reason: '' };
       }
@@ -593,13 +643,22 @@
         return sortOldestFirst((db.tickets||[]).filter(t => !['Cerrado','Resuelto','Rechazado','Recibido en Tienda - Por Revisar','Aprobado - Llevar a Tienda'].includes(t.status) && t.deliveryMode!=='pickup'));
       }
       function autoSelectBestInitialTab() { currentTab = getInRouteQueue().length>0&&getStorePickupQueue('local').length===0?'in_route':'pickup_store'; }
-      function switchTab(t) { userPickedTabOnce = true; currentTab=t; renderApp(); window.scrollTo(0,0); }
+      function switchTab(t) {
+        userPickedTabOnce = true;
+        if (currentTab !== t) {
+          const si = document.getElementById('mobileSearchInp');
+          if (si && si.value) si.value = '';
+        }
+        currentTab = t;
+        renderApp();
+        window.scrollTo(0, 0);
+      }
       function setStorePickupScope(sc) { storePickupScope=sc; renderApp(); }
       function clearMobileSearch() { document.getElementById('mobileSearchInp').value=''; renderActiveTab(); }
-      function isCodOrder(o) { return /contra\s*entrega/i.test(o?.paymentMethod||''); }
       function buildMapsUrl(a,c) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a||''}, ${c||db.storeProfile.cityBase||'Colombia'}`.trim())}`; }
-      function buildPhoneTel(c) { const d=String(c||'').replace(/\D/g,''); return d.length>=7?`tel:${d.startsWith('57')?'+'+d:d}`:null; }
-      function buildWaUrl(c,m) { const d=String(c||'').replace(/\D/g,''); return d.length>=10?`https://wa.me/${d.startsWith('57')?d:'57'+d}?text=${encodeURIComponent(m)}`:null; }
+      function cleanPhoneDigits(c) { return String(c||'').replace(/\D/g,'').replace(/^0+/,''); }
+      function buildPhoneTel(c) { const d=cleanPhoneDigits(c); return d.length>=7?`tel:${d.startsWith('57')?'+'+d:d}`:null; }
+      function buildWaUrl(c,m) { const d=cleanPhoneDigits(c); return d.length>=10?`https://wa.me/${d.startsWith('57')?d:'57'+d}?text=${encodeURIComponent(m)}`:null; }
 
       function renderBundleBadge(o) {
         const kids = getActiveBundledChildren(o);
@@ -607,8 +666,9 @@
         if (o.bundledWithOrderId) html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px]">🔗 ANEXO: Va junto con <span class="code-font">${esc(o.bundledWithOrderId)}</span> (${esc(o.bundledWithRef||'')})</div>`;
         if (kids.length) {
           const pendPay = kids.filter(c => !isCodOrder(c) && c.paymentStatus!=='Confirmado').length;
-          const pendPack = kids.filter(c => !c.packedReady).length;
-          html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px] space-y-1"><div>📦 PAQUETE CON ${kids.length} ANEXO(S): ${kids.map(k=>esc(k.paymentRef)).join(', ')}</div>${kids.map(c=>`<div class="text-[10px] font-semibold text-violet-900">• ${esc(c.orderId)}: ${(c.items||[]).map(i=>`${i.qty}x ${esc(i.name)}`).join(', ')} (${isCodOrder(c)?`COD ${formatCOP(c.totalCop)}`:(c.paymentStatus==='Confirmado'?'✅ Pagado':'⏳ Sin pago')})</div>`).join('')}${pendPay||pendPack?`<div class="text-rose-700">⚠️ ${pendPay?`${pendPay} anexo sin pago`:''}${pendPay&&pendPack?' • ':''}${pendPack?`${pendPack} anexo aún alistando`:''}</div>`:''}</div>`;
+          const packedTs = o.packedReadyAt || 0;
+          const pendPack = kids.filter(c => !c.packedReady && (!packedTs || parseDateMs(c.createdAt,c.createdTs) > packedTs)).length;
+          html += `<div class="p-2 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-extrabold text-[11px] space-y-1"><div>📦 PAQUETE CON ${kids.length} ANEXO(S): ${kids.map(k=>esc(k.paymentRef)).join(', ')}</div>${kids.map(c=>`<div class="text-[10px] font-semibold text-violet-900">• ${esc(c.orderId)}: ${(c.items||[]).map(i=>`${i.qty}x ${esc(i.name)}`).join(', ')} (${isCodOrder(c)?`COD ${formatCOP(c.totalCop)}`:(c.paymentStatus==='Confirmado'?'✅ Pagado':'⏳ Sin pago')})</div>`).join('')}${pendPay||pendPack?`<div class="text-rose-700">⚠️ ${pendPay?`${pendPay} anexo sin pago`:''}${pendPay&&pendPack?' • ':''}${pendPack?`${pendPack} anexo por empacar`:''}</div>`:''}</div>`;
         }
         return html;
       }
@@ -638,7 +698,7 @@
         else renderWalletTab(q);
       }
 
-      // TAB 1: RECOGER EN TIENDA (BOTÓN FUSIONADO + RECLAMO ATÓMICO)
+      // TAB 1: RECOGER EN TIENDA
       async function toggleCourierCheckItem(oid, idx) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o||!o.items?.[idx]||isTakenByOtherCourier(o))return;
         if (!isMineAssigned(o)) {
@@ -657,7 +717,6 @@
         const gate = getReadyToLeaveStatus(o);
         if (!gate.ok) { showToast(gate.reason + ' — Debe marcarse "Bolsa Lista" en tienda.', 'warn'); renderApp(); return; }
 
-        // Si aún está libre, reclamarlo atómicamente antes de salir
         if (!isMineAssigned(o)) {
           const claimed = await claimOrderByCourier(oid, true);
           if (!claimed) return;
@@ -670,7 +729,7 @@
         all.forEach(item => {
           (item.items||[]).forEach(i=>i.picked=true);
           item.assignedCourierUid=courierUid(); item.assignedCourierUser=courierUser(); item.assignedCourierName=activeCourier.name;
-          item.assignedAt=item.assignedAt||stamp; item.handledBy=activeCourier.name; item.pickedUpFromStoreAt=stamp;
+          item.assignedAt=item.assignedAt||stamp; item.handledBy=activeCourier.name; item.pickedUpFromStoreAt=stamp; item.packedReady=true;
           if (isNat) { item.status='En Preparación'; item.inCourierTransitToCarrier=true; }
           else { item.carrier=item.carrier||'Domiciliario Propio Tienda'; item.trackingGuide=guide; item.status='Listo / Despachado'; }
           saveOrderFast(item);
@@ -739,7 +798,7 @@
         if(others.length) box.innerHTML+=`<div class="p-3 rounded-3xl bg-stone-100 border space-y-2 text-xs"><div class="font-extrabold text-stone-700">👥 Con otros compañeros (${others.length})</div>${others.map(o=>`<div class="p-2 rounded-xl bg-white border flex justify-between"><b>${esc(o.orderId)}</b><span class="brand-text font-bold">🛵 ${esc((o.assignedCourierName||'').split('(')[0])}</span></div>`).join('')}</div>`;
       }
 
-      // DOOR DELIVERY SHEET (UNIQUE PHOTO KEY + MANDATORY QR REF + OFFLINE QUEUE)
+      // DOOR DELIVERY SHEET (giros Club VIP integrados en cola offline + regla 1 turno por paquete)
       function openDeliverSheet(oid) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o)return;
         activeDeliverOrderId=oid; selectedRecipientRole='Cliente Titular'; selectedCodCollectionMode='Efectivo Recibido'; deliveryPhotoOpt=null;
@@ -783,6 +842,8 @@
         const note=(document.getElementById('delSheetNoteInp').value||'').trim();
         let anyQr=false;
         const updatedOrders = [];
+        const rewardUserSet = new Set();
+
         all.forEach(item => {
           item.deliveryPhotoKey=photoKey; item.deliveryPhotoUploadedAt=stamp; item.deliveryPhotoExpiresAt=exp;
           const itemCod=isCodOrder(item), isCashCod=itemCod&&!isQrMode, isQrCod=itemCod&&isQrMode;
@@ -792,31 +853,38 @@
           if (isQrCod) { anyQr=true; item.paymentStatus='Por Verificar (QR Puerta)'; item.codCashInPocketCop=0; item.paymentProof={text:`QR Puerta: ${qrRef}`,reportedAt:stamp}; }
           else { item.paymentStatus='Confirmado'; item.paymentVerifiedBy=activeCourier.name; item.paymentVerifiedAt=stamp; item.codCashInPocketCop=isCashCod?item.totalCop:0; if(isCashCod){item.codSettledToStore=false;item.codSettlementStatus='Pendiente';} }
           item.notes=`${item.notes?item.notes+' | ':''}✓ Entregado (${stamp}) por ${activeCourier.name} a ${selectedRecipientRole} [📷Foto]${isQrCod?` [QR Puerta ${qrRef}]`:''}${note?` - ${note}`:''}`;
-          if(item.userEmail&&!item.rewardGranted&&db.users?.[item.userEmail]){ db.users[item.userEmail].completedPurchases=(db.users[item.userEmail].completedPurchases||0)+1; db.users[item.userEmail].spinsAvailable=(db.users[item.userEmail].spinsAvailable||0)+1; item.rewardGranted=true; window.CloudSync?.pushClubUser(item.userEmail,db.users[item.userEmail]).catch(()=>{}); }
+          if(item.userEmail && !item.rewardGranted) {
+            rewardUserSet.add(item.userEmail);
+            item.rewardGranted = true;
+          }
           updatedOrders.push(JSON.parse(JSON.stringify(item)));
         });
+        const rewardUserKeys = Array.from(rewardUserSet);
         saveDB();
 
         try {
           if (!navigator.onLine) throw new Error('offline');
           await window.CloudSync.uploadEvidencePhoto(photoPayload);
           for (const ord of updatedOrders) await window.CloudSync.pushOrderFromStaff(ord);
+          for (const uk of rewardUserKeys) {
+            if (window.CloudSync?.grantClubTurnOnDelivery) await window.CloudSync.grantClubTurnOnDelivery(uk);
+          }
           closeDeliverSheet(); renderApp();
           showToast(anyQr?`Entregado! Caja verificará el QR.`:`¡${o.orderId} ENTREGADO con foto!`,'success');
         } catch(err){
           if (isLikelyNetworkError(err)) {
             const q = loadOfflineQueue();
-            q.push({ id: photoKey, orderId: o.orderId, photoPayload, orders: updatedOrders, createdAt: stamp });
+            q.push({ id: photoKey, orderId: o.orderId, photoPayload, orders: updatedOrders, rewardUserKeys, createdAt: stamp });
             saveOfflineQueue(q.slice(-10));
             closeDeliverSheet(); renderApp();
-            showToast(`📡 Sin señal: entrega ${o.orderId} guardada offline. Se subirá al recuperar red.`, 'warn');
+            showToast(`📡 Sin señal: entrega ${o.orderId} guardada offline (incluye turno Club). Se subirá al volver red.`, 'warn');
           } else {
             cloudErr(err,'No se pudo subir la foto');
           }
         } finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-circle-check text-lg"></i> Confirmar Entrega Exitosa'; }
       }
 
-      // CARRIER DROP-OFF SHEET (UNIQUE PHOTO KEY + OFFLINE QUEUE)
+      // CARRIER DROP-OFF SHEET
       function openCarrierDropSheet(oid) {
         const o=db.orders.find(x=>x.orderId===oid); if(!o)return;
         activeCarrierOrderId=oid; carrierPhotoOpt=null;
@@ -860,7 +928,7 @@
         } catch(err){
           if (isLikelyNetworkError(err)) {
             const q = loadOfflineQueue();
-            q.push({ id: photoKey, orderId: o.orderId, photoPayload, orders: updatedOrders, createdAt: stamp });
+            q.push({ id: photoKey, orderId: o.orderId, photoPayload, orders: updatedOrders, rewardUserKeys: [], createdAt: stamp });
             saveOfflineQueue(q.slice(-10));
             closeCarrierDropSheet(); renderApp();
             showToast(`📡 Sin señal: tirilla ${guide} guardada offline para subir al volver red.`, 'warn');
@@ -949,7 +1017,11 @@
         }).join('');
       }
 
-      // TAB 4: MI CUADRE (DOBLE CONFIRMACIÓN + FLETES DE CAMBIO)
+      // TAB 4: MI CUADRE (SOLO HOY POR DEFECTO + ARCHIVO COLAPSABLE)
+      function toggleWalletHistArchive() { walletHistExpanded = !walletHistExpanded; renderWalletTab((document.getElementById('mobileSearchInp')?.value||'').trim().toLowerCase()); }
+      function setWalletHistPeriod(p) { walletHistPeriod = p; renderWalletTab((document.getElementById('mobileSearchInp')?.value||'').trim().toLowerCase()); }
+      function toggleWalletSetsArchive() { walletSetsExpanded = !walletSetsExpanded; renderWalletTab((document.getElementById('mobileSearchInp')?.value||'').trim().toLowerCase()); }
+
       async function requestCashSettlement() {
         db=loadDB();
         const uid=courierUid();
@@ -979,7 +1051,7 @@
       }
 
       function renderWalletTab(q) {
-        const uid=courierUid(), today=todayDateStr();
+        const uid=courierUid(), today=todayDateStr(), nowMs=Date.now(), curMonth=today.slice(0,7);
         const myDel=db.orders.filter(o=>o.status==='Entregado'&&o.deliveryType!=='pos'&&isMyOrder(o));
         const pocketOrders=myDel.filter(o=>(o.codCashInPocketCop||0)>0&&!o.codSettledToStore&&o.codSettlementStatus!=='Por Confirmar');
         const pocketTickets=(db.tickets||[]).filter(t=>(t.assignedCourierUid===uid||t.returnedByUid===uid||t.returnedBy===activeCourier.name)&&(t.returnFreightCollectedCop||0)>0&&!t.freightSettledToStore&&t.freightSettlementStatus!=='Por Confirmar');
@@ -1004,29 +1076,28 @@
         const myRejectedSets = mySets.filter(isUnresolvedRejection);
 
         const myCarrierDrops = db.orders.filter(o => isNationalLike(o) && (o.carrierDroppedByUid===uid || o.carrierDroppedByName===activeCourier.name));
-        const myRet = (db.tickets||[]).filter(t => t.returnedByUid===uid || t.returnedBy===activeCourier.name).length;
+        const myRetToday = (db.tickets||[]).filter(t => (t.returnedByUid===uid || t.returnedBy===activeCourier.name) && String(t.returnedToStoreAt||'').startsWith(today)).length;
+        const myRetAll = (db.tickets||[]).filter(t => t.returnedByUid===uid || t.returnedBy===activeCourier.name).length;
 
-        const closedSets = mySets.filter(s => s.status !== 'Por Confirmar' && !isUnresolvedRejection(s)).slice(0, 8);
-        const closedSetsHtml = closedSets.length ? `
-          <div class="p-3.5 rounded-3xl bg-white border border-stone-200 space-y-2 text-xs">
-            <div class="font-extrabold text-stone-700 text-[11px] uppercase tracking-wider">Historial de Cierres en Caja</div>
-            <div class="space-y-1.5">
-              ${closedSets.map(s => {
-                const isOk = s.status === 'Confirmado';
-                return `<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-0.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="code-font font-bold text-stone-800">${esc(s.settlementId)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOk?'bg-emerald-100 text-emerald-800':'bg-stone-200 text-stone-700'}">${isOk?'✅ Confirmado':'ℹ️ Diferencia ya corregida'}</span>
-                  </div>
-                  <div class="flex items-center justify-between text-[11px] text-stone-500">
-                    <span>${esc(s.confirmedAt || s.createdAt)}</span>
-                    <b class="code-font text-stone-900">${formatCOP(isOk?(s.actualReceivedCop ?? s.totalCop):s.totalCop)}</b>
-                  </div>
-                  ${s.diffNote?`<div class="text-[11px] text-stone-600">📝 Nota caja: ${esc(s.diffNote)}</div>`:''}
-                </div>`;
-              }).join('')}
+        // Cierres cerrados: HOY visibles, anteriores colapsados
+        const closedSetsAll = mySets.filter(s => s.status !== 'Por Confirmar' && !isUnresolvedRejection(s));
+        const closedSetsToday = closedSetsAll.filter(s => String(s.confirmedAt || s.createdAt || '').startsWith(today));
+        const closedSetsOlder = closedSetsAll.filter(s => !String(s.confirmedAt || s.createdAt || '').startsWith(today));
+
+        const drawSetCard = (s) => {
+          const isOk = s.status === 'Confirmado';
+          return `<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-0.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="code-font font-bold text-stone-800">${esc(s.settlementId)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOk?'bg-emerald-100 text-emerald-800':'bg-stone-200 text-stone-700'}">${isOk?'✅ Confirmado':'ℹ️ Corregido'}</span>
             </div>
-          </div>` : '';
+            <div class="flex items-center justify-between text-[11px] text-stone-500">
+              <span>${esc(s.confirmedAt || s.createdAt)}</span>
+              <b class="code-font text-stone-900">${formatCOP(isOk?(s.actualReceivedCop ?? s.totalCop):s.totalCop)}</b>
+            </div>
+            ${s.diffNote?`<div class="text-[11px] text-stone-600">📝 ${esc(s.diffNote)}</div>`:''}
+          </div>`;
+        };
 
         document.getElementById('walletSummaryBox').innerHTML=`
           ${myRejectedSets.map(s=>`<div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 space-y-1"><b>❌ Diferencia en cierre ${esc(s.settlementId)} (${formatCOP(s.totalCop)})</b><div>Caja reportó: ${esc(s.diffNote||'Revisar conteo')}. Los cobros volvieron a tu bolsillo para que los reenvíes.</div></div>`).join('')}
@@ -1038,27 +1109,88 @@
           </div>
           <div class="grid grid-cols-3 gap-2 text-xs text-center">
             <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Locales Hoy</span><span class="text-xl font-extrabold text-emerald-700">${myDel.filter(o=>String(o.deliveredAt||'').startsWith(today)).length}</span><span class="block text-[10px] text-stone-400">Tot: ${myDel.length}</span></div>
-            <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Oficinas Nac.</span><span class="text-xl font-extrabold text-indigo-700">${myCarrierDrops.filter(o=>String(o.carrierDroppedAt||'').startsWith(today)).length}</span><span class="block text-[10px] text-stone-400">Tot: ${myCarrierDrops.length}</span></div>
-            <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Cambios</span><span class="text-xl font-extrabold brand-text">${myRet}</span></div>
-          </div>
-          ${closedSetsHtml}`;
+            <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Oficinas Hoy</span><span class="text-xl font-extrabold text-indigo-700">${myCarrierDrops.filter(o=>String(o.carrierDroppedAt||'').startsWith(today)).length}</span><span class="block text-[10px] text-stone-400">Tot: ${myCarrierDrops.length}</span></div>
+            <div class="p-3 rounded-2xl bg-white border"><span class="text-stone-500 font-bold block text-[10px]">Cambios Hoy</span><span class="text-xl font-extrabold brand-text">${myRetToday}</span><span class="block text-[10px] text-stone-400">Tot: ${myRetAll}</span></div>
+          </div>`;
 
-        const mergedHist = [
+        const setsBox = document.getElementById('walletSettlementsArchiveBox');
+        if (closedSetsToday.length || closedSetsOlder.length) {
+          setsBox.innerHTML = `<div class="p-3.5 rounded-3xl bg-white border border-stone-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-stone-700 text-[11px] uppercase tracking-wider">Cierres en Caja (Hoy)</div>
+              <span class="text-[10px] font-bold text-stone-500">${closedSetsToday.length} hoy</span>
+            </div>
+            ${closedSetsToday.length ? `<div class="space-y-1.5">${closedSetsToday.map(drawSetCard).join('')}</div>` : `<div class="text-[11px] text-stone-400 py-1">Sin cierres confirmados hoy.</div>`}
+            ${closedSetsOlder.length ? (
+              walletSetsExpanded
+                ? `<div class="pt-2 border-t border-stone-100 space-y-1.5"><div class="flex justify-between items-center"><span class="text-[10px] font-bold text-stone-500 uppercase">Anteriores (${closedSetsOlder.length})</span><button type="button" onclick="toggleWalletSetsArchive()" class="text-[11px] font-bold brand-text">Ocultar ▲</button></div>${closedSetsOlder.slice(0,25).map(drawSetCard).join('')}</div>`
+                : `<button type="button" onclick="toggleWalletSetsArchive()" class="w-full py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-[11px] font-bold text-stone-700">📅 Ver cierres anteriores (${closedSetsOlder.length})</button>`
+            ) : ''}
+          </div>`;
+        } else {
+          setsBox.innerHTML = '';
+        }
+
+        // Entregas y radicados: HOY por defecto (si hay búsqueda q, busca en TODO el archivo)
+        const mergedHistAll = [
           ...myDel.map(o => {
             const cashBadge = (o.codCashInPocketCop||0) > 0
               ? (o.codSettledToStore ? '🏦 En caja' : (o.codSettlementStatus === 'Por Confirmar' ? '⏳ Por confirmar' : '💵 En bolsillo'))
               : (o.paymentStatus === 'Por Verificar (QR Puerta)' ? '📱 QR puerta' : '✅ Pagado');
-            return { id:o.orderId, sub:`${o.customerName} • ${resolveEffectiveAddress(o)}`, badge:cashBadge, amt:o.totalCop, icon:'📷', ts:o.deliveredAt||o.createdAt };
+            return { id:o.orderId, sub:`${o.customerName} • ${resolveEffectiveAddress(o)}`, badge:cashBadge, amt:o.totalCop, icon:'📷', ts:o.deliveredAt||o.createdAt, day:String(o.deliveredAt||o.createdAt||'').slice(0,10) };
           }),
-          ...myCarrierDrops.map(o => ({ id:o.orderId, sub:`Radicado ${o.carrier} (${o.trackingGuide})`, badge:'🚚 Radicado', amt:o.totalCop, icon:'🧾', ts:o.carrierDroppedAt||o.createdAt }))
-        ].sort((a,b)=>parseDateMs(b.ts)-parseDateMs(a.ts)).filter(h=>!q||`${h.id} ${h.sub}`.toLowerCase().includes(q)).slice(0,12);
+          ...myCarrierDrops.map(o => ({ id:o.orderId, sub:`Radicado ${o.carrier} (${o.trackingGuide})`, badge:'🚚 Radicado', amt:o.totalCop, icon:'🧾', ts:o.carrierDroppedAt||o.createdAt, day:String(o.carrierDroppedAt||o.createdAt||'').slice(0,10) }))
+        ].sort((a,b)=>parseDateMs(b.ts)-parseDateMs(a.ts));
 
-        document.getElementById('completedHistoryList').innerHTML=mergedHist.map(h=>`<div class="p-3 rounded-2xl bg-white border flex justify-between items-center gap-2 text-xs"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5"><b class="code-font">${esc(h.id)}</b><span>${h.icon}</span><span class="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-bold text-stone-700">${esc(h.badge)}</span></div><div class="text-stone-600 truncate">${esc(h.sub)}</div></div><span class="code-font font-extrabold shrink-0">${formatCOP(h.amt)}</span></div>`).join('')||`<div class="p-6 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin entregas aún.</div>`;
+        const drawHistRow = (h) => `<div class="p-3 rounded-2xl bg-white border flex justify-between items-center gap-2 text-xs"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><b class="code-font">${esc(h.id)}</b><span>${h.icon}</span><span class="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-bold text-stone-700">${esc(h.badge)}</span></div><div class="text-stone-600 truncate">${esc(h.sub)}</div><div class="text-[10px] text-stone-400 code-font">${esc(h.ts)}</div></div><span class="code-font font-extrabold shrink-0">${formatCOP(h.amt)}</span></div>`;
+
+        const hHead = document.getElementById('completedHistoryHeading');
+        const hPill = document.getElementById('completedHistoryCountPill');
+        const hList = document.getElementById('completedHistoryList');
+        const hArch = document.getElementById('completedHistoryArchiveBox');
+
+        if (q) {
+          const hits = mergedHistAll.filter(h => `${h.id} ${h.sub}`.toLowerCase().includes(q));
+          hHead.textContent = 'Resultados (Incluye Archivo)';
+          hPill.textContent = String(hits.length);
+          hList.innerHTML = hits.map(drawHistRow).join('') || `<div class="p-6 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin coincidencias en tu historial.</div>`;
+          hArch.innerHTML = '';
+          return;
+        }
+
+        const todayItems = mergedHistAll.filter(h => h.day === today);
+        const olderItems = mergedHistAll.filter(h => h.day !== today);
+        hHead.textContent = 'Entregas y Radicados de Hoy';
+        hPill.textContent = String(todayItems.length);
+        hList.innerHTML = todayItems.map(drawHistRow).join('') || `<div class="p-5 rounded-2xl bg-white border text-center text-xs text-stone-400">Sin entregas completadas hoy todavía.</div>`;
+
+        if (!olderItems.length) { hArch.innerHTML = ''; return; }
+        if (!walletHistExpanded) {
+          hArch.innerHTML = `<button type="button" onclick="toggleWalletHistArchive()" class="touch-btn w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200 text-xs font-bold text-stone-700 flex items-center justify-center gap-2"><i class="fa-solid fa-clock-rotate-left brand-text"></i><span>Ver entregas anteriores (${olderItems.length})</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button>`;
+        } else {
+          const filteredOlder = olderItems.filter(h => {
+            if (walletHistPeriod === 'WEEK') return (nowMs - parseDateMs(h.ts)) <= 7 * DAY_MS;
+            if (walletHistPeriod === 'MONTH') return String(h.day).startsWith(curMonth);
+            return true;
+          });
+          hArch.innerHTML = `<div class="p-3.5 rounded-3xl bg-white border border-stone-200 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="toggleWalletHistArchive()" class="font-extrabold text-stone-800 flex items-center gap-1.5"><i class="fa-solid fa-chevron-up text-[10px]"></i> Ocultar anteriores</button>
+              <select onchange="setWalletHistPeriod(this.value)" class="bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-1 font-bold text-stone-800">
+                <option value="WEEK" ${walletHistPeriod==='WEEK'?'selected':''}>Últimos 7 días</option>
+                <option value="MONTH" ${walletHistPeriod==='MONTH'?'selected':''}>Este mes</option>
+                <option value="ALL" ${walletHistPeriod==='ALL'?'selected':''}>Todas (${olderItems.length})</option>
+              </select>
+            </div>
+            <div class="space-y-2">${filteredOlder.slice(0,40).map(drawHistRow).join('') || `<div class="text-center text-stone-400 py-3">Sin registros en este período.</div>`}</div>
+          </div>`;
+        }
       }
 
       applyBrandTheme();
       Object.assign(window, {
-        loginCourier, logoutCourier, toggleCourierShiftState, claimOrderByCourier, releaseOrderByCourier,
+        loginCourier, logoutCourier, toggleCourierShiftState, toggleDomiQuickGuide, dismissDomiQuickGuide,
+        claimOrderByCourier, releaseOrderByCourier,
         switchTab, setStorePickupScope, renderActiveTab, clearMobileSearch,
         toggleCourierCheckItem, markOrderPickedUpFromStore,
         openDeliverSheet, handleDeliveryPhotoSelect, selectCodMode, selectRecipientRole, closeDeliverSheet, confirmOrderDelivered,
@@ -1066,7 +1198,7 @@
         openIncidentSheet, pickIncidentPreset, closeIncidentSheet, saveOrderIncident,
         claimReturnByCourier, releaseReturnByCourier, openPickupCheckSheet, closePickupCheckSheet, confirmReturnPickedWithChecklist, dropReturnAtStoreForReview,
         openNewReturnPickupSheet, closeNewReturnPickupSheet, autofillReturnFromRef, saveNewReturnPickup,
-        requestCashSettlement, flushOfflineQueue
+        requestCashSettlement, toggleWalletHistArchive, setWalletHistPeriod, toggleWalletSetsArchive, flushOfflineQueue
       });
     })();
   </script>
