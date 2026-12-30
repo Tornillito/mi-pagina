@@ -203,7 +203,7 @@
       </div>
     </section>
 
-    <!-- VIEW 3: ORDER TRACKER + COLLAPSIBLE AMAZON-STYLE HISTORY -->
+    <!-- VIEW 3: ORDER TRACKER + COLLAPSIBLE HISTORY -->
     <section id="view-orders" class="hidden space-y-6">
       <div class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-5">
@@ -232,8 +232,11 @@
         </div>
 
         <div id="freeShippingBarBox" class="p-3 rounded-2xl accent-soft-bg border accent-border space-y-1.5 text-xs"></div>
-        <div id="cartItemsContainer" class="space-y-2 max-h-[25vh] overflow-y-auto pr-1"></div>
+        <div id="cartItemsContainer" class="space-y-2 max-h-[24vh] overflow-y-auto pr-1"></div>
         <div id="cartLuckBox" class="text-xs"></div>
+
+        <!-- TEMU-STYLE OPTION A: ANEXAR A PEDIDO ANTERIOR SIN ENVIAR -->
+        <div id="cartBundleBox" class="text-xs"></div>
 
         <!-- STORE CREDIT / BONO-XXXXXX REDEMPTION -->
         <div id="cartCreditBox" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
@@ -250,7 +253,7 @@
             <span class="font-extrabold text-stone-900" data-i18n="delivery_q">Entrega y Datos</span>
             <span id="checkoutAccountMode" class="text-[11px] text-stone-500"></span>
           </div>
-          <div id="deliveryModeButtons" class="grid grid-cols-3 gap-1.5"></div>
+          <div id="deliveryModeButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
           <div id="pickupStoreInfoBox" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px]"></div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -289,8 +292,8 @@
       </div>
     </div>
   </div>
-
-  <!-- EXCHANGE / WARRANTY / CREDIT / REFUND MODAL -->
+  <!-- END CART MODAL -->
+<!-- EXCHANGE / WARRANTY / CREDIT / REFUND MODAL -->
   <div id="exchangeModal" onclick="if(event.target===this)closeExchangeModal()" class="fixed inset-0 z-[65] hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4 text-xs">
       <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
@@ -377,7 +380,7 @@
               <button type="button" onclick="clearExchangePhoto()" class="text-[11px] font-bold text-rose-600 hover:underline">Quitar foto</button>
             </div>
           </div>
-          <p class="text-[10px] text-stone-500">🔒 Privacidad: se optimiza automáticamente, solo la ve el equipo de la tienda y se auto-elimina <b>30 días después de cerrar el caso</b>. También puedes enviarla por WhatsApp al finalizar.</p>
+          <p class="text-[10px] text-stone-500">🔒 Privacidad: se optimiza automáticamente, solo la ve el equipo de la tienda y se auto-elimina <b>30 días después de cerrar el caso</b>.</p>
         </div>
         <button id="btnSubmitExchange" type="button" onclick="submitExchangeRequest()" class="w-full py-3.5 rounded-2xl accent-bg text-white font-extrabold text-sm shadow-sm">Enviar Solicitud</button>
       </div>
@@ -526,6 +529,7 @@
       </div>
     </div>
   </div>
+
   <!-- SUGGESTION MODAL -->
   <div id="suggestionModal" class="fixed inset-0 z-50 hidden bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white border border-stone-200 rounded-3xl p-6 space-y-4 relative max-h-[92vh] overflow-y-auto shadow-2xl">
@@ -668,7 +672,7 @@
           empty_bag:'Tu bolsa está vacía.', pickup_free_ship:'🏬 Recogida en tienda: $0 envío', free_ship_unlocked:'🚚 ¡Tienes Envío Gratis!', free_ship_rem:'Faltan {amt} para Envío Gratis',
           subtotal:'Subtotal:', club_bonus:'Bono Club:', shipping:'Envío:', free:'GRATIS', gift_wrap:'Empaque Regalo:', cod_fee:'Contra Entrega:', total:'Total:',
           pay_prepaid:'💳 Pago Anticipado (Nequi / PSE / Bancolombia)', pay_store:'🏬 Pagar al Recoger en Tienda', pay_cod:'💵 Pago Contra Entrega (+{amt})',
-          del_pickup:'Recoger', del_pickup_sub:'Gratis (2h)', del_national:'Nacional', guest:'Invitado', custom_badge:'Personalizable',
+          del_pickup:'Recoger', del_pickup_sub:'Gratis (2h)', del_national:'Nacional', del_remote:'Especial', guest:'Invitado', custom_badge:'Personalizable',
           no_results:'No encontramos coincidencias', join_club_prompt:'🎁 Gana hasta 15% OFF', join_btn:'Unirme', active_bonus:'🎉 Bono Club (-{pct}%) aplicado', spins_left:'Giros disponibles: {n}',
           step_pickup:['1. Recibido','2. Alistando','3. Listo en Local','4. Entregado'], step_ship:['1. Recibido','2. Empacando','3. En Ruta','4. Entregado'],
           pay_confirmed:'✅ Pago Confirmado', pay_cod_note:'💵 Contra Entrega: pagas {amt} al recibir.', pay_pending:'⏳ Pago pendiente por confirmar', pay_rejected:'❌ Pago no verificado aún', pay_accounts_lbl:'Cuentas para transferir:', pay_btn_confirm:'Ya Pagué', pay_reported:'📩 Comprobante reportado:',
@@ -701,7 +705,7 @@
           empty_bag:'Your bag is empty.', pickup_free_ship:'🏬 Store pickup: $0 shipping', free_ship_unlocked:'🚚 Free Shipping Unlocked!', free_ship_rem:'Add {amt} for Free Shipping',
           subtotal:'Subtotal:', club_bonus:'Club Bonus:', shipping:'Shipping:', free:'FREE', gift_wrap:'Gift Wrap:', cod_fee:'Cash on Delivery:', total:'Total:',
           pay_prepaid:'💳 Prepaid Transfer (Nequi / PSE / Bank)', pay_store:'🏬 Pay at Store Pickup', pay_cod:'💵 Cash on Delivery (+{amt})',
-          del_pickup:'Pickup', del_pickup_sub:'Free (2h)', del_national:'Nationwide', guest:'Guest', custom_badge:'Customizable',
+          del_pickup:'Pickup', del_pickup_sub:'Free (2h)', del_national:'Nationwide', del_remote:'Remote', guest:'Guest', custom_badge:'Customizable',
           no_results:'No matching items found', join_club_prompt:'🎁 Win up to 15% OFF', join_btn:'Join Free', active_bonus:'🎉 Club Bonus (-{pct}%) applied', spins_left:'Spins left: {n}',
           step_pickup:['1. Received','2. Preparing','3. Ready at Store','4. Delivered'], step_ship:['1. Received','2. Packing','3. On the Way','4. Delivered'],
           pay_confirmed:'✅ Payment Confirmed', pay_cod_note:'💵 Cash on Delivery: pay {amt} upon arrival.', pay_pending:'⏳ Awaiting payment verification', pay_rejected:'❌ Payment not verified yet', pay_accounts_lbl:'Transfer accounts:', pay_btn_confirm:'I Paid', pay_reported:'📩 Receipt reported:',
@@ -734,7 +738,7 @@
           empty_bag:'Sua sacola está vazia.', pickup_free_ship:'🏬 Retirada na loja: Frete $0', free_ship_unlocked:'🚚 Frete Grátis Liberado!', free_ship_rem:'Faltam {amt} para Frete Grátis',
           subtotal:'Subtotal:', club_bonus:'Bônus Clube:', shipping:'Frete:', free:'GRÁTIS', gift_wrap:'Presente:', cod_fee:'Na Entrega:', total:'Total:',
           pay_prepaid:'💳 Pagamento Antecipado (Nequi / Banco)', pay_store:'🏬 Pagar ao Retirar na Loja', pay_cod:'💵 Pagar na Entrega (+{amt})',
-          del_pickup:'Retirar', del_pickup_sub:'Grátis (2h)', del_national:'Nacional', guest:'Visitante', custom_badge:'Personalizável',
+          del_pickup:'Retirar', del_pickup_sub:'Grátis (2h)', del_national:'Nacional', del_remote:'Especial', guest:'Visitante', custom_badge:'Personalizável',
           no_results:'Nenhum item encontrado', join_club_prompt:'🎁 Ganhe até 15% OFF', join_btn:'Entrar', active_bonus:'🎉 Bônus Clube (-{pct}%) aplicado', spins_left:'Giros disponíveis: {n}',
           step_pickup:['1. Recebido','2. Separando','3. Pronto na Loja','4. Entregue'], step_ship:['1. Recebido','2. Embalando','3. A Caminho','4. Entregue'],
           pay_confirmed:'✅ Pagamento Confirmado', pay_cod_note:'💵 Na Entrega: pague {amt} ao receber.', pay_pending:'⏳ Aguardando confirmação', pay_rejected:'❌ Pagamento não verificado', pay_accounts_lbl:'Contas para transferência:', pay_btn_confirm:'Já Paguei', pay_reported:'📩 Comprovante enviado:',
@@ -767,7 +771,7 @@
           empty_bag:'Votre panier est vide.', pickup_free_ship:'🏬 Retrait boutique : 0 $ livraison', free_ship_unlocked:'🚚 Livraison Offerte !', free_ship_rem:'Plus que {amt} pour la livraison offerte',
           subtotal:'Sous-total :', club_bonus:'Bonus Club :', shipping:'Livraison :', free:'GRATUIT', gift_wrap:'Paquet Cadeau :', cod_fee:'À la livraison :', total:'Total :',
           pay_prepaid:'💳 Virement (Nequi / PSE / Banque)', pay_store:'🏬 Payer au Retrait Boutique', pay_cod:'💵 Paiement à la Livraison (+{amt})',
-          del_pickup:'Retrait', del_pickup_sub:'Gratuit (2h)', del_national:'National', guest:'Invité', custom_badge:'Personnalisable',
+          del_pickup:'Retrait', del_pickup_sub:'Gratuit (2h)', del_national:'National', del_remote:'Spécial', guest:'Invité', custom_badge:'Personnalisable',
           no_results:'Aucun article trouvé', join_club_prompt:'🎁 Gagnez jusqu’à -15%', join_btn:'Rejoindre', active_bonus:'🎉 Bonus Club (-{pct}%) appliqué', spins_left:'Tours disponibles : {n}',
           step_pickup:['1. Reçue','2. Préparation','3. Prête Boutique','4. Livrée'], step_ship:['1. Reçue','2. Emballage','3. En Route','4. Livrée'],
           pay_confirmed:'✅ Paiement Confirmé', pay_cod_note:'💵 À la livraison : payez {amt} à réception.', pay_pending:'⏳ En attente de vérification', pay_rejected:'❌ Paiement non vérifié', pay_accounts_lbl:'Comptes de virement :', pay_btn_confirm:'J’ai Payé', pay_reported:'📩 Justificatif envoyé :',
@@ -800,17 +804,8 @@
       };
       const PROD_I18N = {
         'camisa-lino-relaxed':{ en:{name:'Linen & Cotton Relaxed Long-Sleeve Shirt',specs:'Breathable organic texture shirt with natural coconut buttons.'}, pt:{name:'Camisa Linho & Algodão Manga Longa Relaxed',specs:'Camisa fresca com botões em coco.'}, fr:{name:'Chemise Lin & Coton Manches Longues Relaxed',specs:'Chemise respirante à boutons en noix de coco.'} },
-        'chaqueta-rompevientos-urbana':{ en:{name:'Lightweight Water-Repellent Hooded Windbreaker',specs:'Sealed zip pockets and featherweight packable fabric.'}, pt:{name:'Jaqueta Corta-Vento Impermeável com Capuz',specs:'Bolsos selados e tecido ultraleve.'}, fr:{name:'Coupe-Vent Léger Déperlant à Capuche',specs:'Poches zippées étanches et poids plume.'} },
-        'camiseta-algodon-pima':{ en:{name:'Essential Peruvian Pima Cotton Tee 230g',specs:'Superior softness everyday tee.'}, pt:{name:'Camiseta Básica Algodão Pima 230g',specs:'Maciez superior e caimento estruturado.'}, fr:{name:'T-shirt Essentiel Coton Pima 230g',specs:'Douceur supérieure et coupe structurée.'} },
         'tenis-cuero-gamuza':{ en:{name:'Soft Leather & Suede Artisan Sneakers',specs:'Handcrafted in Colombia.'}, pt:{name:'Tênis em Couro Macio & Camurça',specs:'Feitos artesanalmente na Colômbia.'}, fr:{name:'Baskets en Cuir Souple & Daim',specs:'Fabriquées en Colombie.'} },
-        'bolso-tote-cuero-grabado':{ en:{name:'Full-Grain Leather Tote Bag (Custom Monogram)',specs:'Spacious and customizable with your initials.'}, pt:{name:'Bolsa Tote em Couro Legítimo',specs:'Personalizável com suas iniciais.'}, fr:{name:'Cabas Tote en Cuir Pleine Fleur',specs:'Personnalisable avec vos initiales.'} },
-        'set-tazas-ceramica-gres':{ en:{name:'Set of 4 Hand-Glazed Stoneware Mugs',specs:'Unique wheel-thrown stoneware pieces.'}, pt:{name:'Kit 4 Canecas em Cerâmica Grés',specs:'Peças artesanais únicas.'}, fr:{name:'Lot de 4 Tasses en Grès',specs:'Pièces tournées à la main.'} },
-        'lampara-mesa-lino-roble':{ en:{name:'Oak Wood & Linen Warm Table Lamp',specs:'Soft warm ambient light.'}, pt:{name:'Luminária em Carvalho & Linho',specs:'Luz suave e aconchegante.'}, fr:{name:'Lampe de Table Chêne & Lin',specs:'Lumière chaude apaisante.'} },
-        'prensa-francesa-cobre':{ en:{name:'Copper & Borosilicate French Press',specs:'Full-bodied coffee in 4 minutes.'}, pt:{name:'Prensa Francesa Cobre & Borossilicato',specs:'Café encorpado em 4 minutos.'}, fr:{name:'Cafetière Piston Cuivre & Borosilicate',specs:'Café corsé en 4 minutes.'} },
-        'vela-soya-mecha-madera':{ en:{name:'Botanical Soy Wax Candle with Wooden Wick',specs:'Crackling wick and clean botanical scent.'}, pt:{name:'Vela Botânica Cera de Soja',specs:'Pavio de madeira e aroma limpo.'}, fr:{name:'Bougie Botanique Cire de Soja',specs:'Mèche bois et parfum pur.'} },
-        'kit-facial-botanico':{ en:{name:'Luminous Hydration Botanical Skincare Kit',specs:'Calms, balances and brightens skin.'}, pt:{name:'Kit Facial Hidratação Luminosa',specs:'Acalma, equilibra e ilumina.'}, fr:{name:'Kit Soin Visage Hydratation',specs:'Apaise, équilibre et illumine.'} },
-        'gafas-sol-acetato-uv400':{ en:{name:'Polished Acetate Polarized UV400 Sunglasses',specs:'Timeless silhouette with UV400 protection.'}, pt:{name:'Óculos Polarizados Acetato UV400',specs:'Proteção solar real.'}, fr:{name:'Lunettes Polarisées Acétate UV400',specs:'Protection solaire UV400.'} },
-        'termo-acero-grabado':{ en:{name:'Insulated Stainless Flask 24h Cold / 12h Hot',specs:'Optional laser engraving.'}, pt:{name:'Garrafa Térmica Inox',specs:'Gravação a laser opcional.'}, fr:{name:'Gourde Isotherme Inox',specs:'Gravure laser optionnelle.'} }
+        'vela-soya-mecha-madera':{ en:{name:'Botanical Soy Wax Candle with Wooden Wick',specs:'Crackling wick and clean botanical scent.'}, pt:{name:'Vela Botânica Cera de Soja',specs:'Pavio de madeira e aroma limpo.'}, fr:{name:'Bougie Botanique Cire de Soja',specs:'Mèche bois et parfum pur.'} }
       };
 
       const DEFAULT_STORE_PROFILE = { storeName:'Millon Shopping', storeSuffix:'.CO', tagline:'Tienda Virtual • Moda, Calzado, Hogar & Regalos', cityBase:'Pereira, Risaralda', physicalAddress:'Calle 19 # 8-34 Local 102, Circunvalar', storeHours:'Lun a Sáb: 9:30 a.m. – 7:30 p.m.', themeColor:'mshop', allowPickup:true, allowCOD:true, allowGiftWrap:true, clubOtpMode:'instant', promoTopText:'', paymentAccountsText:'Nequi / Daviplata: 305 274 6651' };
@@ -834,7 +829,7 @@
       }
       function saveDB() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); if (syncChannel) syncChannel.postMessage({ type:'STORE_UPDATED' }); } catch (e) {} }
       function loadSession() {
-        const fb = { lang:'es', currentUserEmail:null, cart:[], deliveryMode:'national', activeCategory:'all', sortBy:'featured', cardSwatchIdx:{}, appliedCredit:null, recentOrders:[] };
+        const fb = { lang:'es', currentUserEmail:null, cart:[], deliveryMode:'national', activeCategory:'all', sortBy:'featured', cardSwatchIdx:{}, appliedCredit:null, bundleTarget:null, recentOrders:[] };
         try { const r = localStorage.getItem(SESSION_KEY); const s = r ? Object.assign(fb, JSON.parse(r)) : fb; if (!I18N[s.lang]) s.lang='es'; if (!Array.isArray(s.recentOrders)) s.recentOrders=[]; return s; } catch (e) { return fb; }
       }
       function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {} }
@@ -843,6 +838,7 @@
       let activeQvId = null, activeQvVar1 = '', activeQvSwatchIdx = 0, activeQvPhotoIdx = 0, showSizeChartOpen = false, lastBotProductId = null, pendingClubUserKey = null;
       let exOrder = null, exReasonType = 'talla_gusto', exResolution = 'cambio', exDelivery = 'pickup', exPhotoOpt = null, exDaysSince = 0;
       let historyExpanded = false, historySelectedPeriod = 'AUTO', magicLinkOpened = false;
+      let eligibleBundles = [];
       window.__orderTrackCache = window.__orderTrackCache || {};
       const WHEEL_SEGMENTS = [{ label:'5% OFF', pct:5, bg:'#ede9fe', fg:'#5b21b6' },{ label:'8% OFF', pct:8, bg:'#fef3c7', fg:'#92400e' },{ label:'10% OFF', pct:10, bg:'#dcfce7', fg:'#166534' },{ label:'12% OFF', pct:12, bg:'#ddd6fe', fg:'#4c1d95' },{ label:'15% OFF', pct:15, bg:'#fde68a', fg:'#78350f' },{ label:'7% OFF', pct:7, bg:'#e0e7ff', fg:'#3730a3' }];
       let wheelDeg = 0, wheelSpinning = false;
@@ -884,11 +880,11 @@
       function applyStorePersonalization() {
         const sp=db.storeProfile||DEFAULT_STORE_PROFILE, pal=THEME_PALETTES[sp.themeColor]||THEME_PALETTES.mshop;
         document.documentElement.style.setProperty('--accent',pal.hex); document.documentElement.style.setProperty('--accent-hover',pal.hover); document.documentElement.style.setProperty('--accent-soft',pal.soft); document.documentElement.style.setProperty('--accent-border',pal.border);
-        document.title=`${sp.storeName} | ${sp.tagline}`; document.getElementById('brandNameText').textContent=sp.storeName; document.getElementById('brandSuffixText').textContent=sp.storeSuffix||'.CO';
-        const fa=formatCOP(db.pricingCfg.freeShippingThresholdCop||160000), isD=!sp.promoTopText||/Recoge gratis en nuestra tienda/i.test(sp.promoTopText);
-        document.getElementById('topPromoNotice').textContent=isD?t('top_promo',{amt:fa}):sp.promoTopText;
+        document.title=`${sp.storeName} | ${sp.tagline}`; document.getElementById('brandNameText').textContent=sp.storeName; document.getElementById('brandSuffixText').textContent=sp.storeSuffix??'.CO';
+        const fa=formatCOP(db.pricingCfg.freeShippingThresholdCop||160000);
+        document.getElementById('topPromoNotice').textContent=(sp.promoTopText||'').trim()||t('top_promo',{amt:fa});
         document.getElementById('heroStoreAddress').textContent=`${sp.physicalAddress} (${sp.cityBase})`; document.getElementById('heroStoreHours').textContent=sp.storeHours; document.getElementById('heroSubtitle').textContent=t('hero_sub');
-        document.getElementById('footerStoreName').textContent=`${sp.storeName}${sp.storeSuffix||'.CO'}`; document.getElementById('footerAddress').textContent=`${sp.physicalAddress}, ${sp.cityBase}`; document.getElementById('footerHours').textContent=sp.storeHours;
+        document.getElementById('footerStoreName').textContent=`${sp.storeName}${sp.storeSuffix??'.CO'}`; document.getElementById('footerAddress').textContent=`${sp.physicalAddress}, ${sp.cityBase}`; document.getElementById('footerHours').textContent=sp.storeHours;
         document.getElementById('footerWaLink').href=`https://wa.me/${(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,'')}`;
         const camp=CAMPAIGNS[detectCampaignKey()]||CAMPAIGNS.nueva_coleccion;
         document.getElementById('seasonEmoji').textContent=camp.emoji; document.getElementById('heroSeasonBadgeIcon').textContent=camp.emoji; document.getElementById('heroSeasonTag').textContent=camp.tag[session.lang]||camp.tag.es; document.getElementById('heroTitle').textContent=camp.title[session.lang]||camp.title.es;
@@ -976,7 +972,9 @@
       function selectQvPhoto(i) { activeQvPhotoIdx=i; openProductQuickView(activeQvId,true); }
       function toggleQvSizeChart() { showSizeChartOpen=!showSizeChartOpen; openProductQuickView(activeQvId,true); }
       function closeProductQuickView() { activeQvId=null; document.getElementById('productQuickViewModal')?.classList.add('hidden'); }
-
+// ============================================================
+      // CART, BONOS & TEMU-STYLE BUNDLING (OPCIÓN A)
+      // ============================================================
       function addToCart(pid,vs,ct='') { const p=db.products.find(x=>x.id===pid&&x.active!==false); if(!p)return; const pts=String(vs||'').split('•').map(s=>s.trim()), va=getVariantStock(p,pts[0]||'',pts[1]||''), hm=!!(p.variantStock&&Object.keys(p.variantStock).length), ib=session.cart.filter(i=>i.productId===pid&&(!hm||i.variant===vs)).reduce((a,i)=>a+i.qty,0); if(ib>=va){showToast(t('avail_units',{n:va}),'warn');return;} const ex=session.cart.find(i=>i.productId===pid&&i.variant===vs&&(i.customText||'')===ct); if(ex)ex.qty+=1; else session.cart.push({productId:pid,variant:vs,customText:ct,qty:1}); saveSession(); renderCart(); showToast(`✓ ${pLoc(p).name}`,'success'); }
       function changeCartQty(idx,d) { const it=session.cart[idx]; if(!it)return; const p=db.products.find(x=>x.id===it.productId); if(d>0&&p){const pts=String(it.variant||'').split('•').map(s=>s.trim()), va=getVariantStock(p,pts[0]||'',pts[1]||''), hm=!!(p.variantStock&&Object.keys(p.variantStock).length), ib=session.cart.filter(i=>i.productId===it.productId&&(!hm||i.variant===it.variant)).reduce((a,i)=>a+i.qty,0); if(ib>=va){showToast('Max stock.','warn');return;}} it.qty+=d; if(it.qty<=0)session.cart.splice(idx,1); saveSession(); renderCart(); }
       async function applyStoreCreditCode() {
@@ -989,41 +987,142 @@
         session.appliedCredit={code:info.code,amountCop:info.amountCop,expiresAt:info.expiresAt}; saveSession(); if(inp)inp.value=''; renderCart(); showToast(`¡Bono ${info.code} aplicado (${formatCOP(info.amountCop)})!`,'success');
       }
       function removeStoreCredit() { session.appliedCredit=null; saveSession(); renderCart(); }
+
+      async function refreshEligibleBundleCandidates() {
+        const refs = getCombinedOrderHistory().slice(0, 5).map(x => x.paymentRef);
+        const found = [];
+        for (const ref of refs) {
+          let ord = null;
+          if (window.CloudSync?.fetchOrderTrack) { try { ord = await window.CloudSync.fetchOrderTrack(ref); } catch(e){} }
+          if (!ord) ord = findTrackedOrLocalOrder(ref);
+          if (ord) {
+            window.__orderTrackCache[ord.paymentRef.toUpperCase()] = ord;
+            if (['Pendiente','En Preparación'].includes(ord.status) && !ord.bundledWithOrderId && ord.deliveryType !== 'pos') {
+              found.push(ord);
+            }
+          }
+        }
+        eligibleBundles = found;
+        if (session.bundleTarget) {
+          const liveParent = found.find(x => x.paymentRef === session.bundleTarget.paymentRef);
+          if (!liveParent) {
+            session.bundleTarget = null; saveSession();
+            showToast('Tu pedido anterior ya fue despachado o cancelado; este saldrá como envío nuevo.', 'info');
+          } else {
+            session.bundleTarget = { orderId:liveParent.orderId, paymentRef:liveParent.paymentRef, deliveryType:liveParent.deliveryType, shippingCity:liveParent.shippingCity, status:liveParent.status, shippingAddress:session.bundleTarget.shippingAddress || '' };
+            saveSession();
+          }
+        }
+        renderCart();
+      }
+      function selectBundleCandidate(ref) {
+        const ord = eligibleBundles.find(x => x.paymentRef === ref) || window.__orderTrackCache[String(ref||'').toUpperCase()];
+        if (!ord || !['Pendiente','En Preparación'].includes(ord.status)) { showToast('Este pedido ya no está disponible para anexar.', 'warn'); return; }
+        const localFull = db.orders.find(x => x.paymentRef === ord.paymentRef);
+        session.bundleTarget = { orderId:ord.orderId, paymentRef:ord.paymentRef, deliveryType:ord.deliveryType, shippingCity:ord.shippingCity, status:ord.status, shippingAddress:localFull?.shippingAddress || '' };
+        saveSession(); renderCart(); showToast(`Anexado al paquete ${ord.paymentRef} ($0 envío extra)`, 'success');
+      }
+      function clearBundleTarget() { session.bundleTarget = null; saveSession(); renderCart(); }
+      function toggleManualBundleInp() { document.getElementById('manualBundleRow')?.classList.toggle('hidden'); }
+      async function attachBundleByManualRef() {
+        const ref = (document.getElementById('manualBundleRefInp')?.value || '').trim().toUpperCase();
+        if (!/^REF-PAY-\d{4,10}$/.test(ref)) { showToast('Ingresa un REF-PAY-XXXXXX válido.', 'warn'); return; }
+        let ord = null;
+        if (window.CloudSync?.fetchOrderTrack) { try { ord = await window.CloudSync.fetchOrderTrack(ref); } catch(e){} }
+        if (!ord) ord = findTrackedOrLocalOrder(ref);
+        if (!ord) { showToast('Pedido no encontrado.', 'warn'); return; }
+        if (!['Pendiente','En Preparación'].includes(ord.status)) { showToast(`El pedido ${ref} está en estado "${ord.status}" y ya no admite anexos.`, 'warn'); return; }
+        if (ord.bundledWithOrderId) { showToast(`Usa el código del paquete principal (${ord.bundledWithRef}).`, 'warn'); return; }
+        window.__orderTrackCache[ord.paymentRef.toUpperCase()] = ord;
+        if (!eligibleBundles.some(x => x.paymentRef === ord.paymentRef)) eligibleBundles.unshift(ord);
+        selectBundleCandidate(ord.paymentRef);
+      }
+
       function setDeliveryMode(m) { session.deliveryMode=m; saveSession(); renderCart(); }
       function toggleCartExtras() { document.getElementById('cartExtrasPanel')?.classList.toggle('hidden'); }
       function onToggleGiftWrap() { document.getElementById('chkGiftMsg').classList.toggle('hidden',!document.getElementById('chkIsGift').checked); renderCart(); }
-      function toggleCart(show) { document.getElementById('cartModal').classList.toggle('hidden',!show); if(show){const u=currentUser(); if(u){if(!document.getElementById('chkName').value)document.getElementById('chkName').value=u.name; if(!document.getElementById('chkContact').value)document.getElementById('chkContact').value=u.phone||u.contactEmail||'';} renderCart();} }
+      function toggleCart(show) {
+        document.getElementById('cartModal').classList.toggle('hidden',!show);
+        if(show){
+          const u=currentUser();
+          if(u){ if(!document.getElementById('chkName').value)document.getElementById('chkName').value=u.name; if(!document.getElementById('chkContact').value)document.getElementById('chkContact').value=u.phone||u.contactEmail||''; }
+          renderCart();
+          refreshEligibleBundleCandidates();
+        }
+      }
+
       function computeCart() {
         const c=db.pricingCfg, sp=db.storeProfile, u=currentUser(), dp=u?(parseFloat(u.activeDiscountPct)||0):0;
-        if(!sp.allowPickup&&session.deliveryMode==='pickup') session.deliveryMode='national';
+        const bt = session.bundleTarget;
+        const effMode = bt ? bt.deliveryType : session.deliveryMode;
+        if(!bt && !sp.allowPickup && session.deliveryMode==='pickup') session.deliveryMode='national';
+
         let sub=0, tc=0, ft=0; const items=[];
         session.cart.forEach((ci,idx)=>{const p=db.products.find(x=>x.id===ci.productId&&x.active!==false);if(!p)return;const pr=computePrice(p);sub+=pr.unitSale*ci.qty;tc+=pr.unitCost*ci.qty;ft+=pr.unitFloor*ci.qty;items.push({idx,product:p,variant:ci.variant,customText:ci.customText||'',qty:ci.qty,unitPrice:pr.unitSale,unitCost:pr.unitCost});});
         const rd=Math.round((sub*dp)/100), disc=ft>0?Math.min(rd,Math.max(0,sub-ft)):rd, ad=Math.max(0,sub-disc), freeTop=parseFloat(c.freeShippingThresholdCop)||160000;
-        const ship=(items.length&&session.deliveryMode!=='pickup'&&sub<freeTop)?(session.deliveryMode==='local'?(parseFloat(c.shipLocalCop)||7000):(parseFloat(c.shipNationalCop)||13500)):0;
-        const pv=document.getElementById('chkPayMode')?.value||'prepaid', cod=(items.length&&pv==='cod'&&session.deliveryMode!=='pickup')?(parseFloat(c.codFeeCop)||5000):0;
+
+        let ship = 0;
+        if (items.length && !bt && effMode!=='pickup' && sub<freeTop) {
+          if (effMode==='local') ship = parseFloat(c.shipLocalCop)||7000;
+          else if (effMode==='remote') ship = parseFloat(c.shipRemoteCop)||19500;
+          else ship = parseFloat(c.shipNationalCop)||13500;
+        }
+        const pv=document.getElementById('chkPayMode')?.value||'prepaid';
+        const cod=(items.length && !bt && pv==='cod' && effMode!=='pickup')?(parseFloat(c.codFeeCop)||5000):0;
         const ig=sp.allowGiftWrap!==false&&document.getElementById('chkIsGift')?.checked, gf=(items.length&&ig)?(parseFloat(c.giftWrapFeeCop)||0):0;
         const bc=ad+ship+cod+gf, vc=(items.length&&session.appliedCredit&&Date.now()<(session.appliedCredit.expiresAt||0))?session.appliedCredit:null, ca=vc?Math.min(bc,vc.amountCop||0):0;
-        return { items, subtotal:sub, discount:disc, discPct:dp, shippingCop:ship, codFeeCop:cod, giftFeeCop:gf, isGift:ig, creditCode:vc?.code||'', creditAmountCop:ca, creditFaceCop:vc?.amountCop||0, total:Math.max(0,bc-ca), totalCost:tc, freeTop };
+        return { items, subtotal:sub, discount:disc, discPct:dp, shippingCop:ship, codFeeCop:cod, giftFeeCop:gf, isGift:ig, creditCode:vc?.code||'', creditAmountCop:ca, creditFaceCop:vc?.amountCop||0, total:Math.max(0,bc-ca), totalCost:tc, freeTop, isBundled:!!bt, effMode };
       }
+
       function renderCart() {
         document.getElementById('cartCountBadge').textContent=String(session.cart.reduce((a,i)=>a+i.qty,0));
-        const sp=db.storeProfile, c=db.pricingCfg, modes=[];
+        const sp=db.storeProfile, c=db.pricingCfg, bt=session.bundleTarget;
+
+        // Render Bundle Box (Temu-style Option A)
+        const bBox = document.getElementById('cartBundleBox');
+        if (bBox) {
+          if (bt) {
+            bBox.innerHTML = `<div class="p-3.5 rounded-2xl bg-violet-50 border-2 border-violet-500 space-y-2"><div class="flex items-start justify-between gap-2"><div><span class="px-2 py-0.5 rounded-full accent-bg text-white text-[10px] font-extrabold">🔗 Mismo Paquete ($0 Envío Extra)</span><div class="font-extrabold text-violet-950 mt-1">Se anexará a <span class="code-font">${esc(bt.paymentRef)}</span></div><div class="text-[11px] text-violet-800">${esc(bt.shippingCity||'')} • ${esc(bt.status)}</div></div><button type="button" onclick="clearBundleTarget()" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 text-rose-600 font-bold text-[11px] shrink-0">Enviar aparte</button></div></div>`;
+          } else if (eligibleBundles.length) {
+            const first = eligibleBundles[0];
+            bBox.innerHTML = `<div class="p-3.5 rounded-2xl bg-violet-50/80 border border-violet-300 space-y-2"><div class="font-extrabold text-violet-950 flex items-center gap-1.5"><i class="fa-solid fa-box-open accent-text"></i> Tienes el pedido <span class="code-font">${esc(first.paymentRef)}</span> aún sin enviar</div><p class="text-[11px] text-stone-600">¿Quieres anexar esta compra para que viaje en el mismo paquete con <b>$0 de envío adicional</b>?</p><div class="flex flex-wrap gap-1.5">${eligibleBundles.slice(0,2).map(o=>`<button type="button" onclick="selectBundleCandidate('${esc(o.paymentRef)}')" class="px-3 py-1.5 rounded-xl accent-bg text-white font-extrabold text-[11px]">✓ Anexar a ${esc(o.paymentRef)}</button>`).join('')}</div></div>`;
+          } else {
+            bBox.innerHTML = `<div class="text-[11px]"><button type="button" onclick="toggleManualBundleInp()" class="accent-text font-bold hover:underline"><i class="fa-solid fa-link mr-1"></i> ¿Ya hiciste otro pedido sin enviar? Anexar al mismo paquete</button><div id="manualBundleRow" class="hidden flex gap-1.5 mt-1.5"><input id="manualBundleRefInp" type="text" placeholder="REF-PAY-XXXXXX" class="flex-1 min-w-0 bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-xs code-font uppercase" /><button type="button" onclick="attachBundleByManualRef()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold">Anexar</button></div></div>`;
+          }
+        }
+
+        const modes=[];
         if(sp.allowPickup!==false)modes.push({k:'pickup',icon:'fa-store',lbl:t('del_pickup'),sub:t('del_pickup_sub')});
         modes.push({k:'local',icon:'fa-motorcycle',lbl:sp.cityBase.split(',')[0],sub:formatCOP(c.shipLocalCop||7000).replace(' COP','')});
         modes.push({k:'national',icon:'fa-truck',lbl:t('del_national'),sub:formatCOP(c.shipNationalCop||13500).replace(' COP','')});
-        const dg=document.getElementById('deliveryModeButtons'); dg.className=`grid ${modes.length===2?'grid-cols-2':'grid-cols-3'} gap-1.5`;
-        dg.innerHTML=modes.map(m=>`<button type="button" onclick="setDeliveryMode('${m.k}')" class="p-2 rounded-xl border text-center ${session.deliveryMode===m.k?'accent-bg text-white border-transparent shadow-2xs':'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid ${m.icon} block mb-0.5 text-xs"></i><span class="font-bold text-[11px] block leading-tight">${esc(m.lbl)}</span><span class="text-[10px] opacity-85">${esc(m.sub)}</span></button>`).join('');
-        const ip=session.deliveryMode==='pickup', pb=document.getElementById('pickupStoreInfoBox');
-        document.getElementById('shippingAddressFields').classList.toggle('hidden',ip);
-        if(ip){pb.classList.remove('hidden');pb.innerHTML=`<b>${esc(sp.storeName)}:</b> ${esc(sp.physicalAddress)} • ${esc(sp.storeHours)}`;}else pb.classList.add('hidden');
+        modes.push({k:'remote',icon:'fa-plane',lbl:t('del_remote'),sub:formatCOP(c.shipRemoteCop||19500).replace(' COP','')});
+
+        const dg=document.getElementById('deliveryModeButtons'), pb=document.getElementById('pickupStoreInfoBox'), addrFields=document.getElementById('shippingAddressFields');
+        if (bt) {
+          dg.classList.add('hidden'); addrFields.classList.add('hidden');
+          pb.classList.remove('hidden');
+          pb.innerHTML = `📦 <b>Destino heredado del pedido ${esc(bt.paymentRef)}:</b> ${esc(bt.shippingCity||'Mismo destino')}${bt.shippingAddress?` (${esc(bt.shippingAddress)})`:''}`;
+        } else {
+          dg.classList.remove('hidden');
+          dg.className=`grid ${modes.length<=3?'grid-cols-3':'grid-cols-2 sm:grid-cols-4'} gap-1.5`;
+          dg.innerHTML=modes.map(m=>`<button type="button" onclick="setDeliveryMode('${m.k}')" class="p-2 rounded-xl border text-center ${session.deliveryMode===m.k?'accent-bg text-white border-transparent shadow-2xs':'bg-stone-50 text-stone-700 border-stone-200'}"><i class="fa-solid ${m.icon} block mb-0.5 text-xs"></i><span class="font-bold text-[11px] block leading-tight">${esc(m.lbl)}</span><span class="text-[10px] opacity-85">${esc(m.sub)}</span></button>`).join('');
+          const ip=session.deliveryMode==='pickup';
+          addrFields.classList.toggle('hidden',ip);
+          if(ip){pb.classList.remove('hidden');pb.innerHTML=`<b>${esc(sp.storeName)}:</b> ${esc(sp.physicalAddress)} • ${esc(sp.storeHours)}`;}else pb.classList.add('hidden');
+        }
+
+        const effMode = bt ? bt.deliveryType : session.deliveryMode;
+        const ip = effMode === 'pickup';
         const ps=document.getElementById('chkPayMode'), prev=ps.value; let o=`<option value="prepaid">${t('pay_prepaid')}</option>`;
-        if(ip)o+=`<option value="pay_at_store">${t('pay_store')}</option>`; else if(sp.allowCOD!==false)o+=`<option value="cod">${t('pay_cod',{amt:formatCOP(c.codFeeCop||5000)})}</option>`;
+        if(ip)o+=`<option value="pay_at_store">${t('pay_store')}</option>`;
+        else if(sp.allowCOD!==false)o+=`<option value="cod">${bt?'💵 Pago Contra Entrega ($0 recargo extra)':t('pay_cod',{amt:formatCOP(c.codFeeCop||5000)})}</option>`;
         if(FuturePaymentGateways.getAvailableOnlineOption())o+=`<option value="gateway">💳 Pago Online</option>`;
         ps.innerHTML=o; if([...ps.options].some(x=>x.value===prev))ps.value=prev;
+
         document.getElementById('giftWrapContainer').classList.toggle('hidden',sp.allowGiftWrap===false);
         document.getElementById('lblGiftFeeTag').textContent=(parseFloat(c.giftWrapFeeCop)||0)>0?`+${formatCOP(c.giftWrapFeeCop)}`:t('free');
         const fin=computeCart(), rem=Math.max(0,fin.freeTop-fin.subtotal), pct=Math.min(100,Math.round((fin.subtotal/Math.max(1,fin.freeTop))*100));
-        document.getElementById('freeShippingBarBox').innerHTML=ip?`<div class="font-bold text-emerald-800">${t('pickup_free_ship')}</div>`:(rem===0&&fin.items.length?`<div class="font-extrabold text-emerald-800">${t('free_ship_unlocked')}</div>`:`<div class="flex justify-between text-stone-700"><span>${t('free_ship_rem',{amt:`<b>${formatCOP(rem)}</b>`})}</span><span class="code-font font-bold">${pct}%</span></div><div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div class="h-full accent-bg" style="width:${pct}%"></div></div>`);
+        document.getElementById('freeShippingBarBox').innerHTML=bt?`<div class="font-extrabold text-violet-900">🔗 Anexo al paquete ${esc(bt.paymentRef)}: $0 envío adicional</div>`:(ip?`<div class="font-bold text-emerald-800">${t('pickup_free_ship')}</div>`:(rem===0&&fin.items.length?`<div class="font-extrabold text-emerald-800">${t('free_ship_unlocked')}</div>`:`<div class="flex justify-between text-stone-700"><span>${t('free_ship_rem',{amt:`<b>${formatCOP(rem)}</b>`})}</span><span class="code-font font-bold">${pct}%</span></div><div class="w-full h-1.5 rounded-full bg-white overflow-hidden"><div class="h-full accent-bg" style="width:${pct}%"></div></div>`));
         document.getElementById('cartItemsContainer').innerHTML=fin.items.length?fin.items.map(it=>`<div class="p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2 text-xs"><div class="min-w-0 flex-1"><div class="font-bold text-stone-900 truncate">${esc(pLoc(it.product).name)}</div><div class="text-[11px] text-stone-500">${esc(it.variant)}</div>${it.customText?`<div class="text-[10px] font-bold accent-text">✨ "${esc(it.customText)}"</div>`:''}<div class="code-font font-bold accent-text">${formatCOP(it.unitPrice)}</div></div><div class="flex items-center gap-1 shrink-0"><button onclick="changeCartQty(${it.idx},-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">-</button><span class="w-5 text-center font-extrabold">${it.qty}</span><button onclick="changeCartQty(${it.idx},1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 font-bold">+</button></div></div>`).join(''):`<div class="p-6 text-center text-xs text-stone-400 bg-stone-50 rounded-2xl border border-dashed">${t('empty_bag')}</div>`;
         const cir=document.getElementById('cartCreditInputRow'), car=document.getElementById('cartCreditAppliedRow');
         if(session.appliedCredit){cir?.classList.add('hidden');car?.classList.remove('hidden');const wu=fin.items.length&&fin.creditFaceCop>fin.creditAmountCop?`<div class="text-[10px] text-amber-800">⚠️ Uso único: valor del bono ${formatCOP(fin.creditFaceCop)}</div>`:'';car.innerHTML=`<div><span class="code-font">${esc(session.appliedCredit.code)}</span> (-${formatCOP(fin.creditAmountCop)})${wu}</div><button type="button" onclick="removeStoreCredit()" class="text-rose-600 text-[11px] font-bold hover:underline shrink-0">Quitar</button>`;}
@@ -1031,16 +1130,31 @@
         const u=currentUser();
         document.getElementById('checkoutAccountMode').textContent=u?`Club: ${u.name.split(' ')[0]}`:t('guest');
         document.getElementById('cartLuckBox').innerHTML=!u?`<div class="p-2.5 rounded-xl bg-stone-50 border flex items-center justify-between"><span>${t('join_club_prompt')}</span><button onclick="toggleAuthModal(true)" class="px-2.5 py-1 rounded-lg accent-bg text-white font-bold text-[11px]">${t('join_btn')}</button></div>`:(u.activeDiscountPct>0?`<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">${t('active_bonus',{pct:u.activeDiscountPct})}</div>`:`<div class="text-stone-500 px-1">${t('spins_left',{n:u.spinsAvailable||0})}</div>`);
-        document.getElementById('cartTotalsBreakdown').innerHTML=`<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>${fin.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${fin.shippingCop===0&&fin.items.length?t('free'):formatCOP(fin.shippingCop)}</span></div>${fin.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>`:''}${fin.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>`:''}${fin.creditAmountCop>0?`<div class="flex justify-between text-amber-900 font-bold"><span>Bono (${esc(fin.creditCode)}):</span><span class="code-font">-${formatCOP(fin.creditAmountCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(fin.total)}</span></div>`;
+        document.getElementById('cartTotalsBreakdown').innerHTML=`<div class="flex justify-between text-stone-500"><span>${t('subtotal')}</span><span class="code-font">${formatCOP(fin.subtotal)}</span></div>${fin.discount>0?`<div class="flex justify-between text-emerald-700 font-bold"><span>${t('club_bonus')}</span><span class="code-font">-${formatCOP(fin.discount)}</span></div>`:''}<div class="flex justify-between text-stone-500"><span>${t('shipping')}</span><span class="code-font">${fin.shippingCop===0&&fin.items.length?(bt?'$0 (Anexo)':t('free')):formatCOP(fin.shippingCop)}</span></div>${fin.giftFeeCop>0?`<div class="flex justify-between text-stone-500"><span>${t('gift_wrap')}</span><span class="code-font">+${formatCOP(fin.giftFeeCop)}</span></div>`:''}${fin.codFeeCop>0?`<div class="flex justify-between text-amber-800"><span>${t('cod_fee')}</span><span class="code-font">+${formatCOP(fin.codFeeCop)}</span></div>`:''}${fin.creditAmountCop>0?`<div class="flex justify-between text-amber-900 font-bold"><span>Bono (${esc(fin.creditCode)}):</span><span class="code-font">-${formatCOP(fin.creditAmountCop)}</span></div>`:''}<div class="flex justify-between text-base font-extrabold text-stone-900 pt-1.5 border-t border-stone-100"><span>${t('total')}</span><span class="code-font accent-text">${formatCOP(fin.total)}</span></div>`;
       }
 
       async function processWhatsappOrder() {
         const fin=computeCart(); if(!fin.items.length){showToast(t('empty_bag'),'warn');return;}
-        const sp=db.storeProfile, isPickup=session.deliveryMode==='pickup';
+        const sp=db.storeProfile;
+        let bt = session.bundleTarget;
+        if (bt && window.CloudSync?.fetchOrderTrack) {
+          try {
+            const liveP = await window.CloudSync.fetchOrderTrack(bt.paymentRef);
+            if (!liveP || !['Pendiente','En Preparación'].includes(liveP.status)) {
+              session.bundleTarget = null; saveSession(); renderCart();
+              showToast('Tu pedido anterior ya fue despachado o cancelado. Selecciona tu envío normal.', 'warn');
+              return;
+            }
+          } catch(e) {}
+        }
+
+        const effMode = bt ? bt.deliveryType : session.deliveryMode;
+        const isPickup = effMode==='pickup';
         const name=(document.getElementById('chkName').value||'').trim(), contact=(document.getElementById('chkContact').value||'').trim();
-        const cityExact=isPickup?`Recoge en Tienda (${sp.cityBase})`:(document.getElementById('chkCityExact').value||'').trim();
-        const address=isPickup?sp.physicalAddress:(document.getElementById('chkAddress').value||'').trim();
-        if(!name||!contact||(!isPickup&&(!cityExact||!address))){showToast('Completa tus datos de entrega.','warn');return;}
+        const cityExact = bt ? (bt.shippingCity || sp.cityBase) : (isPickup?`Recoge en Tienda (${sp.cityBase})`:(document.getElementById('chkCityExact').value||'').trim());
+        const address = bt ? (bt.shippingAddress || `Mismo destino de ${bt.paymentRef}`) : (isPickup?sp.physicalAddress:(document.getElementById('chkAddress').value||'').trim());
+        if(!name||!contact||(!bt&&!isPickup&&(!cityExact||!address))){showToast('Completa tus datos de entrega.','warn');return;}
+
         const payMode=document.getElementById('chkPayMode').value;
         const payLabel=fin.total===0&&fin.creditCode?`Pagado con Bono ${fin.creditCode}`:(payMode==='cod'?'Contra Entrega (Efectivo)':(payMode==='pay_at_store'?'Paga al Recoger en Tienda':(payMode==='gateway'?'Pasarela Online':'Anticipado (Nequi / PSE / Bancolombia)')));
         const giftMessage=fin.isGift?(document.getElementById('chkGiftMsg').value||'').trim():'', notes=(document.getElementById('chkNotes').value||'').trim();
@@ -1048,33 +1162,37 @@
         for(const it of fin.items){const lp=db.products.find(x=>x.id===it.product.id), pts=String(it.variant||'').split('•').map(s=>s.trim()); if(!lp||getVariantStock(lp,pts[0]||'',pts[1]||'')<it.qty){showToast(`Stock: ${it.product.name}`,'warn');renderCart();return;}}
         const updatedProducts=[];
         fin.items.forEach(it=>{const lp=db.products.find(x=>x.id===it.product.id); if(lp){adjustProductVariantStock(lp,it.variant,-it.qty); if(!updatedProducts.some(x=>x.id===lp.id))updatedProducts.push(lp);}});
+
         const now=new Date(), orderId=`ORD-${now.toISOString().slice(0,10).replace(/-/g,'')}-${Math.floor(100+Math.random()*900)}`, paymentRef=`REF-PAY-${Math.floor(100000+Math.random()*899999)}`;
         const u=currentUser(), ownerUid=(window.CloudSync?.getUid&&window.CloudSync.getUid())||(u?u.email:'');
         const newOrder={
           orderId, paymentRef, ownerUid, createdAt:formatNowStamp(now), createdTs:now.getTime(),
-          customerName:name, customerContact:contact, deliveryType:session.deliveryMode, shippingCity:cityExact, shippingAddress:address,
+          customerName:name, customerContact:contact, deliveryType:effMode, shippingCity:cityExact, shippingAddress:address,
           paymentMethod:payLabel, paymentStatus:(fin.total===0&&fin.creditCode)?'Confirmado':(payMode==='cod'?'Contra Entrega':(payMode==='pay_at_store'?'Por Pagar en Tienda':'Por Verificar')),
           carrier:isPickup?'Recogida en Local':'', trackingGuide:'', userEmail:u?u.email:null, isGuest:!u, isGift:fin.isGift, giftMessage,
+          bundledWithOrderId: bt ? bt.orderId : '', bundledWithRef: bt ? bt.paymentRef : '',
           status:'Pendiente', stockDeducted:true, exchangeCount:0, creditCode:fin.creditCode||'', creditAmountCop:fin.creditAmountCop||0,
           items:fin.items.map(it=>({productId:it.product.id,sku:it.product.sku,shelf:it.product.shelf||'',name:it.product.name,variant:it.variant,customText:it.customText,picked:false,qty:it.qty,weightKg:it.product.weightKg||0.4,unitPrice:it.unitPrice,unitCost:it.unitCost})),
           subtotal:fin.subtotal, discountCop:fin.discount, shippingCop:fin.shippingCop, codFeeCop:fin.codFeeCop, giftFeeCop:fin.giftFeeCop, totalCop:fin.total, totalCostCop:fin.totalCost, netProfitCop:Math.max(0,(fin.subtotal-fin.discount-(fin.creditAmountCop||0))-fin.totalCost),
-          rewardGranted:false, handledBy:'Pedido Vitrina Online', notes
+          rewardGranted:false, handledBy:'Pedido Vitrina Online', notes:bt?`🔗 Anexado a ${bt.orderId} (${bt.paymentRef})${notes?` | ${notes}`:''}`:notes
         };
         const btn=document.getElementById('btnConfirmCheckout'); if(btn)btn.disabled=true;
         try { if(window.CloudSync?.pushOrderFromCustomer) await window.CloudSync.pushOrderFromCustomer(newOrder,updatedProducts,fin.creditCode||null); }
-        catch(err){ console.warn('Error nube:',err); showToast('Error guardando en la nube. Si usaste un bono, verifica vigencia.','warn'); }
+        catch(err){ console.warn('Error nube:',err); showToast('Error guardando en la nube. Verifica tu conexión.','warn'); }
         finally { if(btn)btn.disabled=false; }
+
         db.orders.push(newOrder); if(u&&u.activeDiscountPct>0){u.activeDiscountPct=0;window.CloudSync?.pushClubUser(u.email,u).catch(()=>{});} saveDB();
-        window.__lastTrackedOrder=newOrder; session.cart=[]; session.appliedCredit=null; saveSession(); toggleCart(false); renderCatalog(); renderUserWidgets(); renderCart();
+        window.__lastTrackedOrder=newOrder; session.cart=[]; session.appliedCredit=null; session.bundleTarget=null; saveSession(); toggleCart(false); renderCatalog(); renderUserWidgets(); renderCart();
         if(payMode==='gateway'&&FuturePaymentGateways.startOnlinePayment(newOrder))return;
         const phone=(db.pricingCfg.whatsappNumber||'573052746651').replace(/\D/g,'');
         const lines=newOrder.items.map(i=>`• ${i.qty}x ${i.name} (${i.variant})${i.customText?` [${i.customText}]`:''} — ${formatCOP(i.unitPrice*i.qty)}`).join('\n');
         const creditLine=fin.creditCode?`\n🎟️ *Bono aplicado:* ${fin.creditCode} (-${formatCOP(fin.creditAmountCop)})`:'';
+        const bundleLine=bt?`\n📦 *ANEXAR AL PAQUETE:* ${bt.orderId} (${bt.paymentRef})`:'';
         const magicUrl=buildOrderMagicUrl(paymentRef);
-        const waMsg=`🛍️ *NUEVO PEDIDO EN ${sp.storeName.toUpperCase()}*\n🔖 *Código de Pago:* ${paymentRef}\n🆔 *Orden:* ${orderId}\n👤 *Cliente:* ${name} (${contact})\n🚚 *Entrega:* ${isPickup?`Tienda (${sp.physicalAddress})`:`${cityExact} — ${address}`}\n💳 *Pago:* ${payLabel}${creditLine}\n${lines}\n💰 *TOTAL A PAGAR: ${formatCOP(fin.total)}*${magicUrl?`\n🔗 *Ver estado en vivo:* ${magicUrl}`:''}`;
+        const waMsg=`🛍️ *NUEVO PEDIDO EN ${sp.storeName.toUpperCase()}*${bundleLine}\n🔖 *Código de Pago:* ${paymentRef}\n🆔 *Orden:* ${orderId}\n👤 *Cliente:* ${name} (${contact})\n🚚 *Entrega:* ${isPickup?`Tienda (${sp.physicalAddress})`:`${cityExact} — ${address}`}\n💳 *Pago:* ${payLabel}${creditLine}\n${lines}\n💰 *TOTAL A PAGAR: ${formatCOP(fin.total)}*${magicUrl?`\n🔗 *Ver estado en vivo:* ${magicUrl}`:''}`;
         window.__lastWaBase=waMsg; window.__lastWaPhone=phone;
         recordOrderRef(newOrder);
-        document.getElementById('orderConfirmedDetails').innerHTML=`<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-bold text-amber-800 block">${t('unique_pay_code')}</span><b class="code-font text-base accent-text">${paymentRef}</b></div><button type="button" onclick="navigator.clipboard?.writeText('${paymentRef}');showToast('Código copiado','info')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold">${t('copy_btn')}</button></div><div class="flex justify-between"><span>${t('order_lbl')}</span><b class="code-font">${orderId}</b></div><div class="flex justify-between text-sm pt-2 border-t border-stone-200"><span>${t('total')}</span><b class="code-font text-stone-900">${formatCOP(fin.total)}</b></div>`;
+        document.getElementById('orderConfirmedDetails').innerHTML=`${bt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-bold mb-2">🔗 Anexado al paquete de <b class="code-font">${esc(bt.paymentRef)}</b> ($0 envío extra)</div>`:''}<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-bold text-amber-800 block">${t('unique_pay_code')}</span><b class="code-font text-base accent-text">${paymentRef}</b></div><button type="button" onclick="navigator.clipboard?.writeText('${paymentRef}');showToast('Código copiado','info')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold">${t('copy_btn')}</button></div><div class="flex justify-between"><span>${t('order_lbl')}</span><b class="code-font">${orderId}</b></div><div class="flex justify-between text-sm pt-2 border-t border-stone-200"><span>${t('total')}</span><b class="code-font text-stone-900">${formatCOP(fin.total)}</b></div>`;
         const payBox=document.getElementById('orderConfirmedPayBox');
         if(payMode==='prepaid'&&fin.total>0){ const ai=cleanPaymentAccountsText(sp.paymentAccountsText,phone); payBox.classList.remove('hidden'); payBox.innerHTML=`<div class="font-extrabold text-violet-950"><i class="fa-solid fa-money-check-dollar accent-text mr-1"></i> ${t('pay_accounts_lbl')}</div><div class="p-2.5 rounded-xl bg-white border accent-border text-stone-800 font-semibold">${esc(ai)}</div><div class="flex gap-2"><input id="modalProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border accent-border rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${paymentRef}','modalProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold whitespace-nowrap">${t('pay_btn_confirm')}</button></div><div id="modalProofStatusMsg" class="text-[11px] font-bold text-emerald-700 hidden"></div>`; }
         else payBox.classList.add('hidden');
@@ -1107,15 +1225,15 @@
       }
       function renderOrderConfirmedLiveStatus(o) {
         const box=document.getElementById('orderConfirmedLiveStatus'); if(!box||!o)return;
-        const ip=o.deliveryType==='pickup', steps=ip?t('step_pickup'):t('step_ship'), ai=({'Pendiente':0,'En Preparación':1,'Listo / Despachado':2,'Solicitud Cambio':2,'Entregado':3})[o.status]??0;
+        const ip=o.deliveryType==='pickup', steps=ip?t('step_pickup'):t('step_ship'), ai=({'Pendiente':0,'En Preparación':1,'Separado en Tienda':1,'Listo / Despachado':2,'Solicitud Cambio':2,'Entregado':3})[o.status]??0;
         const ps=o.paymentStatus||(o.status==='Entregado'?'Confirmado':(/contra\s*entrega/i.test(o.paymentMethod||'')?'Contra Entrega':'Por Verificar')), lt=o.latestTicket;
-        box.innerHTML=`<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-stone-900"><i class="fa-solid fa-signal text-emerald-600 mr-1"></i> Estado de tu pedido (en vivo)</span><button type="button" onclick="refreshModalLiveOrder(false)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[10px] font-bold text-stone-700 hover:bg-stone-100">↻ Actualizar</button></div>${(o.status==='Cancelado'||o.status==='Devuelto')?`<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${steps.map((s,i)=>`<div class="p-2 rounded-xl border text-center font-bold text-[10px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white p-2.5 rounded-xl border border-stone-200"><span><b>Pago:</b> ${ps==='Confirmado'?'✅ Confirmado':(ps==='Contra Entrega'?'💵 Contra Entrega':(ps==='Rechazado'?'❌ No verificado':'⏳ Por verificar'))}</span><span><b>Guía:</b> ${o.trackingGuide?`${esc(o.carrier)} <span class="code-font font-bold accent-text">${esc(o.trackingGuide)}</span>`:'En preparación'}</span></div>${o.paymentProof?.text&&ps!=='Confirmado'?`<div class="text-[11px] font-bold accent-text">📩 Comprobante reportado: ${esc(o.paymentProof.text)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada (30 días).</div>`:''}${lt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 text-[11px]">🔄 Caso <b class="code-font">${esc(lt.ticketId)}</b>: <b>${esc(lt.status)}</b>${lt.bonoCode?` • Bono: <b class="code-font">${esc(lt.bonoCode)}</b>`:''}</div>`:''}<div class="text-[11px] text-stone-600 space-y-1">${(o.items||[]).map(i=>`<div class="flex justify-between gap-2"><span class="truncate">• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold shrink-0">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div>${o.status==='Entregado'?`<button type="button" onclick="openExchangeFromModal('${esc(o.paymentRef)}')" class="w-full py-2 rounded-xl bg-white border border-violet-300 text-violet-900 font-bold text-[11px]"><i class="fa-solid fa-arrows-rotate mr-1"></i> Solicitar Cambio / Garantía</button>`:''}</div>`;
+        box.innerHTML=`<div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-stone-900"><i class="fa-solid fa-signal text-emerald-600 mr-1"></i> Estado de tu pedido (en vivo)</span><button type="button" onclick="refreshModalLiveOrder(false)" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[10px] font-bold text-stone-700 hover:bg-stone-100">↻ Actualizar</button></div>${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${steps.map((s,i)=>`<div class="p-2 rounded-xl border text-center font-bold text-[10px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white p-2.5 rounded-xl border border-stone-200"><span><b>Pago:</b> ${ps==='Confirmado'?'✅ Confirmado':(ps==='Contra Entrega'?'💵 Contra Entrega':(ps==='Rechazado'?'❌ No verificado':'⏳ Por verificar'))}</span><span><b>Guía:</b> ${o.trackingGuide?`${esc(o.carrier)} <span class="code-font font-bold accent-text">${esc(o.trackingGuide)}</span>`:'En preparación'}</span></div>${o.paymentProof?.text&&ps!=='Confirmado'?`<div class="text-[11px] font-bold accent-text">📩 Comprobante reportado: ${esc(o.paymentProof.text)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada (30 días).</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200">🧾 Tirilla de transportadora cargada en tienda.</div>`:''}${lt?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 text-[11px]">🔄 Caso <b class="code-font">${esc(lt.ticketId)}</b>: <b>${esc(lt.status)}</b>${lt.bonoCode?` • Bono: <b class="code-font">${esc(lt.bonoCode)}</b>`:''}</div>`:''}<div class="text-[11px] text-stone-600 space-y-1">${(o.items||[]).map(i=>`<div class="flex justify-between gap-2"><span class="truncate">• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold shrink-0">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div>${o.status==='Entregado'?`<button type="button" onclick="openExchangeFromModal('${esc(o.paymentRef)}')" class="w-full py-2 rounded-xl bg-white border border-violet-300 text-violet-900 font-bold text-[11px]"><i class="fa-solid fa-arrows-rotate mr-1"></i> Solicitar Cambio / Garantía</button>`:''}</div>`;
       }
       function findTrackedOrLocalOrder(ref) { const up=String(ref||'').toUpperCase(); return db.orders.find(x=>(x.paymentRef||'').toUpperCase()===up)||(window.__lastTrackedOrder&&(window.__lastTrackedOrder.paymentRef||'').toUpperCase()===up?window.__lastTrackedOrder:window.__orderTrackCache?.[up]||null); }
       function downloadOrderReceipt(ref) {
         db=loadDB(); const o=findTrackedOrLocalOrder(ref); if(!o)return; const sp=db.storeProfile, mu=buildOrderMagicUrl(o.paymentRef);
-        const cl=esc(o.customerName||o.customerFirstName||'Cliente'), cp=o.customerContact?` (${esc(o.customerContact)})`:'', ap=o.shippingAddress?` — ${esc(o.shippingAddress)}`:'', bp=o.creditCode?`<br><b>Bono aplicado:</b> ${esc(o.creditCode)} (-${formatCOP(o.creditAmountCop||0)})`:'', lp=mu?`<div class="box" style="background:#f0fdf4"><b>Enlace directo de seguimiento:</b><br><a href="${esc(mu)}">${esc(mu)}</a></div>`:'';
-        const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}${bp}</div>${lp}<div style="font-size:13px"><b>Cliente:</b> ${cl}${cp}<br><b>Entrega:</b> ${esc(o.shippingCity)}${ap}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total Pagado: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">1er cambio gratis en Pereira/Dosquebradas (15 días). Garantía por defecto: envío gratis.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
+        const cl=esc(o.customerName||o.customerFirstName||'Cliente'), cp=o.customerContact?` (${esc(o.customerContact)})`:'', ap=o.shippingAddress?` — ${esc(o.shippingAddress)}`:'', bp=o.creditCode?`<br><b>Bono aplicado:</b> ${esc(o.creditCode)} (-${formatCOP(o.creditAmountCop||0)})`:'', bn=o.bundledWithRef?`<br><b>Anexado en paquete:</b> ${esc(o.bundledWithRef)}`:'', lp=mu?`<div class="box" style="background:#f0fdf4"><b>Enlace directo de seguimiento:</b><br><a href="${esc(mu)}">${esc(mu)}</a></div>`:'';
+        const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Comprobante ${esc(o.paymentRef)}</title><style>body{font-family:sans-serif;max-width:520px;margin:30px auto;padding:20px;color:#1c1917;border:1px solid #e5e7eb;border-radius:16px}h2{margin:0 0 4px;color:#5b21b6}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee;font-size:13px}.tot{font-size:17px;font-weight:800;text-align:right;margin-top:12px}.box{background:#f5f3ff;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}@media print{button{display:none}}</style></head><body><h2>${esc(sp.storeName)}${esc(sp.storeSuffix)}</h2><div style="font-size:12px;color:#666">${esc(sp.physicalAddress)} • ${esc(sp.cityBase)}</div><div class="box"><b>Código de Pago:</b> ${esc(o.paymentRef)}<br><b>Orden:</b> ${esc(o.orderId)}<br><b>Fecha:</b> ${esc(o.createdAt)}<br><b>Estado Pago:</b> ${esc(o.paymentStatus)}${bp}${bn}</div>${lp}<div style="font-size:13px"><b>Cliente:</b> ${cl}${cp}<br><b>Entrega:</b> ${esc(o.shippingCity)}${ap}<br><b>Método:</b> ${esc(o.paymentMethod)}</div><table><thead><tr><th>Artículo</th><th>Cant.</th><th style="text-align:right">Valor</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant)})</td><td>${i.qty}</td><td style="text-align:right">${formatCOP(i.unitPrice*i.qty)}</td></tr>`).join('')}</tbody></table><div class="tot">Total: ${formatCOP(o.totalCop)}</div><p style="font-size:11px;color:#777;margin-top:20px">1er cambio gratis en Pereira/Dosquebradas (15 días). Garantía por defecto: envío gratis.</p><button onclick="window.print()" style="padding:10px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
         const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})); a.download=`Comprobante-${o.paymentRef}.html`; a.click(); showToast('✓ Recibo descargado','success');
       }
       async function reportPaymentProof(ref, inpId) {
@@ -1129,7 +1247,8 @@
         if(window.__currentlyViewedRef===o.paymentRef) lookupOrderByRef(o.paymentRef);
         showToast('✓ Comprobante reportado','success');
       }
-      // EXCHANGE / WARRANTY / CREDIT / REFUND MODAL
+
+      // EXCHANGE / WARRANTY MODAL
       function isLocalTwinCity(o) { const cn = normText(o?.shippingCity||''); return o?.deliveryType==='pickup'||o?.deliveryType==='local'||/pereira|dosquebradas/.test(cn); }
       function computeExchangeShippingPolicy(o, rt) {
         const isFirst=(o?.exchangeCount||0)===0, isLoc=isLocalTwinCity(o), nf=parseFloat(db.pricingCfg.shipNationalCop)||13500, lf=parseFloat(db.pricingCfg.shipLocalCop)||7000;
@@ -1270,7 +1389,7 @@
         setTimeout(()=>{wheelSpinning=false; const p=WHEEL_SEGMENTS[idx]; db=loadDB(); const uk=session.currentUserEmail||u.email; if(db.users[uk]){db.users[uk].spinsAvailable=Math.max(0,db.users[uk].spinsAvailable-1);db.users[uk].spinsUsed=(db.users[uk].spinsUsed||0)+1;db.users[uk].activeDiscountPct=p.pct;saveDB();window.CloudSync?.pushClubUser(uk,db.users[uk]).catch(()=>{});} renderUserWidgets(); renderCart(); msg.innerHTML=`<span class="text-emerald-700">🎉 ${p.label}!</span>`;},4300);
       }
 
-      // ORDER TRACKER + AMAZON-STYLE COLLAPSIBLE HISTORY (MONTHS CURRENT YEAR + PREVIOUS YEARS)
+      // ORDER TRACKER + AMAZON-STYLE COLLAPSIBLE HISTORY
       const MONTH_NAMES = {
         es:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
         en:['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -1328,11 +1447,12 @@
       function renderEmptyOrderLookupPrompt() { window.__currentlyViewedRef=null; document.getElementById('orderLookupResult').innerHTML=`<div class="p-8 rounded-3xl bg-stone-50 border border-dashed border-stone-200 text-center max-w-xl mx-auto space-y-2"><div class="w-11 h-11 rounded-2xl accent-soft-bg accent-text flex items-center justify-center text-lg mx-auto"><i class="fa-solid fa-shield-halved"></i></div><h3 class="font-extrabold text-sm text-stone-900">${t('lookup_empty_title')}</h3><p class="text-xs text-stone-500">${t('lookup_empty_sub')}</p></div>`; renderOrderHistoryAccordion(); }
       function clearOrderLookup() { magicLinkOpened=false; window.__currentlyViewedRef=null; window.__lastTrackedOrder=null; document.getElementById('orderSearchRef').value=''; renderEmptyOrderLookupPrompt(); }
       function buildOrderCard(o) {
-        const ip=o.deliveryType==='pickup', steps=ip?t('step_pickup'):t('step_ship'), ai=({'Pendiente':0,'En Preparación':1,'Listo / Despachado':2,'Solicitud Cambio':2,'Entregado':3})[o.status]??0;
+        const ip=o.deliveryType==='pickup', steps=ip?t('step_pickup'):t('step_ship'), ai=({'Pendiente':0,'En Preparación':1,'Separado en Tienda':1,'Listo / Despachado':2,'Solicitud Cambio':2,'Entregado':3})[o.status]??0;
         const ps=o.paymentStatus||(o.status==='Entregado'?'Confirmado':(/contra\s*entrega/i.test(o.paymentMethod||'')?'Contra Entrega':'Por Verificar')), acc=cleanPaymentAccountsText(db.storeProfile.paymentAccountsText,db.pricingCfg.whatsappNumber);
         const dl=ip?'🏬 '+esc(db.storeProfile.storeName):`🚚 ${esc(o.shippingCity||'')}`, ds=o.shippingAddress?esc(o.shippingAddress):(ip?esc(db.storeProfile.physicalAddress):'Estado privado en ruta'), lt=o.latestTicket;
+        const children = o.bundledRefs ? Object.values(o.bundledRefs) : [];
         const tc=lt?`<div class="p-3.5 rounded-2xl border ${lt.status==='Rechazado'?'bg-rose-50 border-rose-200 text-rose-900':'bg-violet-50 border-violet-200 text-violet-950'} space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold"><i class="fa-solid fa-arrows-rotate mr-1"></i> Caso <span class="code-font">${esc(lt.ticketId)}</span> (${esc(String(lt.resolutionType||'cambio').toUpperCase())})</span><span class="px-2 py-0.5 rounded-full bg-white border font-extrabold text-[10px]">${esc(lt.status)}</span></div>${lt.shippingNote?`<div class="text-[11px] opacity-90">${esc(lt.shippingNote)}</div>`:''}${lt.bonoCode?`<div class="p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2"><span>🎟️ Bono (360d): <b class="code-font">${esc(lt.bonoCode)}</b></span><button type="button" onclick="navigator.clipboard?.writeText('${esc(lt.bonoCode)}');showToast('Bono copiado','info')" class="px-2 py-1 rounded bg-white border border-amber-300 font-bold text-[10px]">Copiar</button></div>`:''}${lt.refundRef?`<div class="text-[11px] font-bold text-emerald-800">💸 Reembolso Ref: <span class="code-font">${esc(lt.refundRef)}</span></div>`:''}${lt.rejectionReason?`<div class="text-[11px] font-semibold text-rose-800">Motivo: ${esc(lt.rejectionReason)}</div>`:''}</div>`:'';
-        return `<div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200"><div class="flex flex-wrap items-center gap-2"><span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span><span class="code-font text-stone-600 font-semibold">${esc(o.orderId)}</span></div><div class="flex items-center gap-1.5"><span class="code-font font-extrabold text-base text-stone-900 mr-1">${formatCOP(o.totalCop)}</span><button type="button" onclick="lookupOrderByRef('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">↻</button><button type="button" onclick="downloadOrderReceipt('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]"><i class="fa-solid fa-file-arrow-down mr-1"></i>${t('btn_receipt')}</button><button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">${t('close_btn')}</button></div></div>${o.creditCode?`<div class="text-[11px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">🎟️ Bono aplicado: <span class="code-font">${esc(o.creditCode)}</span> (-${formatCOP(o.creditAmountCop||0)})</div>`:''}${(o.status==='Cancelado'||o.status==='Devuelto')?`<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${steps.map((s,i)=>`<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada del domicilio (resguardada 30 días en tienda).</div>`:''}${tc}${ps==='Confirmado'?`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">${t('pay_confirmed')} ${o.paymentVerifiedAt?`(${esc(o.paymentVerifiedAt)})`:''}</div>`:(ps==='Contra Entrega'?`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">${t('pay_cod_note',{amt:formatCOP(o.totalCop)})}</div>`:`<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><div class="font-extrabold text-amber-950">${ps==='Rechazado'?t('pay_rejected'):t('pay_pending')}</div><div class="text-[11px] bg-white p-2 rounded-xl border border-amber-200"><b>${t('pay_accounts_lbl')}</b> ${esc(acc)}</div>${o.paymentProof?.text?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}<div class="flex gap-2"><input id="trackProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${esc(o.paymentRef)}','trackProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold">${t('pay_btn_confirm')}</button></div></div>`)}<div class="grid sm:grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1"><div class="font-extrabold">${dl}</div><div class="text-stone-600 text-[11px]">${ds}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-col justify-center">${o.trackingGuide?`<div class="font-bold accent-text">${esc(o.carrier)} • <span class="code-font">${esc(o.trackingGuide)}</span></div>`:`<div class="font-bold text-stone-700">${esc(o.status)}</div>`}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">${(o.items||[]).map(i=>`<div class="flex justify-between"><span>• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div><div class="flex flex-wrap justify-between items-center gap-2"><button onclick="openExchangeModal('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl ${o.status==='Entregado'?'bg-white hover:bg-violet-50 border-violet-300 text-violet-900':'bg-stone-100 border-stone-200 text-stone-500'} border font-bold text-xs"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}</div></div>`;
+        return `<div class="p-5 sm:p-6 rounded-3xl bg-stone-50 border border-stone-200 space-y-4 text-xs"><div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200"><div class="flex flex-wrap items-center gap-2"><span class="code-font px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">${esc(o.paymentRef)}</span><span class="code-font text-stone-600 font-semibold">${esc(o.orderId)}</span></div><div class="flex items-center gap-1.5"><span class="code-font font-extrabold text-base text-stone-900 mr-1">${formatCOP(o.totalCop)}</span><button type="button" onclick="lookupOrderByRef('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">↻</button><button type="button" onclick="downloadOrderReceipt('${esc(o.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white font-bold text-[11px]"><i class="fa-solid fa-file-arrow-down mr-1"></i>${t('btn_receipt')}</button><button type="button" onclick="clearOrderLookup()" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-[11px]">${t('close_btn')}</button></div></div>${o.bundledWithRef?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 font-bold flex items-center justify-between gap-2"><span>🔗 Viaja en el mismo paquete de <b class="code-font">${esc(o.bundledWithRef)}</b></span><button type="button" onclick="openHistoryOrder('${esc(o.bundledWithRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 text-[11px]">Ver Principal</button></div>`:''}${children.length?`<div class="p-2.5 rounded-xl bg-violet-50 border border-violet-300 text-violet-950 space-y-1"><div class="font-bold">📦 Incluye ${children.length} anexo(s) en el mismo paquete:</div><div class="flex flex-wrap gap-1.5">${children.map(c=>`<button type="button" onclick="openHistoryOrder('${esc(c.paymentRef)}')" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 code-font font-bold text-[11px]">${esc(c.paymentRef)}</button>`).join('')}</div></div>`:''}${o.creditCode?`<div class="text-[11px] font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">🎟️ Bono aplicado: <span class="code-font">${esc(o.creditCode)}</span> (-${formatCOP(o.creditAmountCop||0)})</div>`:''}${o.isLayaway?`<div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 font-bold">🗓️ Plan Separe: Abonado <span class="code-font text-emerald-700">${formatCOP(o.paidCop||0)}</span> • Saldo pendiente <span class="code-font text-rose-700">${formatCOP(o.balanceCop||0)}</span></div>`:''}${(o.status==='Cancelado'||o.status==='Devuelto'||o.status==='Devuelto a Tienda - Por Revisar')?`<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">${esc(o.status)}</div>`:`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${steps.map((s,i)=>`<div class="p-2.5 rounded-xl border text-center font-bold text-[11px] ${i<=ai?'bg-emerald-50 border-emerald-300 text-emerald-900':'bg-white border-stone-200 text-stone-400'}">${i<ai?'✓ ':''}${s}</div>`).join('')}</div>`}${o.activeIncidentText?`<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold">⚠️ Novedad en ruta: ${esc(o.activeIncidentText)}</div>`:''}${o.hasDeliveryPhoto?`<div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">📸 Entrega respaldada con foto privada del domicilio (resguardada 30 días en tienda).</div>`:''}${o.hasCarrierReceiptPhoto?`<div class="text-[11px] font-semibold text-indigo-800 bg-indigo-50/70 px-3 py-1.5 rounded-xl border border-indigo-200">🧾 Paquete radicado en transportadora con tirilla respaldada.</div>`:''}${tc}${ps==='Confirmado'?`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold">${t('pay_confirmed')} ${o.paymentVerifiedAt?`(${esc(o.paymentVerifiedAt)})`:''}</div>`:(ps==='Contra Entrega'?`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 font-bold">${t('pay_cod_note',{amt:formatCOP(o.totalCop)})}</div>`:(ps==='Abonado'?`<div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-violet-900 font-bold">🗓️ Saldo pendiente en tienda: ${formatCOP(o.balanceCop||0)}</div>`:`<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><div class="font-extrabold text-amber-950">${ps==='Rechazado'?t('pay_rejected'):(ps==='Por Verificar (QR Puerta)'?'⏳ Transferencia QR en puerta por confirmar en banco':t('pay_pending'))}</div><div class="text-[11px] bg-white p-2 rounded-xl border border-amber-200"><b>${t('pay_accounts_lbl')}</b> ${esc(acc)}</div>${o.paymentProof?.text?`<div class="text-[11px] font-bold accent-text">${t('pay_reported')} ${esc(o.paymentProof.text)}</div>`:''}<div class="flex gap-2"><input id="trackProofInp" type="text" placeholder="Nro. comprobante..." class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs text-stone-900" /><button type="button" onclick="reportPaymentProof('${esc(o.paymentRef)}','trackProofInp')" class="px-3.5 py-2 rounded-xl accent-bg text-white font-extrabold">${t('pay_btn_confirm')}</button></div></div>`))}<div class="grid sm:grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1"><div class="font-extrabold">${dl}</div><div class="text-stone-600 text-[11px]">${ds}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 flex flex-col justify-center">${o.trackingGuide?`<div class="font-bold accent-text">${esc(o.carrier)} • <span class="code-font">${esc(o.trackingGuide)}</span></div>`:`<div class="font-bold text-stone-700">${esc(o.status)}</div>`}</div></div><div class="p-3.5 rounded-2xl bg-white border border-stone-200 space-y-1.5">${(o.items||[]).map(i=>`<div class="flex justify-between"><span>• <b>${i.qty}x ${esc(i.name)}</b> (${esc(i.variant)})</span><span class="code-font font-semibold">${formatCOP(i.unitPrice*i.qty)}</span></div>`).join('')}</div><div class="flex flex-wrap justify-between items-center gap-2"><button onclick="openExchangeModal('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl ${o.status==='Entregado'?'bg-white hover:bg-violet-50 border-violet-300 text-violet-900':'bg-stone-100 border-stone-200 text-stone-500'} border font-bold text-xs"><i class="fa-solid fa-arrows-rotate mr-1"></i> ${t('req_change')}</button>${o.status==='Pendiente'?`<button onclick="cancelPendingOrder('${esc(o.paymentRef)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">${t('cancel_order')}</button>`:''}</div></div>`;
       }
       async function lookupOrderByRef(forced) {
         db=loadDB(); const q=(forced!==undefined?forced:(document.getElementById('orderSearchRef')?.value||'')).trim().toUpperCase(), box=document.getElementById('orderLookupResult');
@@ -1381,7 +1501,7 @@
         if(/(bolsa|carrito|envio gratis|bag|cart)/.test(low)){ if(!ctx.fin.items.length)return cp.emptyBag.replace('{amt}',formatCOP(ctx.fin.freeTop))+renderBotProductCards(ctx.activeProds.slice(0,2)); const sum=ctx.fin.items.map(i=>`• ${i.qty}x ${esc(pLoc(i.product).name)}`).join('<br>'); return ctx.freeRem===0?`${cp.inBag}<br>${sum}<br>${cp.freeOk}`:`${cp.inBag}<br>${sum}<br>${cp.freeRem.replace('{amt}',formatCOP(ctx.freeRem))}`+renderBotProductCards(ctx.activeProds.slice(0,2)); }
         const matched=scoreProducts(rawTxt,ctx.activeProds);
         if(/^(hola|buenas|hi|hello|oi|ola|bonjour)\b/.test(low)&&low.length<28)return buildGreetingMsg();
-        if(/(envio|domicilio|recog|direccion|tienda|horario|shipping)/.test(low))return`🏬 <b>${esc(ctx.sp.storeName)}</b> (${esc(ctx.sp.cityBase)})<br>📍 ${esc(ctx.sp.physicalAddress)}<br>🕒 ${esc(ctx.sp.storeHours)}<br>🛵 ${formatCOP(ctx.c.shipLocalCop||7000)} • 🚚 ${formatCOP(ctx.c.shipNationalCop||13500)}`;
+        if(/(envio|domicilio|recog|direccion|tienda|horario|shipping)/.test(low))return`🏬 <b>${esc(ctx.sp.storeName)}</b> (${esc(ctx.sp.cityBase)})<br>📍 ${esc(ctx.sp.physicalAddress)}<br>🕒 ${esc(ctx.sp.storeHours)}<br>🛵 ${formatCOP(ctx.c.shipLocalCop||7000)} • 🚚 ${formatCOP(ctx.c.shipNationalCop||13500)} • 🏝️ ${formatCOP(ctx.c.shipRemoteCop||19500)}`;
         if(/(pago|nequi|daviplata|bancolombia|contra entrega|payment)/.test(low))return`${cp.payTitle}<br>• ${esc(cleanPaymentAccountsText(ctx.sp.paymentAccountsText,ctx.c.whatsappNumber))}`;
         if(/(cambio|devolucion|garantia|reembolso|bono|return|exchange)/.test(low)){switchChatAgent('support',true);return cp.ret;}
         if(/(club|ruleta|descuento|promo)/.test(low))return`🎁 ${ctx.u?(ctx.u.activeDiscountPct>0?cp.clubHas.replace('{pct}',ctx.u.activeDiscountPct):cp.clubSpins.replace('{n}',ctx.u.spinsAvailable||0)):cp.clubJoin}`;
@@ -1408,7 +1528,7 @@
       drawRouletteWheel();
       renderEmptyOrderLookupPrompt();
 
-      // Open magic link ?pedido=REF-PAY-XXXXXX automatically (ONLY that order shown)
+      // Magic link ?pedido=REF-PAY-XXXXXX
       try {
         const paramRef = (new URLSearchParams(location.search).get('pedido') || '').trim().toUpperCase();
         if (/^REF-PAY-\d{4,10}$/.test(paramRef)) {
@@ -1424,7 +1544,7 @@
         switchView, changeLanguage, selectCategory, onSortChange, reportPaymentProof, scrollToCatalog, downloadOrderReceipt,
         onConsumerSearchFocus, clearConsumerSearch, onConsumerSearchInput,
         pickCardSwatch, openProductQuickView, selectQvPrimary, selectQvSwatch, selectQvPhoto, toggleQvSizeChart, closeProductQuickView,
-        addToCart, changeCartQty, applyStoreCreditCode, removeStoreCredit, setDeliveryMode, toggleCartExtras, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder,
+        addToCart, changeCartQty, applyStoreCreditCode, removeStoreCredit, selectBundleCandidate, clearBundleTarget, toggleManualBundleInp, attachBundleByManualRef, setDeliveryMode, toggleCartExtras, onToggleGiftWrap, toggleCart, renderCart, processWhatsappOrder,
         closeOrderConfirmedModal, closeOrderConfirmedAndTrack, refreshModalLiveOrder, openExchangeFromModal,
         toggleOrderHistoryAccordion, onHistoryPeriodChange, openHistoryOrder,
         openExchangeModal, closeExchangeModal, setExchangeReasonType, setExchangeResolution, setExchangeDelivery, updateExchangeSummary, handleExchangePhotoSelect, clearExchangePhoto, submitExchangeRequest,
